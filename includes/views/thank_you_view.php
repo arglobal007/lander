@@ -52,7 +52,9 @@ $i18nAssetVer = (string)(filemtime(dirname(__DIR__, 2) . '/assets/js/i18n.js') ?
     <?php baby_katha_render_tracking_body_assets(); ?>
     <?php if ($shouldRenderPixelEvent && $isFirstTime): ?>
         <?php if (!empty($trackingResult['all_meta_pixels'])): 
+            $fbCustomerEmail = strtolower(trim((string)($trackingResult['customer_email'] ?? '')));
             $fbUserData = array_filter([
+                'em' => ($fbCustomerEmail !== '' && filter_var($fbCustomerEmail, FILTER_VALIDATE_EMAIL) !== false) ? hash('sha256', $fbCustomerEmail) : null,
                 'ph' => $customerPhone !== '' ? (str_starts_with($customerPhone, '88') ? $customerPhone : ('88' . ltrim($customerPhone, '0'))) : null,
                 'fn' => $customerName !== '' ? explode(' ', $customerName)[0] : null,
             ]);

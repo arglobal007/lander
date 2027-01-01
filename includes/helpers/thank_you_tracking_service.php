@@ -208,6 +208,7 @@ if (!function_exists('thank_you_process_order_tracking')) {
             'should_push_purchase' => ($businessModel !== 'Landing Page'), 'data_layer_payload' => $dataLayerPayload,
             'meta_browser_payload' => $metaBrowserPayload, 'browser_purchase_payload' => $browserPurchasePayload,
             'meta_event_name' => $defaultMetaEventName, 'event_id' => $eventId,
+            'customer_email' => $customerEmail,
             'total' => $total, 'currency_code' => $currencyCode,
             'all_meta_pixels' => array_values($allMetaPixels),
         ];
