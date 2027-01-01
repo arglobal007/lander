@@ -121,6 +121,10 @@ $parcels = $courierService->listParcels($currentTab, '', 100);
         </header>
 
         <!-- Main Workspace (Full Desktop Widescreen Layout) -->
+        <script>
+            window.__pendingCourierTab = null;
+            window.switchCourierTab = window.switchCourierTab || function(t) { window.__pendingCourierTab = t; };
+        </script>
         <main class="w-full px-3 sm:px-6 md:px-8 py-4 sm:py-6">
             <?php require __DIR__ . '/includes/components/courier_kpi_cards.php'; ?>
             <?php require __DIR__ . '/includes/components/courier_table.php'; ?>
