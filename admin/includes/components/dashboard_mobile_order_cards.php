@@ -38,6 +38,10 @@ if (!isset($recentOrders) || !is_array($recentOrders) || empty($recentOrders)) {
             $district = (string)($order['detected_district'] ?? 'বাংলাদেশ');
             $notes = trim((string)($order['notes'] ?? ''));
 
+            // Cancelled/test orders must never show courier booking links (same guard as Orders page).
+            $isCourierBookable = !in_array($oStat, ['cancelled', 'canceled', 'cancel'], true)
+                && preg_match('/^\s*TEST(\s*$|\s+ORDER(\s|[-:(]|$)|\s*[-:]\s*CANCEL)/i', (string)($order['customer_name'] ?? '')) !== 1;
+
             $fGroups = ['all'];
             $isIssue = in_array($oStat, ['cancelled', 'canceled', 'hold'], true) || in_array($cStat, ['returned', 'return_received', 'lost', 'cancelled', 'canceled'], true);
             $isDeliv = ($cStat === 'delivered' || $oStat === 'delivered');
@@ -166,7 +170,7 @@ if (!isset($recentOrders) || !is_array($recentOrders) || empty($recentOrders)) {
                                 <i class="fa-regular fa-copy text-[8px] text-slate-400"></i>
                             </button>
                         </div>
-                    <?php else: ?>
+                    <?php elseif ($isCourierBookable): ?>
                         <a href="orders.php?search=<?= urlencode((string)$orderCode) ?>" class="text-[10px] font-bold text-orange-600 hover:text-orange-700 bg-orange-50 px-2 py-0.5 rounded border border-orange-200">
                             বুকিং বাকি <i class="fa-solid fa-arrow-right text-[8px]"></i>
                         </a>

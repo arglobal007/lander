@@ -97,7 +97,7 @@ final class OrderMaterializedStateEngine
             : "tenant_id = :tenant_id";
 
         // Explicit test orders only ("TEST ORDER", "TEST - CANCEL", bare "TEST").
-        $notTestCond = "NOT REGEXP_LIKE(COALESCE(customer_name, ''), '^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)', 'i')";
+        $notTestCond = "NOT (COALESCE(customer_name,'') REGEXP '(?i)^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)')";
 
         $sql = "SELECT 
             COUNT(DISTINCT id) as all_orders,
@@ -236,7 +236,7 @@ final class OrderMaterializedStateEngine
             ? "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)"
             : "tenant_id = :tenant_id";
 
-        $notTestCond = "NOT REGEXP_LIKE(COALESCE(customer_name, ''), '^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)', 'i')";
+        $notTestCond = "NOT (COALESCE(customer_name,'') REGEXP '(?i)^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)')";
 
         $sql = "SELECT 
             COUNT(DISTINCT id) as all_orders,

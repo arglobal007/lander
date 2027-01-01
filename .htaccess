@@ -105,7 +105,7 @@ ServerSignature Off
 </FilesMatch>
 
 # FAANG Security Shield: Block public HTTP execution of diagnostic, test, benchmark, and scratch scripts
-<FilesMatch "^(check_|scratch_|temp_|tmp_|test_|verify_|calc_|diag_|debug_|dump_|inspect_|probe_|remote_|run_batch_|worker_|reset_admin|audit_|api_test|api_audit|api_diag|batch_worker|q_test).*\.php$">
+<FilesMatch "^(check_|scratch_|temp_|tmp_|test_|verify_|calc_|diag_|debug_|dump_|inspect_|probe_|remote_|run_batch_|worker_|reset_admin|audit_(?!logs\.php$)|api_test|api_audit|api_diag|batch_worker|q_test).*\.php$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>

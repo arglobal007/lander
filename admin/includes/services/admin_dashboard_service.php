@@ -151,7 +151,7 @@ class AdminDashboardService
         // Explicit test orders only ("TEST ORDER", "TEST - CANCEL", bare "TEST"
         // at the start of customer_name); real names merely containing "test"
         // (e.g. "Testina", "Latest") are NOT excluded.
-        $notTestCond = "NOT REGEXP_LIKE(COALESCE(customer_name, ''), '^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)', 'i')";
+        $notTestCond = "NOT (COALESCE(customer_name,'') REGEXP '(?i)^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)')";
         $stmtTot = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) IN ('pending', 'new') THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND {$dupCond} AND {$notTestCond} {$extraWhere}");
         $stmtTot->execute([$tenantId]);
         $tot = $stmtTot->fetch(PDO::FETCH_ASSOC) ?: [];

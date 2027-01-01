@@ -68,7 +68,7 @@ final class OrderEmployeeBreakdownService
                 : "o.tenant_id = :t_orders";
 
             // Explicit test orders only ("TEST ORDER", "TEST - CANCEL", bare "TEST").
-            $notTestCond = "NOT REGEXP_LIKE(COALESCE(o.customer_name, ''), '^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)', 'i')";
+            $notTestCond = "NOT (COALESCE(o.customer_name,'') REGEXP '(?i)^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)')";
             $tenantEmpClause = ($tenantId === 1)
                 ? "(e.tenant_id = 1 OR e.tenant_id IS NULL OR e.tenant_id = 0)"
                 : "e.tenant_id = :t_emp";

@@ -20,7 +20,7 @@ if (!function_exists('lander_orders_fetch_metrics')) {
         $metricsParams = [];
         $metricsWhere = lander_orders_build_where_clause($metricsFilters, $scope, $metricsParams);
         // Explicit test orders only ("TEST ORDER", "TEST - CANCEL", bare "TEST").
-        $notTestCond = "NOT REGEXP_LIKE(COALESCE(o.customer_name, ''), '^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)', 'i')";
+        $notTestCond = "NOT (COALESCE(o.customer_name,'') REGEXP '(?i)^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)')";
         $metricsWhere .= ($metricsWhere === '' ? 'WHERE ' : ' AND ') . $notTestCond;
 
         $dhakaTz = new DateTimeZone('Asia/Dhaka');

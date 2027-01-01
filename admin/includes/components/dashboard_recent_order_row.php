@@ -80,6 +80,9 @@ $cStatIcon = match($cStat) {
     'returned', 'return_received' => 'fa-solid fa-rotate-left text-rose-500',
     default => 'fa-solid fa-clock text-slate-400'
 };
+// Cancelled/test orders must never show courier booking links (same guard as Orders page).
+$isCourierBookable = !in_array($oStat, ['cancelled', 'canceled', 'cancel'], true)
+    && preg_match('/^\s*TEST(\s*$|\s+ORDER(\s|[-:(]|$)|\s*[-:]\s*CANCEL)/i', (string)($order['customer_name'] ?? '')) !== 1;
 $searchStr = strtolower($orderCode . ' ' . (string)($order['customer_name'] ?? '') . ' ' . $cleanPhone . ' ' . $district . ' ' . $cid . ' ' . (string)($order['employee_name'] ?? ''));
 ?>
 <tr class="hover:bg-slate-50/80 transition group" data-order-row data-filter-group="<?= implode(' ', $fGroups) ?>" data-order-search="<?= htmlspecialchars($searchStr) ?>">
@@ -164,7 +167,7 @@ $searchStr = strtolower($orderCode . ' ' . (string)($order['customer_name'] ?? '
                 <i class="<?= $cStatIcon ?> text-[8.5px] shrink-0"></i>
                 <span class="truncate"><?= htmlspecialchars($cStatLabel) ?></span>
             </div>
-        <?php else: ?>
+        <?php elseif ($isCourierBookable): ?>
             <div class="flex items-center gap-1">
                 <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[9.5px] font-bold">
                     <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> বুকিং বাকি

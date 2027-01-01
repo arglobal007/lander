@@ -67,7 +67,7 @@ class OrderHubBootstrapHelper
         }
 
         // Explicit test orders only; see AdminDashboardService for rationale.
-        $notTestCond = "NOT REGEXP_LIKE(COALESCE(customer_name, ''), '^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)', 'i')";
+        $notTestCond = "NOT (COALESCE(customer_name,'') REGEXP '(?i)^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)')";
 
         $tenantWhere = ($activeTenantId === 1)
             ? "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)"
