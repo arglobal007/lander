@@ -62,8 +62,8 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Top Bar with Page Switcher & FAANG KPIs -->
     <?php require_once __DIR__ . '/includes/components/facebook/fb_hub_header.php'; ?>
 
-    <!-- Navigation Tabs (Single-row on Desktop, horizontal scroll on Mobile/Tablet) -->
-    <div id="fb-hub-nav-tabs" class="flex flex-nowrap overflow-x-auto items-center gap-1 sm:gap-1.5 border-b border-gray-200 text-xs font-bold whitespace-nowrap">
+    <!-- Navigation Tabs (Wrap cleanly across Desktop & Mobile without clipping) -->
+    <div id="fb-hub-nav-tabs" class="flex flex-wrap items-center gap-1 sm:gap-1.5 border-b border-gray-200 text-xs font-bold">
         <?php
         $navTabs = [
             'inbox'    => ['label' => 'মেসেঞ্জার ইনবক্স', 'icon' => 'fa-solid fa-message'],
