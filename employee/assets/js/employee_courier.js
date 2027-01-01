@@ -189,4 +189,9 @@ async function syncAllCourierParcels() {
         if (icon) icon.className = 'fas fa-bolt text-[11px]';
     }
 }
-
+window.switchCourierTab = switchCourierTab;
+if (window.__pendingCourierTab) {
+    const _pt = window.__pendingCourierTab;
+    window.__pendingCourierTab = null;
+    switchCourierTab(_pt);
+}
