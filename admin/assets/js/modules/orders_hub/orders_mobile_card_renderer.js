@@ -128,6 +128,10 @@
                     <button type="button" data-action="track" data-order-id="${order.id}" class="h-7 px-2 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="কুরিয়ার ট্র্যাকিং">
                         <i class="fa-solid fa-location-dot text-sky-600 text-[10px]"></i> <span>Track #${order.consignment_id}</span>
                     </button>`;
+                } else if (['cancelled', 'canceled', 'cancel'].includes((order.status || '').toLowerCase())
+                    || /^\s*TEST(\s*$|\s+ORDER(\s|[-:(]|$)|\s*[-:]\s*CANCEL)/i.test(order.customer_name || '')) {
+                    // Cancelled/test orders must never show courier booking buttons.
+                    courierActionHtml = '';
                 } else {
                     const sfBtn = state.enabledCouriers?.has('steadfast') ? `
                     <button type="button" data-action="push_steadfast" data-order-id="${order.id}" class="h-7 px-2 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="Push to Steadfast">

@@ -131,6 +131,7 @@
                 const rawSrc = oldS.getAttribute('src') || '';
                 const baseSrc = rawSrc ? new URL(rawSrc, window.location.href).href.split('?')[0] : '';
                 if (baseSrc && (loadedSrcs.has(baseSrc) || SKIP_CORE.some(name => baseSrc.endsWith('/' + name)))) continue;
+                if (baseSrc) loadedSrcs.add(baseSrc); // mark before append: concurrent navigations must not append twice (duplicate const/let)
                 await new Promise((resolve) => {
                     const ns = document.createElement('script');
                     if (rawSrc) {

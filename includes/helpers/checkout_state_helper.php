@@ -349,7 +349,7 @@ if ($isMistyTenant2Checkout) {
         }
     }
 }
-$productSizeOptionsJson = json_encode((object)$displaySizeOptionsMap, JSON_UNESCAPED_UNICODE);
+$productSizeOptionsJson = json_encode((object)$displaySizeOptionsMap, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) ?: '{}';
 $initialProductSizeOptions = $displaySizeOptionsMap[$initialSelectedProductId] ?? [];
 $sizeSectionShouldRender = !empty($productSizeOptionsMap);
 $sizeCardInitialAttribute = empty($initialProductSizeOptions) ? ' style="display: none;"' : '';

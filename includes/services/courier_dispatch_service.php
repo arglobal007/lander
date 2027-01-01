@@ -45,6 +45,19 @@ class CourierDispatchService
 
         if (!$order) return ['success' => false, 'message' => "Order #{$orderId} not found."];
 
+        // Cancelled, deleted or explicit test orders must never be booked,
+        // even via courier-hub bulk/auto-route or a direct service call.
+        $orderStatus = strtolower(trim((string)($order['status'] ?? '')));
+        if (in_array($orderStatus, ['cancelled', 'canceled', 'cancel'], true)) {
+            return ['success' => false, 'message' => "বাতিল অর্ডার #{$orderId} কুরিয়ারে বুক করা যাবে না।"];
+        }
+        if (!empty($order['deleted_at'])) {
+            return ['success' => false, 'message' => "ডিলিট করা অর্ডার #{$orderId} কুরিয়ারে বুক করা যাবে না।"];
+        }
+        if (preg_match('/^\s*TEST(\s*$|\s+ORDER(\s|[-:(]|$)|\s*[-:]\s*CANCEL)/i', (string)($order['customer_name'] ?? '')) === 1) {
+            return ['success' => false, 'message' => "টেস্ট অর্ডার #{$orderId} কুরিয়ারে বুক করা যাবে না।"];
+        }
+
         if ($provider === 'auto' || empty($provider)) {
             $addr = (string)($order['shipping_address'] ?? '');
             $dist = (string)($order['district'] ?? '');

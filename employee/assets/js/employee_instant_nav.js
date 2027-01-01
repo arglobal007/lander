@@ -10,8 +10,8 @@
 (function(window, document) {
     'use strict';
 
-    if (window.__employeeTurboSpaInitialized) return;
-    window.__employeeTurboSpaInitialized = true;
+    if (window.__empTurboSpaInitialized) return; // same guard as modules/ copy: never run two engines
+    window.__empTurboSpaInitialized = true;
 
     const CACHE_TTL_MS = 180000; // 3 minutes
     const MAX_CACHE_ENTRIES = 20;

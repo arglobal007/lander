@@ -16,12 +16,12 @@ $i18nAssetVer = (string)(filemtime(dirname(__DIR__, 2) . '/assets/js/i18n.js') ?
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= lander_t('thank_you_title', 'Thank you! Your order is completed', 'ধন্যবাদ! আপনার অর্ডারটি সম্পন্ন হয়েছে') ?></title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <link rel="alternate icon" href="favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" href="/favicon.ico" />
     <?php require_once dirname(__DIR__) . '/components/pwa_meta.php'; ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="assets/css/tailwind.prod.css?v=<?= (string)(filemtime(dirname(__DIR__, 2) . '/assets/css/tailwind.prod.css') ?: time()) ?>" />
+    <link rel="stylesheet" href="/assets/css/tailwind.prod.css?v=<?= (string)(filemtime(dirname(__DIR__, 2) . '/assets/css/tailwind.prod.css') ?: time()) ?>" />
     <style>
         :root { <?php echo $themeCssDeclarations; ?> }
         @media print {
@@ -32,9 +32,9 @@ $i18nAssetVer = (string)(filemtime(dirname(__DIR__, 2) . '/assets/js/i18n.js') ?
         }
         .print-invoice-header { display: none !important; }
     </style>
-    <script src="assets/js/i18n.js?v=<?= $i18nAssetVer ?>"></script>
+    <script src="/assets/js/i18n.js?v=<?= $i18nAssetVer ?>"></script>
     <?php if ($isFirstTime && $dataLayerPayload !== null): ?>
-    <script>window.dataLayer = window.dataLayer || []; window.dataLayer.push(<?php echo json_encode($dataLayerPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>);</script>
+    <script>window.dataLayer = window.dataLayer || []; window.dataLayer.push(<?php echo json_encode($dataLayerPayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '{}'; ?>);</script>
     <?php endif; ?>
     <?php baby_katha_render_tracking_head_assets(); ?>
     <?php if ($isFirstTime): ?>
@@ -44,7 +44,7 @@ $i18nAssetVer = (string)(filemtime(dirname(__DIR__, 2) . '/assets/js/i18n.js') ?
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', 'AW-18180353805');
-      gtag('event', 'conversion', { 'send_to': 'AW-18180353805/E9WhCO_4pbEcXlIsiFlD', 'value': <?php echo round($total, 2); ?>, 'currency': '<?php echo htmlspecialchars((string)$currencyCode); ?>', 'transaction_id': '<?php echo htmlspecialchars((string)$orderNumber); ?>' });
+      gtag('event', 'conversion', { 'send_to': 'AW-18180353805/E9WhCO_4pbEcXlIsiFlD', 'value': <?php echo round($total, 2); ?>, 'currency': <?php echo json_encode((string)$currencyCode, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) ?: '"BDT"'; ?>, 'transaction_id': <?php echo json_encode((string)$orderNumber, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) ?: '""'; ?> });
     </script>
     <?php endif; ?>
 </head>
@@ -62,19 +62,20 @@ $i18nAssetVer = (string)(filemtime(dirname(__DIR__, 2) . '/assets/js/i18n.js') ?
             <script>(function(){ if (typeof fbq === 'function') {
                 <?php foreach ($trackingResult['all_meta_pixels'] as $px): 
                     $initParams = !empty($px['test_code']) ? array_merge($fbUserData, ['test_event_code' => $px['test_code']]) : $fbUserData;
-                    $extraInit = !empty($initParams) ? (", " . json_encode($initParams, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) : "";
+                    $extraInitJson = !empty($initParams) ? json_encode($initParams, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : false;
+                    $extraInit = $extraInitJson ? (", " . $extraInitJson) : "";
                 ?>
-                fbq('init', <?= json_encode($px['id']) ?><?= $extraInit ?>);
+                fbq('init', <?= json_encode((string)$px['id'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) ?: '""' ?><?= $extraInit ?>);
                 <?php endforeach; ?>
             } })();</script>
         <?php endif; ?>
-        <script>(function(){ if (typeof fbq === 'function') { fbq('track', '<?php echo $metaEventName; ?>', <?php echo json_encode($metaBrowserPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>, {eventID: <?php echo json_encode($eventId, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>}); } })();</script>
+        <script>(function(){ if (typeof fbq === 'function') { fbq('track', <?php echo json_encode((string)$metaEventName, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) ?: '"Purchase"'; ?>, <?php echo json_encode($metaBrowserPayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '{}'; ?>, {eventID: <?php echo json_encode($eventId, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '""'; ?>}); } })();</script>
     <?php endif; ?>
     <?php if ($browserPurchasePayload !== null && $isFirstTime): ?>
-        <script>window.addEventListener('DOMContentLoaded', function(){ if (window.metaTracking?.pushPurchase) window.metaTracking.pushPurchase(<?php echo json_encode($browserPurchasePayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>); });</script>
+        <script>window.addEventListener('DOMContentLoaded', function(){ if (window.metaTracking?.pushPurchase) window.metaTracking.pushPurchase(<?php echo json_encode($browserPurchasePayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '{}'; ?>); });</script>
     <?php endif; ?>
     <?php if ($isFirstTime): ?>
-        <script>(function(){ if (window.ttq && typeof window.ttq.track === 'function') { window.ttq.track('CompletePayment', { content_type: 'product', value: <?php echo round($total, 2); ?>, currency: '<?php echo htmlspecialchars((string)$currencyCode); ?>' }, { event_id: <?php echo json_encode($eventId, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?> }); } })();</script>
+        <script>(function(){ if (window.ttq && typeof window.ttq.track === 'function') { window.ttq.track('CompletePayment', { content_type: 'product', value: <?php echo round($total, 2); ?>, currency: <?php echo json_encode((string)$currencyCode, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) ?: '"BDT"'; ?> }, { event_id: <?php echo json_encode($eventId, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '""'; ?> }); } })();</script>
     <?php endif; ?>
 
     <main class="max-w-3xl mx-auto px-4">

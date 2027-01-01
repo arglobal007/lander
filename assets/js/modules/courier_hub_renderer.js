@@ -72,7 +72,9 @@ var CourierHubRenderer = (() => {
         tbody.innerHTML = parcels.map((p) => {
             const m = buildMeta(p);
             const cidHtml = m.cid ? `<div class="mt-1 font-mono font-bold text-indigo-700">CID: ${esc(m.cid)}</div>` : `<div class="mt-1 flex items-center gap-1"><label for="cid-in-${m.id}" class="sr-only">কনসাইনমেন্ট আইডি #${m.id}</label><input type="text" id="cid-in-${m.id}" name="consignment_id_${m.id}" autocomplete="off" aria-label="কনসাইনমেন্ট আইডি #${m.id}" placeholder="CID..." class="w-24 px-1.5 py-1 border rounded text-[11px] font-mono"><button type="button" onclick="CourierHub.attachCid(${m.id})" class="px-2 py-1 rounded bg-orange-600 hover:bg-orange-700 text-white text-[10px] font-bold">সেভ</button></div>`;
-            const singleBtns = pathaoOnly
+            const isCourierBookable = !['cancelled', 'canceled', 'cancel'].includes((p.status || '').toLowerCase())
+                && !/^\s*TEST(\s*$|\s+ORDER(\s|[-:(]|$)|\s*[-:]\s*CANCEL)/i.test(p.customer_name || '');
+            const singleBtns = !isCourierBookable ? '' : pathaoOnly
                 ? `<button type="button" onclick="CourierHub.pushSingle(${m.id}, 'pathao')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-xs shadow-sm transition active:scale-95" title="Pathao কুরিয়ারে বুকিং দিন">Pathao</button>`
                 : `<button type="button" onclick="CourierHub.pushSingle(${m.id}, 'steadfast')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition active:scale-95" title="Steadfast কুরিয়ারে বুকিং দিন">Steadfast</button><button type="button" onclick="CourierHub.pushSingle(${m.id}, 'pathao')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-xs shadow-sm transition active:scale-95" title="Pathao কুরিয়ারে বুকিং দিন">Pathao</button>`;
 
@@ -94,7 +96,9 @@ var CourierHubRenderer = (() => {
         if (mob) {
             mob.innerHTML = parcels.map((p) => {
                 const m = buildMeta(p), isChecked = selectedIds && selectedIds.has(m.id) ? 'checked' : '';
-                const mobSingleBtns = pathaoOnly
+                const mobBookable = !['cancelled', 'canceled', 'cancel'].includes((p.status || '').toLowerCase())
+                    && !/^\s*TEST(\s*$|\s+ORDER(\s|[-:(]|$)|\s*[-:]\s*CANCEL)/i.test(p.customer_name || '');
+                const mobSingleBtns = !mobBookable ? '' : pathaoOnly
                     ? `<button type="button" onclick="CourierHub.pushSingle(${m.id}, 'pathao')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-black text-[11px]">Pathao</button>`
                     : `<button type="button" onclick="CourierHub.pushSingle(${m.id}, 'steadfast')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black text-[11px]">Steadfast</button><button type="button" onclick="CourierHub.pushSingle(${m.id}, 'pathao')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-black text-[11px]">Pathao</button>`;
                 const actionHtml = m.cid

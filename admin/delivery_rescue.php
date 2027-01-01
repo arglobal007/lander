@@ -6,6 +6,7 @@ require_once __DIR__ . '/../includes/services/delivery_rescue_service.php';
 $pdo = baby_katha_db();
 $summary = DeliveryRescueService::getSummary($pdo);
 $cases = DeliveryRescueService::getCases($pdo, 'open', 100);
+$notifyStatus = DeliveryRescueService::notificationStatus($pdo);
 $labels = ['new'=>'🆕 নতুন','contacted'=>'📞 যোগাযোগ হয়েছে','customer_confirmed'=>'✅ কাস্টমার নিশ্চিত','reattempt_requested'=>'🚀 Reattempt চাওয়া হয়েছে','resolved'=>'✔️ সমাধান','returned'=>'↩️ রিটার্ন'];
 ?>
 <div class="p-4 md:p-6 pb-24 lg:pb-6 space-y-6">
@@ -20,6 +21,14 @@ $labels = ['new'=>'🆕 নতুন','contacted'=>'📞 যোগাযোগ �
       <button onclick="scanNow()" class="px-3 py-1.5 bg-rose-600 text-white rounded-lg text-xs font-bold">এখনই scan করুন</button>
     </div>
   </div>
+  <?php if (!$notifyStatus['whatsapp_configured'] || !$notifyStatus['sms_configured']): ?>
+  <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-4 text-sm">
+    <strong>⚠️ সতর্কতা: কাস্টমার notification চালু নেই।</strong>
+    <?php if (!$notifyStatus['whatsapp_configured']): ?>WhatsApp gateway configured নয়। <?php endif; ?>
+    <?php if (!$notifyStatus['sms_configured']): ?>SMS gateway configured নয়। <?php endif; ?>
+    নতুন rescue case-এ কাস্টমারকে auto WhatsApp/SMS যাবে না — staff-কে নিজে ফোন করতে হবে। Gateway setup শেষ হলে এই warning নিজে থেকেই সরে যাবে।
+  </div>
+  <?php endif; ?>
   <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-x-auto">
     <table class="w-full text-left text-xs">
       <thead class="bg-stone-50 text-slate-600 font-bold uppercase"><tr>

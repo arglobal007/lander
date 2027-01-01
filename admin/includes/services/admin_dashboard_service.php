@@ -148,7 +148,11 @@ class AdminDashboardService
 
         // 2. High-Level Lifetime Aggregates (Exclude soft-deleted & duplicate orders to match All Orders)
         $dupCond = "(is_duplicate = 0 OR is_duplicate IS NULL)";
-        $stmtTot = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) IN ('pending', 'new') THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND {$dupCond} {$extraWhere}");
+        // Explicit test orders only ("TEST ORDER", "TEST - CANCEL", bare "TEST"
+        // at the start of customer_name); real names merely containing "test"
+        // (e.g. "Testina", "Latest") are NOT excluded.
+        $notTestCond = "NOT REGEXP_LIKE(COALESCE(customer_name, ''), '^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)', 'i')";
+        $stmtTot = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) IN ('pending', 'new') THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND {$dupCond} AND {$notTestCond} {$extraWhere}");
         $stmtTot->execute([$tenantId]);
         $tot = $stmtTot->fetch(PDO::FETCH_ASSOC) ?: [];
 
@@ -168,8 +172,8 @@ class AdminDashboardService
         $yestEnd    = (clone $dhaka)->modify('-1 day')->setTime(23, 59, 59)->setTimezone($utcTz)->format('Y-m-d H:i:s');
         $weekStart  = (clone $dhaka)->modify('-6 days')->setTime(0, 0, 0)->setTimezone($utcTz)->format('Y-m-d H:i:s');
 
-        $fetchWindow = function(string $start, string $end) use ($pdo, $tenantId, $extraWhere): array {
-            $stmt = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) IN ('pending', 'new') THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND order_date >= ? AND order_date <= ? {$extraWhere}");
+        $fetchWindow = function(string $start, string $end) use ($pdo, $tenantId, $extraWhere, $notTestCond): array {
+            $stmt = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) IN ('pending', 'new') THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND order_date >= ? AND order_date <= ? AND {$notTestCond} {$extraWhere}");
             $stmt->execute([$tenantId, $start, $end]);
             return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
         };
@@ -190,13 +194,13 @@ class AdminDashboardService
         $canceledYesterday = (int)($yd['canceled'] ?? 0);
 
         // 4. 7-Day Performance & Customer Counts
-        $stmtWk = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND order_date >= ? {$extraWhere}");
+        $stmtWk = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND order_date >= ? AND {$notTestCond} {$extraWhere}");
         $stmtWk->execute([$tenantId, $weekStart]);
         $wk = $stmtWk->fetch(PDO::FETCH_ASSOC) ?: [];
         $weekRevenue = (float)($wk['rev'] ?? 0);
         $weekOrders = (int)($wk['orders'] ?? 0);
 
-        $stmtCust = $pdo->prepare("SELECT COUNT(DISTINCT customer_phone) FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND customer_phone IS NOT NULL AND customer_phone <> '' {$extraWhere}");
+        $stmtCust = $pdo->prepare("SELECT COUNT(DISTINCT customer_phone) FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND customer_phone IS NOT NULL AND customer_phone <> '' AND {$notTestCond} {$extraWhere}");
         $stmtCust->execute([$tenantId]);
         $uniqueCustomers = (int)$stmtCust->fetchColumn();
         $averageOrderValue = $totalOrders > 0 ? $totalRevenue / $totalOrders : 0.0;

@@ -31,6 +31,9 @@ foreach ($ordersResult['orders'] as $order):
     $statusKey = strtolower((string)($order['status'] ?? 'new'));
     $statusMeta = $statusMap[$statusKey] ?? $statusMap['new'] ?? ['label' => ucfirst($statusKey), 'badge' => 'bg-amber-50 text-amber-800 border-amber-200'];
     $isCourierLocked = !empty($order['consignment_id']) && in_array($statusKey, ['courier', 'shipped', 'assigned_for_delivery', 'delivered', 'returned', 'return_received'], true);
+    // Cancelled/test orders must never show courier booking buttons.
+    $isCourierBookable = !in_array($statusKey, ['cancelled', 'canceled', 'cancel'], true)
+        && preg_match('/^\s*TEST(\s*$|\s+ORDER(\s|[-:(]|$)|\s*[-:]\s*CANCEL)/i', (string)($order['customer_name'] ?? '')) !== 1;
 
     $copyCustomerName = trim((string)($order['customer_name'] ?? ''));
     $copyCustomerPhone = trim((string)($order['customer_phone'] ?? ''));
@@ -170,7 +173,7 @@ foreach ($ordersResult['orders'] as $order):
                     <button type="button" data-action="track" data-order-id="<?= $orderId ?>" onclick="event.stopPropagation(); typeof window.openCourierTrackingModal === 'function' && window.openCourierTrackingModal(<?= $orderId ?>);" class="min-h-[36px] px-2.5 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="কুরিয়ার ট্র্যাকিং">
                         <i class="fa-solid fa-location-dot text-sky-600 text-[10px]"></i> <span>Track #<?= htmlspecialchars((string)$order['consignment_id'], ENT_QUOTES, 'UTF-8') ?></span>
                     </button>
-                <?php else: ?>
+                <?php elseif ($isCourierBookable): ?>
                     <?php if (((function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1) === 6) && in_array('steadfast', $activeCouriers, true)): ?>
                         <button type="button" data-action="push_steadfast" data-order-id="<?= $orderId ?>" onclick="event.stopPropagation(); window.OrdersHub?.CourierModal?.handlePushAction && window.OrdersHub.CourierModal.handlePushAction(this);" class="min-h-[36px] px-2.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="Push to Steadfast">
                             <i class="fa-solid fa-truck-fast text-[10px]"></i> <span>Steadfast</span>

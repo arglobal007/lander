@@ -29,7 +29,10 @@ if (isset($_GET['download']) && $_GET['download'] === '1') {
         header('Content-Type: text/plain; charset=utf-8');
         header('Content-Disposition: attachment; filename="' . basename($logPath) . '"');
         header('X-Content-Type-Options: nosniff');
-        readfile($logPath);
+        $raw = (string)file_get_contents($logPath);
+        $raw = preg_replace('/(Bearer\s+)[A-Za-z0-9._~+\/-]+/i', '$1[redacted]', $raw) ?? $raw;
+        $raw = preg_replace('/([?&](?:token|access_token|api_key|apikey|key|secret|password|auth|session|cookie|verify_token|signature|sig)=)[^&\s\'"]+/i', '$1[redacted]', $raw) ?? $raw;
+        echo $raw;
         exit;
     }
     http_response_code(404);
@@ -37,6 +40,10 @@ if (isset($_GET['download']) && $_GET['download'] === '1') {
 }
 
 $logLines = baby_katha_read_log_tail($activeLog['path'], 400);
+$logLines = array_map(static function ($line) {
+    $line = preg_replace('/(Bearer\s+)[A-Za-z0-9._~+\/-]+/i', '$1[redacted]', (string)$line) ?? (string)$line;
+    return preg_replace('/([?&](?:token|access_token|api_key|apikey|key|secret|password|auth|session|cookie|verify_token|signature|sig)=)[^&\s\'"]+/i', '$1[redacted]', $line) ?? $line;
+}, $logLines);
 
 require_once __DIR__ . '/includes/header.php';
 ?>

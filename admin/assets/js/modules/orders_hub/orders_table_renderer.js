@@ -171,6 +171,10 @@
                 trackBtn.title = 'কুরিয়ার লাইভ ট্র্যাকিং ও সিঙ্ক দেখুন';
                 trackBtn.addEventListener('click', () => window.openCourierTrackingModal?.(order.id));
                 actionsContainer?.insertBefore(trackBtn, clone.querySelector('[data-action="delete"]'));
+            } else if (['cancelled', 'canceled', 'cancel'].includes((order.status || '').toLowerCase())
+                || /^\s*TEST(\s*$|\s+ORDER(\s|[-:(]|$)|\s*[-:]\s*CANCEL)/i.test(order.customer_name || '')) {
+                // Cancelled/test orders must never show courier booking buttons.
+                steadfastBtn?.remove(); pathaoBtn?.remove();
             } else {
                 if (steadfastBtn && !state.enabledCouriers.has('steadfast')) steadfastBtn.remove();
                 if (pathaoBtn && !state.enabledCouriers.has('pathao')) pathaoBtn.remove();

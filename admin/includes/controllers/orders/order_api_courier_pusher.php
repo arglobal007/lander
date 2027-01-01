@@ -24,6 +24,7 @@ final class OrderApiCourierPusher
         $detail = lander_orders_fetch_detail($pdo, $scope, $orderId);
         $rawOrder = lander_orders_fetch_single($pdo, $orderId);
         if (!$rawOrder) throw new RuntimeException('Order data could not be retrieved.');
+        self::assertCourierBookable($rawOrder);
 
         $items = $detail['items'] ?? [];
         $itemDescription = [];
@@ -120,6 +121,7 @@ final class OrderApiCourierPusher
         $detail = lander_orders_fetch_detail($pdo, $scope, $orderId);
         $rawOrder = lander_orders_fetch_single($pdo, $orderId);
         if (!$rawOrder) throw new RuntimeException('Order data could not be retrieved.');
+        self::assertCourierBookable($rawOrder);
 
         $items = $detail['items'] ?? [];
         $itemDescription = [];
@@ -210,6 +212,25 @@ final class OrderApiCourierPusher
             'message' => 'Order pushed to Pathao successfully!',
             'result' => $result
         ]);
+    }
+
+    /**
+     * Cancelled, deleted or explicit test orders (customer_name like
+     * "TEST ORDER" / "TEST - CANCEL") must never be booked with a courier,
+     * even if a stale page or direct API call still sends the request.
+     */
+    private static function assertCourierBookable(array $rawOrder): void
+    {
+        $status = strtolower(trim((string)($rawOrder['status'] ?? '')));
+        if (in_array($status, ['cancelled', 'canceled', 'cancel'], true)) {
+            throw new RuntimeException('বাতিল অর্ডার কুরিয়ারে বুক করা যাবে না।');
+        }
+        if (!empty($rawOrder['deleted_at'])) {
+            throw new RuntimeException('ডিলিট করা অর্ডার কুরিয়ারে বুক করা যাবে না।');
+        }
+        if (preg_match('/^\s*TEST(\s*$|\s+ORDER(\s|[-:(]|$)|\s*[-:]\s*CANCEL)/i', (string)($rawOrder['customer_name'] ?? '')) === 1) {
+            throw new RuntimeException('টেস্ট অর্ডার কুরিয়ারে বুক করা যাবে না।');
+        }
     }
 
     private static function assertRtoUnlocked(PDO $pdo, int $orderId): void

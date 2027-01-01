@@ -108,7 +108,7 @@ if ($bumpProducts === []) {
                      alt="<?php echo htmlspecialchars($bump['name']); ?>"
                      class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy">
                 <button type="button"
-                        onclick="openBumpImageModal(event, '<?php echo htmlspecialchars($bump['image']); ?>', '<?php echo htmlspecialchars($bump['name']); ?>')"
+                        onclick="openBumpImageModal(event, <?php echo htmlspecialchars(json_encode($bump['image'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) ?: '""', ENT_QUOTES, 'UTF-8'); ?>, <?php echo htmlspecialchars(json_encode($bump['name'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) ?: '""', ENT_QUOTES, 'UTF-8'); ?>)"
                         class="absolute bottom-1 right-1 bg-black/60 hover:bg-black/80 text-white text-[9.5px] px-1.5 py-0.5 rounded backdrop-blur-xs flex items-center gap-1 z-10 transition cursor-pointer"
                         title="ছবিটি বড় করে দেখুন">
                     <i class="fa-solid fa-magnifying-glass-plus"></i> <span class="hidden xs:inline">বড়</span>

@@ -67,6 +67,8 @@ final class OrderEmployeeBreakdownService
                 ? "(o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)"
                 : "o.tenant_id = :t_orders";
 
+            // Explicit test orders only ("TEST ORDER", "TEST - CANCEL", bare "TEST").
+            $notTestCond = "NOT REGEXP_LIKE(COALESCE(o.customer_name, ''), '^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)', 'i')";
             $tenantEmpClause = ($tenantId === 1)
                 ? "(e.tenant_id = 1 OR e.tenant_id IS NULL OR e.tenant_id = 0)"
                 : "e.tenant_id = :t_emp";
@@ -102,6 +104,7 @@ final class OrderEmployeeBreakdownService
                         COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending','new') THEN o.id END) AS total_pending
                     FROM employees e
                     LEFT JOIN orders o ON o.assigned_employee_id = e.id
+                        AND {$notTestCond}
                         AND (o.deleted_at IS NULL) 
                         AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL OR (o.consignment_id IS NOT NULL AND o.consignment_id != ''))
                         AND {$tenantOrdersClause}
@@ -167,7 +170,7 @@ final class OrderEmployeeBreakdownService
                 COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending','new') AND (o.order_date >= {$qStart} AND o.order_date <= {$qEnd}) THEN o.id END) AS period_pending,
                 COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending','new') THEN o.id END) AS total_pending
             FROM orders o
-            WHERE {$tenantOrdersClause} AND (o.deleted_at IS NULL) AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL OR (o.consignment_id IS NOT NULL AND o.consignment_id != ''))
+            WHERE {$tenantOrdersClause} AND {$notTestCond} AND (o.deleted_at IS NULL) AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL OR (o.consignment_id IS NOT NULL AND o.consignment_id != ''))
               AND (o.order_date >= {$qStart} OR (o.dispatched_at IS NOT NULL AND o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd}) OR LOWER(o.status) IN ('pending','new','on_hold','hold','confirmed','processing')) {$unassignedEmpExclude}";
 
             $uStmt = $pdo->prepare($unassignedSql);
@@ -216,7 +219,7 @@ final class OrderEmployeeBreakdownService
                 COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending','new') AND (o.order_date >= {$qStart} AND o.order_date <= {$qEnd}) THEN o.id END) AS period_pending,
                 COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending','new') THEN o.id END) AS total_pending
             FROM orders o
-            WHERE {$tenantOrdersClause} {$staffFilter} AND (o.deleted_at IS NULL) AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL OR (o.consignment_id IS NOT NULL AND o.consignment_id != '')) AND (o.order_date >= {$qStart} OR (o.dispatched_at IS NOT NULL AND o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd}) OR LOWER(o.status) IN ('pending','new','on_hold','hold','confirmed','processing'))";
+            WHERE {$tenantOrdersClause} {$staffFilter} AND {$notTestCond} AND (o.deleted_at IS NULL) AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL OR (o.consignment_id IS NOT NULL AND o.consignment_id != '')) AND (o.order_date >= {$qStart} OR (o.dispatched_at IS NOT NULL AND o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd}) OR LOWER(o.status) IN ('pending','new','on_hold','hold','confirmed','processing'))";
             $totStmt = $pdo->prepare($totSql);
             if ($tenantId === 1) { $totStmt->execute(); } else { $totStmt->execute(['t_orders' => $tenantId]); }
             $dbTotals = $totStmt->fetch(PDO::FETCH_ASSOC) ?: [];

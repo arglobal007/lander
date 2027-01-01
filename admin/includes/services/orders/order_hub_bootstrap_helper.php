@@ -66,6 +66,9 @@ class OrderHubBootstrapHelper
             $scopeWhere = " AND (" . implode(' OR ', $empOrs) . ")";
         }
 
+        // Explicit test orders only; see AdminDashboardService for rationale.
+        $notTestCond = "NOT REGEXP_LIKE(COALESCE(customer_name, ''), '^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)', 'i')";
+
         $tenantWhere = ($activeTenantId === 1)
             ? "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)"
             : "tenant_id = " . (int)$activeTenantId;
@@ -82,7 +85,7 @@ class OrderHubBootstrapHelper
             COUNT(DISTINCT CASE WHEN LOWER(status) IN ('canceled', 'cancelled') AND order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as cancelled_today,
             COUNT(DISTINCT CASE WHEN LOWER(status) IN ('returned', 'return', 'return_received') THEN id END) as returned
         FROM orders
-        WHERE {$tenantWhere} AND (deleted_at IS NULL) AND (is_duplicate = 0 OR is_duplicate IS NULL) {$scopeWhere}";
+        WHERE {$tenantWhere} AND (deleted_at IS NULL) AND (is_duplicate = 0 OR is_duplicate IS NULL) AND {$notTestCond} {$scopeWhere}";
 
         try {
             $row = $pdo->query($sql)->fetch(PDO::FETCH_ASSOC) ?: [];

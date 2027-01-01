@@ -44,7 +44,7 @@ $isPartnerUser = !empty($admin['is_partner']) || (($admin['role'] ?? '') === 'pa
 $partnerScopeId = $isPartnerUser ? (int)($admin['employee_id'] ?? $admin['id']) : 0;
 
 // Helper function to switch session and redirect
-$performSwitch = static function (array $employee, array $adminUser) use ($activeTenantId): void {
+$performSwitch = static function (array $employee, array $adminUser) use ($activeTenantId, $pdo): void {
     if (session_status() !== PHP_SESSION_ACTIVE) {
         baby_katha_start_session();
     }
@@ -126,6 +126,11 @@ $performSwitch = static function (array $employee, array $adminUser) use ($activ
     } else {
         $targetDestination = '../employee/dashboard.php';
     }
+    // Audit trail only; switch behaviour unchanged (owner-approved convenience).
+    require_once __DIR__ . '/../includes/services/admin_audit_log_service.php';
+    AdminAuditLogService::record($pdo, (int)$activeTenantId, $adminUser, 'switch_to_employee', 'employee',
+        (int)($employee['id'] ?? 0), (string)($employee['name'] ?? ''));
+
     header('Location: ' . $targetDestination);
     exit;
 };

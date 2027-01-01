@@ -59,7 +59,7 @@ if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT
 <?php if (!empty($checkoutDataLayerPayload)): ?>
     <script>
         window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push(<?php echo json_encode($checkoutDataLayerPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>);
+        window.dataLayer.push(<?php echo json_encode($checkoutDataLayerPayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '{}'; ?>);
     </script>
 <?php endif; ?>
 
@@ -144,15 +144,18 @@ if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT
             isFreeDelivery: <?php echo $isFreeDelivery ? 'true' : 'false'; ?>,
             requireExplicitSelection: <?php echo !empty($requireExplicitSelection) ? 'true' : 'false'; ?>,
             productSizeOptionsMap: <?php echo $productSizeOptionsJson ?: '{}'; ?>,
-            selectedSizeValue: <?php echo json_encode($selectedSizeValue, JSON_UNESCAPED_UNICODE); ?>,
-            initialProductName: <?php echo json_encode($initialProductName, JSON_UNESCAPED_UNICODE); ?>,
+            selectedSizeValue: <?php echo json_encode($selectedSizeValue, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) ?: '""'; ?>,
+            initialProductName: <?php echo json_encode($initialProductName, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) ?: '""'; ?>,
             initialSelectedProductId: <?php echo (int)$initialSelectedProductId; ?>,
             initialProductPrice: <?php echo (float)$initialProductPrice; ?>,
-            checkoutCurrencyCode: <?php echo json_encode($checkoutCurrencyCode); ?>
+            checkoutCurrencyCode: <?php echo json_encode($checkoutCurrencyCode, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) ?: '"BDT"'; ?>
         };
     </script>
     <?php
-    $baseUrl = rtrim(defined('BASE_URL') ? BASE_URL : '', '/');
+    // Root-relative asset URLs only: absolute BASE_URL scripts leak across
+    // tenant domains when HTML is cached/shared (mistyrani.store script
+    // failing on bebshabd.com). Same-origin path always resolves locally.
+    $baseUrl = '';
     $calcVer = (string)(filemtime(__DIR__ . '/../../assets/js/checkout_calculator.js') ?: time());
     $phoneVer = (string)(filemtime(__DIR__ . '/../../assets/js/phone_sanitizer.js') ?: time());
     ?>

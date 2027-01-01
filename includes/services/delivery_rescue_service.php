@@ -311,6 +311,23 @@ class DeliveryRescueService
         return $sent;
     }
 
+    /** Whether customer WhatsApp/SMS can actually be sent (for admin warning banner). */
+    public static function notificationStatus(PDO $pdo): array
+    {
+        $sms = self::smsConfig($pdo);
+        $waConfigured = false;
+        try {
+            $stmt = $pdo->prepare("SELECT phone_number_id, access_token FROM `meta_whatsapp_settings` WHERE tenant_id = ? ORDER BY id ASC LIMIT 1");
+            $stmt->execute([self::TENANT_ID]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+            $waConfigured = trim((string)($row['phone_number_id'] ?? '')) !== '' && trim((string)($row['access_token'] ?? '')) !== '';
+        } catch (Throwable $e) {}
+        return [
+            'whatsapp_configured' => $waConfigured,
+            'sms_configured' => $sms['url'] !== '' && $sms['key'] !== '',
+        ];
+    }
+
     private static function smsConfig(PDO $pdo): array
     {
         $cfg = ['url' => (string)($_ENV['SMS_GATEWAY_BASE_URL'] ?? ''), 'key' => (string)($_ENV['SMS_GATEWAY_API_KEY'] ?? ''),

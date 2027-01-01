@@ -35,7 +35,7 @@
   }
 
   // Instant Controller-Change Auto-Refresh: Reload cleanly if SW claims clients
-  if ('serviceWorker' in navigator) {
+  if ('serviceWorker' in navigator && isOpsPortal) {
     let refreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!refreshing) {

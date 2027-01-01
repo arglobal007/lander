@@ -43,17 +43,17 @@ final class ErrorRadarService
     {
         self::ensureSchema($pdo);
         $errorType = substr(preg_replace('/[^a-z0-9_]/i', '', (string)($data['error_type'] ?? 'js_error')), 0, 40) ?: 'js_error';
-        $message = trim(mb_substr((string)($data['message'] ?? ''), 0, 2000));
+        $message = self::redactSecrets(trim(mb_substr((string)($data['message'] ?? ''), 0, 2000)));
         if ($message === '') {
             return ['success' => false, 'message' => 'Empty error message'];
         }
-        $pageUrl = trim(mb_substr((string)($data['page_url'] ?? ''), 0, 500));
-        $apiEndpoint = trim(mb_substr((string)($data['api_endpoint'] ?? ''), 0, 300));
+        $pageUrl = self::redactSecrets(trim(mb_substr((string)($data['page_url'] ?? ''), 0, 500)));
+        $apiEndpoint = self::redactSecrets(trim(mb_substr((string)($data['api_endpoint'] ?? ''), 0, 300)));
         $httpStatus = max(0, min(599, (int)($data['http_status'] ?? 0)));
         $severity = in_array($data['severity'] ?? '', ['critical', 'warning', 'info'], true)
             ? (string)$data['severity']
             : ($httpStatus >= 500 || $errorType === 'php_fatal' ? 'critical' : 'warning');
-        $stackTrace = trim(mb_substr((string)($data['stack_trace'] ?? ''), 0, 4000));
+        $stackTrace = self::redactSecrets(trim(mb_substr((string)($data['stack_trace'] ?? ''), 0, 4000)));
         $userRole = substr(preg_replace('/[^a-z0-9_]/i', '', (string)($data['user_role'] ?? 'guest')), 0, 40) ?: 'guest';
         $deviceInfo = trim(mb_substr((string)($data['device_info'] ?? ''), 0, 255));
 
@@ -77,6 +77,15 @@ final class ErrorRadarService
         ]);
 
         return ['success' => true, 'fingerprint' => $fp];
+    }
+
+    /** Strip credentials/tokens from anything persisted or shown in Error Radar. */
+    public static function redactSecrets(string $text): string
+    {
+        $text = preg_replace('/(Bearer\s+)[A-Za-z0-9._~+\/-]+/i', '$1[redacted]', $text) ?? $text;
+        $text = preg_replace('/([?&](?:token|access_token|api_key|apikey|key|secret|password|passwd|auth|session|cookie|verify_token|signature|sig)=)[^&\s\'"]+/i', '$1[redacted]', $text) ?? $text;
+        $text = preg_replace('/\b(token|access_token|api_key|secret|password)\b(\s*[:=]\s*)[^\s,&\'"]+/i', '$1$2[redacted]', $text) ?? $text;
+        return $text;
     }
 
     public static function getSummary(PDO $pdo, int $tenantId): array
@@ -118,7 +127,14 @@ final class ErrorRadarService
                 LIMIT {$limit}";
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        foreach ($rows as &$row) {
+            foreach (['message', 'stack_trace', 'page_url', 'api_endpoint'] as $col) {
+                if (!empty($row[$col])) $row[$col] = self::redactSecrets((string)$row[$col]);
+            }
+        }
+        unset($row);
+        return $rows;
     }
 
     public static function updateStatus(PDO $pdo, int $tenantId, int $id, string $status, string $note = ''): bool

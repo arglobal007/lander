@@ -64,8 +64,10 @@ final class OrderMaterializedStateEngine
             if ($raw) {
                 $decoded = json_decode($raw, true);
                 if (is_array($decoded) && isset($decoded['kpis'])) {
-                    // Check if date rolled over (midnight transition for today's count)
-                    if (($decoded['date'] ?? '') !== $todayDhaka) {
+                    // Rebuild on date rollover, or when the KPI definition
+                    // changes (v2 = explicit test orders excluded) so a stale
+                    // cached file never keeps counting test orders.
+                    if (($decoded['date'] ?? '') !== $todayDhaka || (int)($decoded['kpi_version'] ?? 1) !== 2) {
                         return self::rebuildMaterializedState($pdo, $tenantId, $todayDhaka);
                     }
                     return $decoded['kpis'];
@@ -94,6 +96,9 @@ final class OrderMaterializedStateEngine
             ? "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)"
             : "tenant_id = :tenant_id";
 
+        // Explicit test orders only ("TEST ORDER", "TEST - CANCEL", bare "TEST").
+        $notTestCond = "NOT REGEXP_LIKE(COALESCE(customer_name, ''), '^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)', 'i')";
+
         $sql = "SELECT 
             COUNT(DISTINCT id) as all_orders,
             COUNT(DISTINCT CASE WHEN order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as todays_new,
@@ -106,7 +111,7 @@ final class OrderMaterializedStateEngine
             COUNT(DISTINCT CASE WHEN LOWER(status) = 'canceled' AND order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as cancelled_today,
             COUNT(DISTINCT CASE WHEN LOWER(status) = 'returned' THEN id END) as returned
         FROM orders
-        WHERE {$tenantWhere} AND (deleted_at IS NULL) AND (is_duplicate = 0 OR is_duplicate IS NULL)";
+        WHERE {$tenantWhere} AND (deleted_at IS NULL) AND (is_duplicate = 0 OR is_duplicate IS NULL) AND {$notTestCond}";
 
         try {
             $stmt = $pdo->prepare($sql);
@@ -127,6 +132,7 @@ final class OrderMaterializedStateEngine
         $kpis = array_merge($defaultKpis, is_array($row) ? array_map(fn($v) => (int)($v ?? 0), $row) : []);
 
         $payload = [
+            'kpi_version' => 2,
             'tenant_id'  => $tenantId,
             'date'       => $todayDhaka,
             'updated_at' => time(),
@@ -137,8 +143,13 @@ final class OrderMaterializedStateEngine
         return $kpis;
     }
 
-    public static function onOrderCreated(int $tenantId, ?string $status = 'pending'): void
+    public static function onOrderCreated(int $tenantId, ?string $status = 'pending', ?string $customerName = null): void
     {
+        // Explicit test orders never enter the KPI counters. Callers should
+        // pass $customerName; without it the next rebuild still corrects counts.
+        if ($customerName !== null && preg_match('/^\s*TEST(\s*$|\s+ORDER(\s|[-:(]|$)|\s*[-:]\s*CANCEL)/i', $customerName) === 1) {
+            return;
+        }
         $filePath = self::getFilePath($tenantId);
         if (!file_exists($filePath)) return;
 
@@ -225,6 +236,8 @@ final class OrderMaterializedStateEngine
             ? "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)"
             : "tenant_id = :tenant_id";
 
+        $notTestCond = "NOT REGEXP_LIKE(COALESCE(customer_name, ''), '^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)', 'i')";
+
         $sql = "SELECT 
             COUNT(DISTINCT id) as all_orders,
             COUNT(DISTINCT id) as todays_new,
@@ -238,7 +251,7 @@ final class OrderMaterializedStateEngine
             COUNT(DISTINCT CASE WHEN LOWER(status) = 'returned' THEN id END) as returned
         FROM orders
         WHERE {$tenantWhere} AND (order_date >= {$qStart} AND order_date <= {$qEnd})
-          AND (deleted_at IS NULL) AND (is_duplicate = 0 OR is_duplicate IS NULL)";
+          AND (deleted_at IS NULL) AND (is_duplicate = 0 OR is_duplicate IS NULL) AND {$notTestCond}";
 
         try {
             $stmt = $pdo->prepare($sql);
