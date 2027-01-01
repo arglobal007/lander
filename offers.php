@@ -360,6 +360,15 @@ if ($isMistyOffers) {
 // Shared by the LCP preload below and the card <img> so the browser's
 // preload selection can never drift from the img's own srcset/sizes.
 $offerImgSizes = '(max-width: 639px) calc(100vw - 72px), (max-width: 767px) calc(50vw - 56px), (max-width: 1023px) calc(33vw - 56px), 260px';
+// Tenant 2 only (speed round 6): the mobile card slot is 340 CSS px
+// (412 viewport - 32 main padding - 40 card padding), so a DPR-1.75
+// phone needs ~595 device px and the browser picked 640w (1.88x).
+// Capping the tenant-2 srcset at 560w (1.65x, within 6% of that need)
+// cuts the LCP photo by ~(560/640)^2 = ~23% of its bytes with no
+// visible softness at card size; desktop's 260px slot still gets
+// 560w = 2.15x. Tenant 3 keeps [320, 480, 640] exactly as before.
+// Shared by preload and card <img> below so they cannot drift.
+$offerImgWidths = $activeTenantId === 2 ? [320, 480, 560] : [320, 480, 640];
 
 // Tenant 2 only (speed round 3): the first card photo is the likely LCP
 // element and already renders eager + fetchpriority="high", but the
@@ -375,10 +384,10 @@ if ($activeTenantId === 2 || $activeTenantId === 3) {
             $lcpImgSrc = (string)$lp['display_image'];
             $mistyOffersLcpPreload = $activeTenantId === 2 ? [
                 'href' => misty_img_url($lcpImgSrc, 400),
-                'srcset' => misty_img_srcset($lcpImgSrc, [320, 480, 640]),
+                'srcset' => misty_img_srcset($lcpImgSrc, $offerImgWidths),
             ] : [
                 'href' => jskids_img_url($lcpImgSrc, 400),
-                'srcset' => jskids_img_srcset($lcpImgSrc, [320, 480, 640]),
+                'srcset' => jskids_img_srcset($lcpImgSrc, $offerImgWidths),
             ];
             break;
         }
@@ -394,7 +403,15 @@ if ($activeTenantId === 2 || $activeTenantId === 3) {
   <meta name="description" content="<?= htmlspecialchars($storeName) ?> এর সকল রানিং স্পেশাল অফার ও মেগা ডিসকাউন্ট ল্যান্ডিং পেজ।" />
   <?php if ($mistyOffersLcpPreload !== null): ?><link rel="preload" as="image" href="<?= htmlspecialchars($mistyOffersLcpPreload['href']) ?>"<?php if ($mistyOffersLcpPreload['srcset'] !== ''): ?> imagesrcset="<?= htmlspecialchars($mistyOffersLcpPreload['srcset']) ?>" imagesizes="<?= htmlspecialchars($offerImgSizes) ?>"<?php endif; ?> fetchpriority="high" /><?php endif; ?>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3.708.0" />
-  <?php if ($activeTenantId === 2 || $activeTenantId === 3): ?><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap"><?php endif; ?>
+  <?php /* Tenant 2 only (speed round 6): drop the 500/600 weights.
+     font-medium (9 places) now renders at 400 and font-semibold
+     (9 places) at 700 per CSS font matching; every other weight is
+     unchanged. That removes 2 Inter + 2 Noto Sans Bengali woff2
+     downloads that competed with the LCP card photo for bandwidth
+     on slow connections, and shrinks this render-blocking CSS.
+     display=swap is kept (async font CSS would risk CLS from Bangla
+     fallback metrics). Tenant 3 keeps all six weights as before. */ ?>
+  <?php if ($activeTenantId === 2): ?><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&family=Noto+Sans+Bengali:wght@400;700;800;900&display=swap"><?php elseif ($activeTenantId === 3): ?><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap"><?php endif; ?>
   <?php
     // Tenant 2 only (speed round 4): tailwind.prod.css is 219KB raw
     // (~31KB gzip) and render-blocking, yet this page + header/footer/
@@ -502,7 +519,7 @@ if ($activeTenantId === 2 || $activeTenantId === 3) {
           ?>
           <div class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-neutral-300 hover:shadow-md">
             <div>
-              <?php if (!empty($lp['display_image'])): $isLcpImg = (($activeTenantId === 2 || $activeTenantId === 3) && $offerImgIdx === 0); $offerImgIdx++; $offerImgSrc = (string)$lp['display_image']; $offerSrcset = $activeTenantId === 2 ? misty_img_srcset($offerImgSrc, [320, 480, 640]) : ($activeTenantId === 3 ? jskids_img_srcset($offerImgSrc, [320, 480, 640]) : ''); ?>
+              <?php if (!empty($lp['display_image'])): $isLcpImg = (($activeTenantId === 2 || $activeTenantId === 3) && $offerImgIdx === 0); $offerImgIdx++; $offerImgSrc = (string)$lp['display_image']; $offerSrcset = $activeTenantId === 2 ? misty_img_srcset($offerImgSrc, $offerImgWidths) : ($activeTenantId === 3 ? jskids_img_srcset($offerImgSrc, $offerImgWidths) : ''); ?>
               <a href="<?= htmlspecialchars($pageUrl) ?>" class="mb-3 block overflow-hidden rounded-xl bg-neutral-100 aspect-[4/3]">
                 <img
                   src="<?= htmlspecialchars($activeTenantId === 2 ? misty_img_url($offerImgSrc, 400) : ($activeTenantId === 3 ? jskids_img_url($offerImgSrc, 400) : $offerImgSrc)) ?>"

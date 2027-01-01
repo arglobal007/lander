@@ -13,13 +13,15 @@ $heroImgSrc = $assetBase . '/storage/uploads/media/katha_10pcs_hero_banner.jpg';
 // max-w-6xl container minus padding/gap ~= 540px.
 $heroImgSizes = '(max-width: 1023px) calc(100vw - 32px), 540px';
 // Shared by the preload and the hero <img> for the same reason.
-// 640w added (speed round 5): mobile display is ~380 CSS px, so at
-// DPR 1.75 the browser needs ~665 device px and previously had to
-// jump from 480w to 768w; 640w is within 4% of that need and ~30%
-// fewer bytes than 768w when picked, and it also serves the 540px
-// desktop slot at DPR 1. If the browser still prefers 768w, nothing
-// changes.
-$heroImgWidths = [480, 640, 768, 1024];
+// Mobile display is ~380 CSS px, so at DPR 1.75 the browser needs
+// ~665 device px. Round 5 added 640w hoping it would be picked, but
+// 640/380 = 1.68 density is below DPR 1.75, so Chrome keeps picking
+// the next candidate up, 768w (2.02 density) — LCP did not move.
+// 680w added (speed round 6, img.php allowlist): 680/380 = 1.79 is
+// the smallest candidate at or above the need, ~(680/768)^2 = ~22%
+// fewer bytes than 768w. 640w stays for the 540px desktop slot at
+// DPR 1 (480w = 0.89 density there), 768/1024w for desktop retina.
+$heroImgWidths = [480, 640, 680, 768, 1024];
 
 // Misty Rani Shop (tenant 2) contact — hardcoded so no other tenant's settings can leak in.
 $supportPhone = '01836291136';
@@ -39,7 +41,25 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer fetchpriority="low"></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
   
-  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" /><?php /* Speed round 3: Font Awesome all.min.css (~100KB render-blocking)
+  <?php /* Speed round 6: tailwind.prod.css is 219KB raw (~31KB gzip)
+     render-blocking, yet this page + details + checkout section/
+     components + checkout JS use only ~460 classes. Link the
+     generated subset (assets/css/tailwind.katha.t2.css, ~36KB raw /
+     ~7KB gzip, rules byte-for-byte from tailwind.prod.css plus the
+     utilities that sheet never contained — see
+     tools/generate_katha_tailwind_subset.py, regenerate whenever a
+     class changes in those sources). It stays an external link
+     whose href contains "tailwind" on purpose: checkout_section.php
+     injects the full sheet at runtime if no link[href*="tailwind"]
+     exists. Missing/suspicious subset file falls back to the full
+     sheet, exactly as before. This page is tenant 2 only.
+     Font (same round): Hind Siliguri 500/600 dropped — font-medium
+     renders at 400, font-semibold at 700 (font-extrabold/black
+     already mapped to 700, Hind's maximum) — removing two woff2
+     downloads that competed with the hero photo. display=swap
+     kept; async font CSS would risk CLS. */ ?>
+  <?php $kathaTailwindSubset = __DIR__ . '/../assets/css/tailwind.katha.t2.css'; $kathaUseSubset = is_file($kathaTailwindSubset) && filesize($kathaTailwindSubset) > 5000; ?>
+  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/<?php echo $kathaUseSubset ? 'tailwind.katha.t2.css' : 'tailwind.prod.css'; ?>?v=<?php echo (string)(filemtime($kathaUseSubset ? $kathaTailwindSubset : __DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap" rel="stylesheet" /><?php /* Speed round 3: Font Awesome all.min.css (~100KB render-blocking)
        replaced by the inline subset in the <style> below — only the icons
        this page, its details section, the checkout section/components and
        checkout_calculator.js actually reference (codepoints verified

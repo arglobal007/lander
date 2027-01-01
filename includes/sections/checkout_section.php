@@ -164,7 +164,7 @@ if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT
     <script src="<?php echo $baseUrl; ?>/assets/js/anti_fraud.js" defer></script>
 
     <!-- FAANG-Grade Touch Ripple, Haptic Feedback & Crystal Audio for Customer Checkout -->
-    <?php if ((int)($checkoutProfile['tenant_id'] ?? 0) === 3): /* tenant 3: visual-only sheet, async */ ?><link rel="stylesheet" href="<?php echo $baseUrl; ?>/assets/css/touch_ripple.css?v=<?php echo $calcVer; ?>" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="<?php echo $baseUrl; ?>/assets/css/touch_ripple.css?v=<?php echo $calcVer; ?>" /></noscript><?php else: ?><link rel="stylesheet" href="<?php echo $baseUrl; ?>/assets/css/touch_ripple.css?v=<?php echo $calcVer; ?>" /><?php endif; ?>
+    <?php if (in_array((int)($checkoutProfile['tenant_id'] ?? 0), [2, 3], true)): /* tenants 2+3: visual-only sheet, async (tenant 3 round 2, tenant 2 speed round 6) */ ?><link rel="stylesheet" href="<?php echo $baseUrl; ?>/assets/css/touch_ripple.css?v=<?php echo $calcVer; ?>" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="<?php echo $baseUrl; ?>/assets/css/touch_ripple.css?v=<?php echo $calcVer; ?>" /></noscript><?php else: ?><link rel="stylesheet" href="<?php echo $baseUrl; ?>/assets/css/touch_ripple.css?v=<?php echo $calcVer; ?>" /><?php endif; ?>
     <script src="<?php echo $baseUrl; ?>/assets/js/haptic_feedback_manager.js?v=<?php echo $calcVer; ?>" defer></script>
     <script src="<?php echo $baseUrl; ?>/assets/js/crystal_audio_synthesizer.js?v=<?php echo $calcVer; ?>" defer></script>
     <script src="<?php echo $baseUrl; ?>/assets/js/touch_ripple_engine.js?v=<?php echo $calcVer; ?>" defer></script>

@@ -15,7 +15,12 @@ if (!in_array($host, ['mistyrani.store', 'www.mistyrani.store', 'jskidsmart.com'
 $root = __DIR__;
 $rel  = ltrim(str_replace('\\', '/', (string)($_GET['src'] ?? '')), '/');
 $w    = (int)($_GET['w'] ?? 0);
-if (!in_array($w, [240, 320, 360, 400, 480, 640, 768, 800, 960, 1024, 1200], true)) {
+// 560/680 added (mistyrani speed round 6): offers card slot is 340 CSS px
+// (560w = 1.65x, ~23% fewer bytes than 640w) and the katha hero slot is
+// 380 CSS px (680w is the smallest candidate >= the 665 device px a
+// DPR-1.75 phone needs, ~22% fewer bytes than the 768w it picked before).
+// Additive only: existing widths/hosts behave exactly as before.
+if (!in_array($w, [240, 320, 360, 400, 480, 560, 640, 680, 768, 800, 960, 1024, 1200], true)) {
     http_response_code(404); exit;
 }
 $allowed = false;
