@@ -106,6 +106,14 @@ try {
     $results['delivery_alerts'] = ['status' => 'error', 'message' => $e->getMessage()];
 }
 
+// 4.1. Task 3A: Delivery Rescue scheduled scan (09:00/14:00/19:00 Asia/Dhaka, Mistyrani tenant 2)
+try {
+    require_once __DIR__ . '/../includes/services/delivery_rescue_service.php';
+    $results['delivery_rescue'] = DeliveryRescueService::runScheduled($pdo);
+} catch (Throwable $e) {
+    $results['delivery_rescue'] = ['status' => 'error', 'message' => $e->getMessage()];
+}
+
 // 4. Task 3: Abandoned Cart Stale Sweep
 try {
     AbandonedCartService::ensureSchema($pdo);

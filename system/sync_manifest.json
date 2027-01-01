@@ -385,5 +385,8 @@
   "api/sslcommerz_ipn.php",
   "employee/assets/js/employee_dashboard.js",
   "admin/includes/components/dashboard_executive_briefing_card.php",
-  "includes/services/inbox_dossier_service.php"
+  "includes/services/inbox_dossier_service.php",
+  "includes/services/delivery_rescue_service.php",
+  "admin/delivery_rescue.php",
+  "admin/api_delivery_rescue.php"
 ]
