@@ -100,8 +100,16 @@ if ($isMistyOffers) {
         $rawTitle = (string)($lp['title'] ?? '');
         $filename = (string)($lp['filename'] ?? '');
         $clean = $cleanOfferTitle($rawTitle, $filename);
-        if (preg_match('/(\d+)\s*(?:pcs|পিস)/iu', $rawTitle . ' ' . $filename, $pm)) {
-            $clean .= ' (' . (int)$pm[1] . ' পিস)';
+        // Titles may use Bangla digits (১০ পিস); \d matches them but (int)
+        // casts them to 0, so normalize to ASCII before parsing, then
+        // render the label back in Bangla digits.
+        $pieceSource = strtr($rawTitle . ' ' . $filename,
+            ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4',
+             '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']);
+        if (preg_match('/(\d+)\s*(?:pcs|পিস)/iu', $pieceSource, $pm) && (int)$pm[1] > 0) {
+            $clean .= ' (' . strtr((string)(int)$pm[1],
+                ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪',
+                 '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']) . ' পিস)';
         }
         // Reliable price sources only, best first: linked tenant-2 product,
         // a standalone price segment in the filename (…-1500.php), or a
