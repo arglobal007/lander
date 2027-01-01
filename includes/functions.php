@@ -45,6 +45,12 @@ if (!function_exists('baby_katha_general_settings_path')) {
         if ($tId > 1 && file_exists($iso = $root . '/storage/general_settings_' . $tId . '.json')) {
             return $iso;
         }
+        // Maya Moni (tenant 5): never fall back to the master settings
+        // file — her own (possibly missing) file path is returned, so a
+        // missing file yields defaults below, not another shop's identity.
+        if ($tId === 5) {
+            return $root . '/storage/general_settings_5.json';
+        }
         return $root . '/storage/general_settings.json';
     }
 }
@@ -69,6 +75,11 @@ if (!function_exists('baby_katha_general_settings')) {
         $path = baby_katha_general_settings_path($tId);
         if (is_readable($path) && ($dec = json_decode((string)file_get_contents($path), true)) && is_array($dec)) {
             $settings = array_merge($settings, $dec);
+        } elseif ($tId === 5) {
+            // No Maya Moni settings file: her own number, never env/master.
+            $settings['support_phone'] = '01777239330';
+            $settings['support_whatsapp'] = '01777239330';
+            $settings['site_name'] = 'Maya Moni Shop';
         }
         return $settings;
     }

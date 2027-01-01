@@ -121,6 +121,23 @@ if (!function_exists('kintecay_format_product')) {
             elseif (str_contains($t6Title, 'ডায়াপার') || str_contains($t6Title, 'ডায়াপার') || str_contains($t6Title, 'ডায়পার') || str_contains($t6Title, 'diaper') || str_contains($t6Title, 'প্যাড')) $catVal = 'ডায়াপার';
             else $catVal = 'বাচ্চাদের পণ্য';
         }
+        if ($prodTenantId === 5) {
+            // Maya Moni Shop: DB category is inconsistent (All/Diapers), so
+            // derive the real category from the product title (ids match
+            // kintecay_categories() for tenant 5). Bedsheet first: its
+            // title also mentions বাচ্চাদের, and it must not land in ডায়াপার.
+            $t5Title = mb_strtolower($displayTitle, 'UTF-8');
+            if (str_contains($t5Title, 'বেডশিট') || str_contains($t5Title, 'বিছানার চাদর') || str_contains($t5Title, 'bedsheet') || str_contains($t5Title, 'bed sheet')) $catVal = 'ওয়াটারপ্রুফ বেডশিট';
+            elseif (str_contains($t5Title, 'কাঁথা') || str_contains($t5Title, 'কাথা') || str_contains($t5Title, 'katha')) $catVal = 'নকশী কাঁথা';
+            elseif (str_contains($t5Title, 'ডায়াপার') || str_contains($t5Title, 'ডায়াপার') || str_contains($t5Title, 'ডায়পার') || str_contains($t5Title, 'ডায়পার') || str_contains($t5Title, 'diaper')) $catVal = 'ডায়াপার';
+            else $catVal = 'বাচ্চাদের পণ্য';
+            // Display only: internal SKU text never reaches customers.
+            $displayTitle = trim((string)preg_replace('/\s*\(NAKSHI KATHA 1500 COMBO\)\s*/i', ' ', $displayTitle));
+            // Bedsheet products 213/214: landing hero image if DB image empty.
+            if (in_array((int)($p['id'] ?? 0), [213, 214], true) && trim((string)($p['image_url'] ?? '')) === '') {
+                $p['image_url'] = '/storage/uploads/media/media_20261023_043501_863b621f.jpeg';
+            }
+        }
         if ($prodTenantId === 3) {
             // JS Kids Mart: DB category only says ডায়াপার; derive the real
             // category from the product title so কাঁথা/বালিশ/blanket show up

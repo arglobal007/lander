@@ -9,9 +9,11 @@ require_once dirname(__DIR__) . '/i18n_helper.php';
 
 $categories = kintecay_categories();
 $catTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
-if (in_array($catTenantId, [2, 3, 6], true)) {
+if (in_array($catTenantId, [2, 3, 5, 6], true)) {
     $catMap = ['baby items'=>'বাচ্চাদের পণ্য','baby diapers'=>'ডায়পার','baby diaper'=>'ডায়পার','প্যান্ট ডায়পার'=>'প্যান্ট ডায়পার','বাটন ডায়পার'=>'বাটন ডায়পার','diapers'=>'ডায়পার'];
     if ($catTenantId === 3) $catMap += ['ডায়াপার'=>'ডায়পার','katha'=>'নকশী কাঁথা','কাঁথা'=>'নকশী কাঁথা','pillow'=>'সরিষা বালিশ','pellow'=>'সরিষা বালিশ','বালিশ'=>'সরিষা বালিশ','blanket'=>'বেবি ব্ল্যাংকেট','ব্ল্যাংকেট'=>'বেবি ব্ল্যাংকেট'];
+    if ($catTenantId === 3) $catMap += ['ডায়াপার'=>'ডায়াপার','katha'=>'নকশী কাঁথা','কাঁথা'=>'নকশী কাঁথা','pillow'=>'সরিষা বালিশ','pellow'=>'সরিষা বালিশ','বালিশ'=>'সরিষা বালিশ','blanket'=>'বেবি ব্ল্যাংকেট','ব্ল্যাংকেট'=>'বেবি ব্ল্যাংকেট'];
+    if ($catTenantId === 5) $catMap += ['diapers'=>'ডায়াপার','all products'=>'সকল পণ্য','katha'=>'নকশী কাঁথা','bedsheet'=>'ওয়াটারপ্রুফ বেডশিট'];
     $seenCat = []; $cleanCats = [];
     foreach ($categories as $cat) {
         $display = $catMap[mb_strtolower(trim((string)$cat['name']), 'UTF-8')] ?? (string)$cat['name'];

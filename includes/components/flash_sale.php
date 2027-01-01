@@ -36,7 +36,8 @@ $flashImgIdx = 0;
           <span data-i18n="on_sale"><?= lander_t('on_sale', 'On sale.', 'অন সেল') ?></span>
         </span>
 
-        <!-- Live Countdown -->
+        <?php if ($flashTenantId !== 5): ?>
+        <!-- Live Countdown (hidden for Maya Moni: no evergreen urgency) -->
         <div class="flex items-center gap-1.5 text-xs font-semibold text-neutral-700 bg-white px-2.5 py-1 rounded-full border border-neutral-200 shadow-2xs">
           <span class="text-neutral-500 text-[11px]" data-i18n="ends_in"><?= lander_t('ends_in', 'Ends in:', 'সময় বাকি:') ?></span>
           <span id="flash-hours" class="rounded px-1.5 py-0.5 font-mono text-[11px] font-bold text-white tabular-nums" style="background-color: <?= htmlspecialchars($flashTheme) ?>;">04</span>
@@ -45,6 +46,7 @@ $flashImgIdx = 0;
           <span class="font-bold">:</span>
           <span id="flash-seconds" class="rounded px-1.5 py-0.5 font-mono text-[11px] font-bold text-white tabular-nums" style="background-color: <?= htmlspecialchars($flashTheme) ?>;">37</span>
         </div>
+        <?php endif; ?>
       </div>
 
       <a href="shop.php" class="inline-flex items-center gap-0.5 text-[13px] font-medium hover:underline" style="color: <?= htmlspecialchars($flashTheme) ?>;">

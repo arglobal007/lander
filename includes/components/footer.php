@@ -53,14 +53,19 @@ footer a[href^="tel:"], footer a[href^="https://wa.me"] { min-height: 44px; }
       <p class="text-xs text-neutral-500 leading-relaxed">
         <?= $footerTenantId === 6
             ? 'বাচ্চাদের ডায়াপার, নকশী কাঁথা ও সরিষা বালিশ — সারা দেশে ক্যাশ অন ডেলিভারি।'
-            : '© ' . htmlspecialchars($store['name']) . ' — Purely authentic shopping.' ?>
+            : ($footerTenantId === 5
+                ? 'বাচ্চাদের ডায়াপার, নকশী কাঁথা ও ওয়াটারপ্রুফ বেডশিট — সারা দেশে ক্যাশ অন ডেলিভারি।'
+                : '© ' . htmlspecialchars($store['name']) . ' — Purely authentic shopping.') ?>
       </p>
       <?php if ($footerTenantId === 6): ?>
       <p class="text-xs text-neutral-500 leading-relaxed">ঠিকানা: যশোর সদর, যশোর — ৭৪০০</p>
       <?php endif; ?>
+      <?php if ($footerTenantId === 5): ?>
+      <p class="text-xs text-neutral-500 leading-relaxed">ডেলিভারি চার্জ: প্যান্ট ডায়াপারে সারা দেশে ফ্রি; অন্য পণ্যে ঢাকায় ৳৬০, ঢাকার বাইরে ৳১০০।</p>
+      <?php endif; ?>
       <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold text-rose-700">
-        <span class="rounded-full bg-rose-50 px-2.5 py-0.5 border border-rose-100/80">⚡ Fast Delivery</span>
-        <span class="rounded-full bg-rose-50 px-2.5 py-0.5 border border-rose-100/80">📦 COD</span>
+        <span class="rounded-full bg-rose-50 px-2.5 py-0.5 border border-rose-100/80">⚡ <?= $footerTenantId === 5 ? 'দ্রুত ডেলিভারি' : 'Fast Delivery' ?></span>
+        <span class="rounded-full bg-rose-50 px-2.5 py-0.5 border border-rose-100/80">📦 <?= $footerTenantId === 5 ? 'ক্যাশ অন ডেলিভারি' : 'COD' ?></span>
         <span class="rounded-full bg-rose-50 px-2.5 py-0.5 border border-rose-100/80">🔄 <?= $footerTenantId === 5 ? 'ভুল/নষ্ট পণ্যে ২৪ ঘণ্টায় রিটার্ন' : 'Easy Return' ?></span>
       </div>
     </div>
@@ -71,7 +76,7 @@ footer a[href^="tel:"], footer a[href^="https://wa.me"] { min-height: 44px; }
         <?= lander_t('footer_company', 'Company', 'কোম্পানি') ?>
       </div>
       <ul class="space-y-1.5 text-xs text-neutral-600">
-        <li><a href="<?= $footerTenantId === 6 ? 'about.php' : '/' ?>"<?= $footerTenantId === 6 ? '' : ' data-i18n="about_us"' ?> class="hover:text-rose-600 transition-colors"><?= $footerTenantId === 6 ? 'আমাদের সম্পর্কে' : lander_t('about_us', 'About Us', 'আমাদের সম্পর্কে') ?></a></li>
+        <li><a href="<?= in_array($footerTenantId, [5, 6], true) ? 'about.php' : '/' ?>"<?= in_array($footerTenantId, [5, 6], true) ? '' : ' data-i18n="about_us"' ?> class="hover:text-rose-600 transition-colors"><?= in_array($footerTenantId, [5, 6], true) ? 'আমাদের সম্পর্কে' : lander_t('about_us', 'About Us', 'আমাদের সম্পর্কে') ?></a></li>
         <?php if ($footerPhone !== ''): ?><li><a href="tel:<?= htmlspecialchars($footerPhone) ?>" class="hover:text-rose-600 transition-colors"><span data-i18n="customer_support"><?= lander_t('customer_support', 'Customer Support', 'কাস্টমার সাপোর্ট') ?></span>: <span class="font-semibold"><?= htmlspecialchars($footerPhone) ?></span></a></li><?php endif; ?>
         <?php if ($footerPhoneAlt !== ''): ?><li><a href="tel:<?= htmlspecialchars($footerPhoneAlt) ?>" class="hover:text-rose-600 transition-colors"><span>কাস্টমার সাপোর্ট</span>: <span class="font-semibold"><?= htmlspecialchars($footerPhoneAlt) ?></span></a></li><?php endif; ?>
         <?php if ($footerFacebook !== ''): ?><li><a href="<?= htmlspecialchars($footerFacebook) ?>" target="_blank" rel="noopener" class="hover:text-rose-600 transition-colors">Facebook Page</a></li><?php endif; ?>

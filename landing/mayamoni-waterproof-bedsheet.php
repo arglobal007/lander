@@ -188,7 +188,7 @@ function img_url($name) {
   <div id="sticky-bar" class="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md shadow-[0_-5px_20px_rgba(0,0,0,0.1)] z-50 px-4 py-2.5 md:hidden flex items-center justify-between border-t border-slate-200">
       <div class="flex flex-col">
           <span class="text-[10px] text-slate-500 font-bold uppercase">৭x৮ ফিট কিং সাইজ</span>
-          <span class="text-xl font-extrabold text-rose-600 leading-tight">৳ ৯৯০ <span class="text-[10px] text-slate-400">ডেলিভারি ৬০৳</span></span>
+          <span class="text-xl font-extrabold text-rose-600 leading-tight">৳ ৯৯০ <span class="text-[10px] text-slate-400">ঢাকায় ৬০৳ / বাইরে ১০০৳</span></span>
       </div>
       <a href="#checkout" class="btn-action text-white px-6 py-2 rounded-full font-bold text-sm shadow-md flex items-center gap-2">
           অর্ডার করুন <i class="fa-solid fa-arrow-down"></i>
@@ -200,6 +200,11 @@ function img_url($name) {
       <div class="container mx-auto px-4 max-w-4xl">
           <p class="mb-2 font-medium">&copy; <?php echo date('Y'); ?> মায়ামনি শপ. All rights reserved.</p>
           <p class="text-slate-500">৭x৮ ফিট জাম্বো কিং সাইজ 3D ওয়াটারপ্রুফ বিছানার চাদর কালেকশন</p>
+          <p class="mt-2 space-x-3">
+            <a href="/terms.php" class="hover:text-white underline">শর্তাবলী</a>
+            <a href="/privacy-policy.php" class="hover:text-white underline">গোপনীয়তা নীতি</a>
+            <a href="/return-policy.php" class="hover:text-white underline">রিটার্ন পলিসি</a>
+          </p>
       </div>
   </footer>
 

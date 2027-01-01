@@ -34,6 +34,14 @@ $landingPages = [];
 $isMistyOffers = in_array($activeTenantId, [2, 3, 5, 6], true);
 try {
     $pdo = baby_katha_db();
+    // Maya Moni only: if landing_pages carries a status column, draft /
+    // internal pages never reach her offers page. Column presence is
+    // checked at runtime so a schema without it keeps working unchanged.
+    $mayaPublishedFilter = '';
+    if ($activeTenantId === 5 && function_exists('baby_katha_table_has_column')
+        && baby_katha_table_has_column($pdo, 'landing_pages', 'status')) {
+        $mayaPublishedFilter = " AND (lp.status IS NULL OR lp.status = '' OR LOWER(lp.status) IN ('published', 'active', 'live'))";
+    }
     if ($isMistyOffers) {
         // Tenants 2, 3 & 5: attach the cheapest linked product price (same-tenant
         // checkout profile + same-tenant product) so every offer shows a price.
@@ -45,7 +53,7 @@ try {
              LEFT JOIN `checkout_profiles` cp ON cp.id = lpc.checkout_profile_id AND cp.tenant_id = ?
              LEFT JOIN `checkout_profile_products` cpp ON cpp.checkout_profile_id = cp.id
              LEFT JOIN `products` pr ON pr.id = cpp.product_id AND pr.tenant_id = ? AND pr.deleted_at IS NULL
-             WHERE lp.tenant_id = ?
+             WHERE lp.tenant_id = ?" . $mayaPublishedFilter . "
              GROUP BY lp.id, lp.filename, lp.title, lp.created_at
              ORDER BY lp.id DESC"
         );

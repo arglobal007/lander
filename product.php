@@ -67,6 +67,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             && (str_contains((string)$product['title'], 'ফ্রি ডেলিভারি') || stripos((string)$product['title'], 'free delivery') !== false)) {
             $customer['shipping_charge'] = 0.0;
         }
+        // Maya Moni Shop (tenant 5): delivery is decided server-side from
+        // the product, never from the posted value — pant diaper free,
+        // everything else Dhaka 60 / outside 100 (landing profiles 49/64).
+        if ($__prodTenantId === 5 || $__prodHost === 'mayamonibd.com' || $__prodHost === 'www.mayamonibd.com') {
+            $__mayaProdTitle = mb_strtolower((string)$product['title'], 'UTF-8');
+            if (str_contains($__mayaProdTitle, 'প্যান্ট') || str_contains($__mayaProdTitle, 'pant')) {
+                $customer['shipping_charge'] = 0.0;
+            } else {
+                $customer['shipping_charge'] = trim((string)$customer['district']) === 'ঢাকা' ? 60.0 : 100.0;
+            }
+        }
         $orderItems = [
             [
                 'id'       => (int)($_POST['product_id'] ?? $product['id']),

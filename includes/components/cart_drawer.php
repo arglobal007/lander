@@ -170,7 +170,8 @@ $drawerIsJsKids = $drawerTenantId === 3 || $drawerHost === 'jskidsmart.com' || $
       // number; other tenants keep the previous fallback.
       $waSupportPhone = !empty($drawerStoreInfo['support_whatsapp']) ? preg_replace('/\D+/', '', (string)$drawerStoreInfo['support_whatsapp'])
           : (!empty($drawerStoreInfo['phone']) ? preg_replace('/\D+/', '', (string)$drawerStoreInfo['phone'])
-          : ($drawerIsJsKids ? '01344054883' : '01836291136'));
+          : ((($drawerStoreInfo['id'] ?? 0) === 5 || strtolower((string)($_SERVER['HTTP_HOST'] ?? '')) === 'mayamonibd.com' || strtolower((string)($_SERVER['HTTP_HOST'] ?? '')) === 'www.mayamonibd.com') ? '01777239330'
+          : ($drawerIsJsKids ? '01344054883' : '01836291136')));
       if (!str_starts_with($waSupportPhone, '88')) {
           $waSupportPhone = '88' . ltrim($waSupportPhone, '0');
       }

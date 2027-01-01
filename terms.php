@@ -84,6 +84,17 @@ $store = kintecay_store_info();
         </p>
       </section>
 
+      <?php if ((int)($store['id'] ?? 0) === 5): ?>
+      <section class="space-y-2">
+        <h2 class="text-base font-extrabold text-neutral-900">ডেলিভারি চার্জ (Maya Moni Shop)</h2>
+        <ul class="list-disc list-inside space-y-1 text-neutral-600 pl-2">
+          <li>প্যান্ট ডায়াপার: সারা বাংলাদেশে ফ্রি ডেলিভারি।</li>
+          <li>অন্য সকল পণ্য (ওয়াটারপ্রুফ বেডশিট, বাটন/স্কার্ট ডায়াপার, নকশী কাঁথা): ঢাকার ভিতরে ৳৬০, ঢাকার বাইরে ৳১০০।</li>
+          <li>ডেলিভারি সময়: ঢাকার ভিতরে সাধারণত ২৪–৪৮ ঘণ্টা, ঢাকার বাইরে ২–৩ কর্মদিবস।</li>
+        </ul>
+      </section>
+      <?php endif; ?>
+
       <section class="space-y-2">
         <h2 class="text-base font-extrabold text-neutral-900">৪. মূল্য ও পণ্যের বিবরণ</h2>
         <p>

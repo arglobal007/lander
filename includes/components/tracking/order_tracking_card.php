@@ -14,7 +14,8 @@ $trackHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
 $trackIsJsKids = $trackTenantId === 3 || $trackHost === 'jskidsmart.com' || $trackHost === 'www.jskidsmart.com';
 // Tenant-aware helpline (was hardcoded to the Misty Rani number for every
 // shop). Tenant 2 keeps its own number via store info / fallback.
-$trackPhone = !empty($trackStore['phone']) ? (string)$trackStore['phone'] : ($trackIsJsKids ? '01344054883' : '01836291136');
+$trackIsMayaMoni = $trackTenantId === 5 || $trackHost === 'mayamonibd.com' || $trackHost === 'www.mayamonibd.com';
+$trackPhone = !empty($trackStore['phone']) ? (string)$trackStore['phone'] : ($trackIsMayaMoni ? '01777239330' : ($trackIsJsKids ? '01344054883' : '01836291136'));
 $trackPhoneAlt = !empty($trackStore['phone_alt']) ? (string)$trackStore['phone_alt'] : ($trackIsJsKids ? '01341004204' : '');
 
 $statusGuide = $ord['status_guide'] ?? [

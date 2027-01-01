@@ -19,9 +19,10 @@ $schemaTenantId = (int)($store['id'] ?? 0);
 $schemaHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
 $schemaIsJsKids = $schemaTenantId === 3 || $schemaHost === 'jskidsmart.com' || $schemaHost === 'www.jskidsmart.com';
 $schemaIsAyan = $schemaTenantId === 6 || $schemaHost === 'ayanbrand.com' || $schemaHost === 'www.ayanbrand.com';
-$storeDomain = !empty($store['domain']) ? (string)$store['domain'] : ($schemaIsAyan ? 'ayanbrand.com' : ($schemaIsJsKids ? 'jskidsmart.com' : 'khajurabazar.store'));
-$storeName = !empty($store['name']) ? (string)$store['name'] : ($schemaIsAyan ? 'Ayan Shop' : ($schemaIsJsKids ? 'JS Kids Mart' : 'KhajuraBazar'));
-$storePhone = !empty($store['phone']) ? (string)$store['phone'] : ($schemaIsAyan ? '01763181123' : ($schemaIsJsKids ? '01344054883' : '01836291136'));
+$schemaIsMayaMoni = $schemaTenantId === 5 || $schemaHost === 'mayamonibd.com' || $schemaHost === 'www.mayamonibd.com';
+$storeDomain = !empty($store['domain']) ? (string)$store['domain'] : ($schemaIsMayaMoni ? 'mayamonibd.com' : ($schemaIsAyan ? 'ayanbrand.com' : ($schemaIsJsKids ? 'jskidsmart.com' : 'khajurabazar.store')));
+$storeName = !empty($store['name']) ? (string)$store['name'] : ($schemaIsMayaMoni ? 'Maya Moni Shop' : ($schemaIsAyan ? 'Ayan Shop' : ($schemaIsJsKids ? 'JS Kids Mart' : 'KhajuraBazar')));
+$storePhone = !empty($store['phone']) ? (string)$store['phone'] : ($schemaIsMayaMoni ? '01777239330' : ($schemaIsAyan ? '01763181123' : ($schemaIsJsKids ? '01344054883' : '01836291136')));
 $schemaUrl = 'https://' . htmlspecialchars($storeDomain, ENT_QUOTES, 'UTF-8');
 
 $schemaData = [

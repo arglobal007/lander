@@ -16,7 +16,8 @@ $rawWaPhone = !empty($waStore['support_whatsapp']) ? (string)$waStore['support_w
     : (!empty($waStore['phone']) ? (string)$waStore['phone']
     // Tenant-aware fallback: JS Kids Mart (tenant 3) never falls back to
     // the Misty Rani number; other tenants keep the previous fallback.
-    : (($waTenantId === 3 || $waHost === 'jskidsmart.com' || $waHost === 'www.jskidsmart.com') ? '01344054883' : '01836291136'));
+    : (($waTenantId === 5 || $waHost === 'mayamonibd.com' || $waHost === 'www.mayamonibd.com') ? '01777239330'
+    : (($waTenantId === 3 || $waHost === 'jskidsmart.com' || $waHost === 'www.jskidsmart.com') ? '01344054883' : '01836291136')));
 $cleanWaDigits = preg_replace('/\D+/', '', $rawWaPhone);
 if (str_starts_with($cleanWaDigits, '0')) {
     $cleanWaDigits = '88' . $cleanWaDigits;

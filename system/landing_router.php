@@ -132,6 +132,21 @@ $mayaMoniAliases = [
     'rabeya-mayamoni-pant-diaper' => 'RABEYA-PANT-DP.php',
     'hasibul-mayamoni-pant-diaper' => 'HASIBUL-PANT-DP.php',
 ];
+// Maya Moni Shop: root duplicates of her two generic landing pages
+// 301 to the canonical /landing/ URL (query/UTM preserved). Employee
+// aliases (rabeya/hasibul/janis) are untouched, and POST is never
+// redirected so a checkout submit can never be dropped by this rule.
+$__mayaRouterHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+$__mayaRouterHost = preg_replace('/:\d+$/', '', $__mayaRouterHost) ?? $__mayaRouterHost;
+if (in_array($__mayaRouterHost, ['mayamonibd.com', 'www.mayamonibd.com'], true)
+    && in_array(strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')), ['GET', 'HEAD'], true)
+    && !str_starts_with($trimmedUri, 'landing/')
+    && in_array(strtolower((string)$cleanSlug), ['mayamoni-pant-diaper', 'mayamoni-waterproof-bedsheet'], true)) {
+    $__mayaQs = (string)parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY);
+    header('Location: /landing/' . strtolower((string)$cleanSlug) . '.php' . ($__mayaQs !== '' ? '?' . $__mayaQs : ''), true, 301);
+    exit;
+}
+
 $matchedFilename = $mayaMoniAliases[strtolower($cleanSlug)] ?? baby_katha_resolve_landing_file($cleanSlug, $landingDir);
 
 if ($matchedFilename !== null) {

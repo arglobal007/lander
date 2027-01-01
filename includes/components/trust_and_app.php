@@ -20,6 +20,9 @@ $trustTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_kat
       <span class="text-xs font-bold text-neutral-800 lg:text-sm" data-i18n="fast_delivery">
         <?= lander_t('fast_delivery', 'Fast Delivery', 'দ্রুত ডেলিভারি') ?>
       </span>
+      <?php if ($trustTenantId === 5): ?>
+      <span class="text-[11px] text-neutral-500 text-center leading-tight">প্যান্ট ডায়াপারে ফ্রি ডেলিভারি; অন্য পণ্যে ঢাকায় ৳৬০, বাইরে ৳১০০</span>
+      <?php endif; ?>
     </div>
 
     <!-- Safe Payment -->

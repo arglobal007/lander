@@ -24,8 +24,10 @@ require_once __DIR__ . '/includes/components/store_data.php';
 $store = kintecay_store_info();
 $aboutTenantId = (int)($store['id'] ?? 0);
 $aboutIsAyan = $aboutTenantId === 6;
+$aboutIsMayaMoni = $aboutTenantId === 5;
 $aboutPhone = trim((string)($store['phone'] ?? ''));
 if ($aboutIsAyan && $aboutPhone === '') $aboutPhone = '01763181123';
+if ($aboutIsMayaMoni && $aboutPhone === '') $aboutPhone = '01777239330';
 ?>
 <!DOCTYPE html>
 <html lang="bn" class="scroll-smooth">
@@ -67,6 +69,14 @@ if ($aboutIsAyan && $aboutPhone === '') $aboutPhone = '01763181123';
         <li>Facebook Page: <a class="font-bold text-rose-600" href="https://www.facebook.com/ayanshops" target="_blank" rel="noopener">facebook.com/ayanshops</a></li>
       </ul>
       <p>অর্ডার, ডেলিভারি বা পণ্য সম্পর্কে যেকোনো প্রশ্নে হটলাইনে কল করুন অথবা Facebook Page-এ মেসেজ দিন। রিটার্ন ও রিফান্ডের নিয়ম <a class="font-bold text-rose-600" href="return-policy.php">রিফান্ড পলিসি</a> পেজে দেওয়া আছে।</p>
+      <?php elseif ($aboutIsMayaMoni): ?>
+      <p><strong>Maya Moni Shop (মায়ামনি শপ)</strong> বাচ্চাদের যত্নের পণ্যের অনলাইন শপ। আমাদের প্রধান পণ্য ধুয়ে বারবার ব্যবহারযোগ্য কাপড়ের ডায়াপার (প্যান্ট, বাটন ও স্কার্ট), নকশী কাঁথা এবং ওয়াটারপ্রুফ বেডশিট।</p>
+      <p>সারা বাংলাদেশে ক্যাশ অন ডেলিভারিতে হোম ডেলিভারি দেওয়া হয় — পণ্য হাতে পেয়ে চেক করে তারপর টাকা পরিশোধ করুন। ডেলিভারি চার্জ: প্যান্ট ডায়াপারে সারা দেশে ফ্রি; অন্য পণ্যে ঢাকায় ৳৬০, ঢাকার বাইরে ৳১০০। সাধারণত ঢাকায় ২৪–৪৮ ঘণ্টা ও ঢাকার বাইরে ২–৩ কর্মদিবসে ডেলিভারি পৌঁছে যায়।</p>
+      <ul class="list-disc pl-5 space-y-1">
+        <?php if ($aboutPhone !== ''): ?><li>হটলাইন / WhatsApp: <a class="font-bold text-rose-600" href="tel:<?= htmlspecialchars($aboutPhone) ?>"><?= htmlspecialchars($aboutPhone) ?></a></li><?php endif; ?>
+        <li>ভুল বা নষ্ট পণ্য পেলে ডেলিভারির ২৪ ঘণ্টার মধ্যে জানালে রিটার্নের ব্যবস্থা করা হয়।</li>
+      </ul>
+      <p>অর্ডার, ডেলিভারি বা পণ্য সম্পর্কে যেকোনো প্রশ্নে হটলাইনে কল করুন। রিটার্ন ও রিফান্ডের নিয়ম <a class="font-bold text-rose-600" href="return-policy.php">রিটার্ন পলিসি</a> পেজে দেওয়া আছে।</p>
       <?php else: ?>
       <p><strong><?= htmlspecialchars($store['name']) ?></strong> — <?= htmlspecialchars((string)($store['tagline'] ?? '')) ?>। সারা বাংলাদেশে ক্যাশ অন ডেলিভারিতে হোম ডেলিভারি দেওয়া হয়।</p>
       <?php if ($aboutPhone !== ''): ?>

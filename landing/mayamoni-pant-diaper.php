@@ -140,6 +140,20 @@ if (!empty($checkoutProfile['products'])) {
     <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) { $hideQuantityControls = true; require __DIR__ . '/../includes/sections/checkout_section.php'; } else { echo '<div class="max-w-4xl mx-auto my-10 text-center p-8 bg-amber-100 text-amber-800 rounded-2xl font-semibold">চেকআউট ফর্ম লোড হচ্ছে না। দয়া করে অ্যাডমিন প্যানেল থেকে প্রোফাইল অ্যাসাইন করুন।</div>'; } ?>
   </div>
 
+  <!-- FOOTER + POLICY LINKS -->
+  <footer class="bg-slate-950 text-slate-400 py-10 pb-24 text-center text-xs sm:text-sm">
+    <div class="container mx-auto px-4 max-w-4xl space-y-2">
+      <p class="font-medium">&copy; <?php echo date('Y'); ?> মায়ামনি শপ (Maya Moni Shop). সর্বস্বত্ব সংরক্ষিত।</p>
+      <p>হটলাইন / WhatsApp: <a href="tel:01777239330" class="font-bold text-slate-200">01777239330</a> · প্যান্ট ডায়াপারে সারা দেশে ফ্রি ডেলিভারি</p>
+      <p class="space-x-3">
+        <a href="/terms.php" class="hover:text-white underline">শর্তাবলী</a>
+        <a href="/privacy-policy.php" class="hover:text-white underline">গোপনীয়তা নীতি</a>
+        <a href="/return-policy.php" class="hover:text-white underline">রিটার্ন পলিসি</a>
+        <a href="/about.php" class="hover:text-white underline">আমাদের সম্পর্কে</a>
+      </p>
+    </div>
+  </footer>
+
   <!-- STICKY BOTTOM BAR (Mobile Only) -->
   <div id="stickyBar" class="fixed bottom-3 left-0 w-full px-3 z-50 md:hidden transition-transform duration-300"><div class="max-w-md mx-auto bg-white/95 backdrop-blur border border-gray-200 rounded-full shadow-lg flex items-center justify-between px-4 py-2"><a id="orderNowBtn" href="#checkout" class="inline-flex items-center gap-1.5 bg-green-600 text-white text-xs px-4 py-2 rounded-full font-bold"><i class="fa-solid fa-bag-shopping"></i> অর্ডার করুন</a><a href="tel:<?php echo $supportPhoneRaw; ?>" class="text-xs font-bold text-gray-800 hover:text-green-600"><i class="fa-solid fa-phone text-green-600"></i> <?php echo $supportPhone; ?></a></div></div>
 

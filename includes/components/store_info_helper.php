@@ -82,6 +82,18 @@ if (!function_exists('kintecay_categories')) {
             ];
         }
 
+        if ($tenantId === 5) {
+            // Maya Moni Shop: customer-facing categories derived from the
+            // product title in kintecay_format_product() (ids must match
+            // its values, so shop filter clicks return real products).
+            return [
+                ['id' => 'all', 'name' => 'সকল পণ্য', 'icon' => 'package-search'],
+                ['id' => 'ডায়াপার', 'name' => 'ডায়াপার', 'icon' => 'shopping-basket'],
+                ['id' => 'নকশী কাঁথা', 'name' => 'নকশী কাঁথা', 'icon' => 'shirt'],
+                ['id' => 'ওয়াটারপ্রুফ বেডশিট', 'name' => 'ওয়াটারপ্রুফ বেডশিট', 'icon' => 'sofa'],
+            ];
+        }
+
         if ($tenantId === 3) {
             // JS Kids Mart: DB category column only carries ডায়াপার, so the
             // customer-facing categories come from the product-title mapping

@@ -38,6 +38,13 @@ if (!function_exists('kintecay_create_order')) {
         // Tenant 3 (JS Kids Mart): track whether every product in the
         // order is titled "ফ্রি ডেলিভারি" (DB name is authoritative).
         $tenant3AllFreeDelivery = $currTenant === 3 && $items !== [];
+        // Maya Moni (tenant 5): pant-diaper-only orders ship free (landing
+        // profile 49); any other product means Dhaka 60 / outside 100.
+        $mayaAllPantDiaper = $currTenant === 5 && $items !== [];
+        $mayaIsPant = static function ($title): bool {
+            $t = mb_strtolower((string)$title, 'UTF-8');
+            return str_contains($t, 'প্যান্ট') || str_contains($t, 'pant');
+        };
         if ($pdoStk instanceof PDO) {
             foreach ($items as $chkItem) {
                 $cId = (int)($chkItem['id'] ?? $chkItem['product_id'] ?? 0);
@@ -54,15 +61,29 @@ if (!function_exists('kintecay_create_order')) {
                     if ($tenant3AllFreeDelivery && !tenant3_product_name_is_free_delivery($prodRow['name'] ?? '')) {
                         $tenant3AllFreeDelivery = false;
                     }
+                    if ($mayaAllPantDiaper && !$mayaIsPant($prodRow['name'] ?? '')) {
+                        $mayaAllPantDiaper = false;
+                    }
                 } elseif ($tenant3AllFreeDelivery
                     && !tenant3_product_name_is_free_delivery($chkItem['title'] ?? $chkItem['name'] ?? '')) {
                     $tenant3AllFreeDelivery = false;
+                }
+                if ($mayaAllPantDiaper && $cId <= 0 && !$mayaIsPant($chkItem['title'] ?? $chkItem['name'] ?? '')) {
+                    $mayaAllPantDiaper = false;
                 }
             }
         } elseif ($tenant3AllFreeDelivery) {
             foreach ($items as $chkItem) {
                 if (!tenant3_product_name_is_free_delivery($chkItem['title'] ?? $chkItem['name'] ?? '')) {
                     $tenant3AllFreeDelivery = false;
+                    break;
+                }
+            }
+        }
+        if ($mayaAllPantDiaper && !($pdoStk instanceof PDO)) {
+            foreach ($items as $chkItem) {
+                if (!$mayaIsPant($chkItem['title'] ?? $chkItem['name'] ?? '')) {
+                    $mayaAllPantDiaper = false;
                     break;
                 }
             }
@@ -124,6 +145,13 @@ if (!function_exists('kintecay_create_order')) {
         // a posted 0 cannot be turned back into 70/130.
         if ($tenant3AllFreeDelivery) {
             $shippingCharge = 0.0;
+        }
+        // Maya Moni (tenant 5): server-side delivery policy, whatever was
+        // posted — pant-diaper-only order free, otherwise Dhaka 60 /
+        // outside 100. This also stops the 70/130 re-add above from
+        // charging on her free-delivery pant diaper.
+        if ($currTenant === 5) {
+            $shippingCharge = $mayaAllPantDiaper ? 0.0 : (($district === 'ঢাকা') ? 60.0 : 100.0);
         }
 
         $discountAmount = 0.0;

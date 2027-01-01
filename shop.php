@@ -135,6 +135,12 @@ $shopTheme = $store['theme_color'] ?? '#E11D48';
     </div>
   </div>
 
+  <?php if ((int)($store['id'] ?? 0) === 5): ?>
+  <div class="mx-auto max-w-7xl px-4 pt-3 lg:px-6">
+    <p class="rounded-xl border border-rose-100 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-800">ডেলিভারি চার্জ: প্যান্ট ডায়াপারে সারা দেশে ফ্রি ডেলিভারি; অন্য পণ্যে ঢাকায় ৳৬০, ঢাকার বাইরে ৳১০০। ক্যাশ অন ডেলিভারি।</p>
+  </div>
+  <?php endif; ?>
+
   <!-- Category Pills Filter -->
   <div class="mx-auto max-w-7xl px-4 py-3 lg:px-6">
     <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">

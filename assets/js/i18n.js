@@ -10,6 +10,14 @@
 
     var STORAGE_KEY = '_kb_panel_lang';
     var IS_AYAN_HOST = ['ayanbrand.com', 'www.ayanbrand.com'].indexOf(window.location.hostname.toLowerCase()) !== -1;
+    var IS_MAYAMONI_HOST = ['mayamonibd.com', 'www.mayamonibd.com'].indexOf(window.location.hostname.toLowerCase()) !== -1;
+    var MAYAMONI_CATEGORY_BN = {
+        'Diapers': 'ডায়াপার', 'Diaper': 'ডায়াপার', 'ডায়াপার': 'ডায়াপার', 'ডায়াপার': 'ডায়াপার', 'ডায়পার': 'ডায়াপার', 'ডায়পার': 'ডায়াপার',
+        'Handmade Katha': 'নকশী কাঁথা', 'Handmade Nakshi Katha': 'নকশী কাঁথা', 'Baby Nakshi Katha': 'নকশী কাঁথা', 'নকশী কাঁথা': 'নকশী কাঁথা',
+        'Waterproof Bedsheet': 'ওয়াটারপ্রুফ বেডশিট', 'Bedsheet': 'ওয়াটারপ্রুফ বেডশিট', 'ওয়াটারপ্রুফ বেডশিট': 'ওয়াটারপ্রুফ বেডশিট',
+        'Baby Items': 'বাচ্চাদের পণ্য', 'বাচ্চাদের পণ্য': 'বাচ্চাদের পণ্য',
+        'All Products': 'সকল পণ্য', 'All': 'সকল পণ্য', 'সকল পণ্য': 'সকল পণ্য', 'সব প্রোডাক্ট': 'সকল পণ্য', 'সব': 'সকল পণ্য'
+    };
     var AYAN_CATEGORY_BN = {
         'Diapers': 'ডায়াপার', 'Diaper': 'ডায়াপার', 'ডায়াপার': 'ডায়াপার', 'ডায়াপার': 'ডায়াপার', 'ডায়পার': 'ডায়াপার', 'ডায়পার': 'ডায়াপার',
         'Handmade Katha': 'নকশী কাঁথা', 'Handmade Nakshi Katha': 'নকশী কাঁথা', 'Baby Nakshi Katha': 'নকশী কাঁথা', 'নকশী কাঁথা': 'নকশী কাঁথা',
@@ -156,7 +164,9 @@
             var m = document.cookie.match(new RegExp('(^|;\\s*)' + COOKIE_KEY + '=([^;]+)'));
             if (m) lang = m[2];
         }
-        return (lang === 'bn') ? 'bn' : 'en';
+        if (lang === 'bn' || lang === 'en') return lang;
+        // Maya Moni Shop: Bangla-first unless the visitor picked a language.
+        return IS_MAYAMONI_HOST ? 'bn' : 'en';
     }
 
     function setLanguage(lang) {
@@ -193,6 +203,11 @@
                     return;
                 }
                 if (IS_AYAN_HOST && dict === badgeTranslations) return;
+                if (IS_MAYAMONI_HOST && dict === categoryTranslations) {
+                    if (MAYAMONI_CATEGORY_BN[k]) el[prop] = MAYAMONI_CATEGORY_BN[k];
+                    return;
+                }
+                if (IS_MAYAMONI_HOST && dict === badgeTranslations) return;
                 if (IS_AYAN_HOST && (k === 'all_products' || k === 'all')) { el[prop] = 'সব পণ্য'; return; }
                 if (IS_AYAN_HOST && k === 'view_all_products') { el[prop] = 'সব পণ্য দেখুন'; return; }
                 if (dict[k]?.[idx]) el[prop] = dict[k][idx];

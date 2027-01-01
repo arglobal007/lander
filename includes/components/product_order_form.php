@@ -30,11 +30,28 @@ if (($__orderFormTenantId === 6 || $__orderFormHost === 'ayanbrand.com' || $__or
     $deliveryInside = 0;
     $deliveryOutside = 0;
 }
+// Maya Moni Shop (tenant 5) delivery policy, matching her landing pages:
+// pant diaper = free delivery everywhere (checkout profile 49); every
+// other product (bedsheet/button/skirt diaper/kantha) = Dhaka 60, outside
+// 100 (bedsheet profile 64). The platform default 70/130 never applies.
+// Server-side enforcement lives in product.php.
+$__isMayaMoniForm = $__orderFormTenantId === 5 || $__orderFormHost === 'mayamonibd.com' || $__orderFormHost === 'www.mayamonibd.com';
+if ($__isMayaMoniForm) {
+    $__mayaTitle = mb_strtolower($__orderFormTitle, 'UTF-8');
+    if (str_contains($__mayaTitle, 'প্যান্ট') || str_contains($__mayaTitle, 'pant')) {
+        $deliveryInside = 0;
+        $deliveryOutside = 0;
+    } else {
+        $deliveryInside = 60;
+        $deliveryOutside = 100;
+    }
+}
 $baseProductPrice = (float)($product['price'] ?? 0);
 
 if (!empty($isOutOfStock)) {
     $__isJsKidsForm = $__orderFormTenantId === 3 || $__orderFormHost === 'jskidsmart.com' || $__orderFormHost === 'www.jskidsmart.com';
-    $storePhone = !empty($store['phone']) ? (string)$store['phone'] : ($__isJsKidsForm ? '01344054883' : '01836291136');
+    $__isMayaForm = $__orderFormTenantId === 5 || $__orderFormHost === 'mayamonibd.com' || $__orderFormHost === 'www.mayamonibd.com';
+    $storePhone = !empty($store['phone']) ? (string)$store['phone'] : ($__isMayaForm ? '01777239330' : ($__isJsKidsForm ? '01344054883' : '01836291136'));
     $storePhoneAlt = !empty($store['phone_alt']) ? (string)$store['phone_alt'] : ($__isJsKidsForm ? '01341004204' : '');
     $cleanPhone = preg_replace('/[^0-9+]/', '', $storePhone);
     ?>

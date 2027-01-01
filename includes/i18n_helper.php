@@ -17,8 +17,11 @@ if (!function_exists('lander_current_lang')) {
      */
     function lander_current_lang(): string
     {
-        $lang = $_COOKIE['_kb_lang'] ?? 'en';
-        return in_array($lang, ['en', 'bn'], true) ? $lang : 'en';
+        $lang = $_COOKIE['_kb_lang'] ?? '';
+        if (in_array($lang, ['en', 'bn'], true)) return $lang;
+        // Maya Moni Shop: Bangla-first storefront (landing pages are
+        // Bangla); the EN/BN toggle still works once a visitor picks one.
+        return lander_is_mayamoni_host() ? 'bn' : 'en';
     }
 }
 
@@ -29,6 +32,16 @@ if (!function_exists('lander_is_ayan_host')) {
         $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
         $host = preg_replace('/:\d+$/', '', $host) ?? $host;
         return in_array($host, ['ayanbrand.com', 'www.ayanbrand.com'], true);
+    }
+}
+
+if (!function_exists('lander_is_mayamoni_host')) {
+    /** Maya Moni Shop (tenant 5) storefront host check. */
+    function lander_is_mayamoni_host(): bool
+    {
+        $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+        $host = preg_replace('/:\d+$/', '', $host) ?? $host;
+        return in_array($host, ['mayamonibd.com', 'www.mayamonibd.com'], true);
     }
 }
 
@@ -65,6 +78,21 @@ if (!function_exists('lander_translate_category')) {
      */
     function lander_translate_category(string $catName): string
     {
+        if (lander_is_mayamoni_host()) {
+            // Maya Moni Shop (tenant 5): one Bangla category vocabulary on
+            // nav, filter, breadcrumb and cards.
+            static $mayaCategoryMap = [
+                'Diapers' => 'ডায়াপার', 'Diaper' => 'ডায়াপার',
+                'ডায়াপার' => 'ডায়াপার', 'ডায়পার' => 'ডায়াপার', 'ডায়পার' => 'ডায়াপার',
+                'Handmade Katha' => 'নকশী কাঁথা', 'Handmade Nakshi Katha' => 'নকশী কাঁথা',
+                'Baby Nakshi Katha' => 'নকশী কাঁথা', 'বেবি নকশিকাঁথা' => 'নকশী কাঁথা',
+                'Waterproof Bedsheet' => 'ওয়াটারপ্রুফ বেডশিট', 'Bedsheet' => 'ওয়াটারপ্রুফ বেডশিট',
+                'Baby Items' => 'বাচ্চাদের পণ্য', 'Baby Item' => 'বাচ্চাদের পণ্য',
+                'All Products' => 'সকল পণ্য', 'All' => 'সকল পণ্য',
+            ];
+            $trimmedMaya = trim($catName);
+            return $mayaCategoryMap[$trimmedMaya] ?? $trimmedMaya;
+        }
         if (lander_is_ayan_host()) {
             // Ayan Shop (tenant 6): one Bangla category vocabulary on
             // nav, filter, breadcrumb and cards, whatever the source
