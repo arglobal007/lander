@@ -53,10 +53,10 @@ if (!$checkoutProfile) {
 
 // 3. Hydrate 4 Packages for Tenant 6
 $packages = [
-    ['name' => '৩ পিস প্রিমিয়াম প্যান্ট ডায়াপার (ফ্রি ডেলিভারি)', 'price' => 499, 'compare_price' => 750, 'img' => $assetBase . '/storage/uploads/media/diaper_bundle_3pcs.webp'],
-    ['name' => '৪ পিস প্রিমিয়াম প্যান্ট ডায়াপার (ফ্রি ডেলিভারি)', 'price' => 650, 'compare_price' => 950, 'img' => $assetBase . '/storage/uploads/media/diaper_bundle_4pcs.webp'],
-    ['name' => '৫ পিস প্রিমিয়াম প্যান্ট ডায়াপার (ফ্রি ডেলিভারি)', 'price' => 799, 'compare_price' => 1200, 'img' => $assetBase . '/storage/uploads/media/diaper_bundle_5pcs.webp'],
-    ['name' => '৬ পিস প্রিমিয়াম প্যান্ট ডায়াপার (ফ্রি ডেলিভারি)', 'price' => 899, 'compare_price' => 1400, 'img' => $assetBase . '/storage/uploads/media/diaper_bundle_6pcs.webp'],
+    ['name' => '৩ পিস প্রিমিয়াম প্যান্ট ডায়াপার (ফ্রি ডেলিভারি)', 'price' => 499, 'compare_price' => 800, 'img' => $assetBase . '/storage/uploads/media/diaper_bundle_3pcs.webp'],
+    ['name' => '৪ পিস প্রিমিয়াম প্যান্ট ডায়াপার (ফ্রি ডেলিভারি)', 'price' => 650, 'compare_price' => 1000, 'img' => $assetBase . '/storage/uploads/media/diaper_bundle_4pcs.webp'],
+    ['name' => '৫ পিস প্রিমিয়াম প্যান্ট ডায়াপার (ফ্রি ডেলিভারি)', 'price' => 799, 'compare_price' => 1350, 'img' => $assetBase . '/storage/uploads/media/diaper_bundle_5pcs.webp'],
+    ['name' => '৬ পিস প্রিমিয়াম প্যান্ট ডায়াপার (ফ্রি ডেলিভারি)', 'price' => 899, 'compare_price' => 1600, 'img' => $assetBase . '/storage/uploads/media/diaper_bundle_6pcs.webp'],
 ];
 
 $resolvedProducts = [];

@@ -20,6 +20,14 @@ if ($__orderFormTenantId === 2 || $__orderFormHost === 'mistyrani.store' || $__o
     $deliveryInside = 60;
     $deliveryOutside = 110;
 }
+// Ayan Shop (tenant 6 / ayanbrand.com): products titled "ফ্রি ডেলিভারি"
+// must charge 0 delivery in the shop too, matching the landing pages.
+$__orderFormTitle = (string)($product['title'] ?? '');
+if (($__orderFormTenantId === 6 || $__orderFormHost === 'ayanbrand.com' || $__orderFormHost === 'www.ayanbrand.com')
+    && (str_contains($__orderFormTitle, 'ফ্রি ডেলিভারি') || stripos($__orderFormTitle, 'free delivery') !== false)) {
+    $deliveryInside = 0;
+    $deliveryOutside = 0;
+}
 $baseProductPrice = (float)($product['price'] ?? 0);
 
 if (!empty($isOutOfStock)) {

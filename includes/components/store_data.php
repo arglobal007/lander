@@ -33,6 +33,54 @@ if (!function_exists('kintecay_format_product')) {
                 $regPrice = (float)$pantAnchor[(int)round($price)];
             }
         }
+        // Ayan Shop (tenant 6) only: canonical compare price, correct
+        // product images and spec text. Other tenants unchanged.
+        $description = (string)($p['description'] ?? '');
+        if ($prodTenantId === 6) {
+            $ayanName = (string)($p['name'] ?? '');
+            $ayanId = (int)($p['id'] ?? 0);
+            // Premium pant diaper compare price = landing package cards
+            // (800/1000/1350/1600) on every surface.
+            $ayanPantAnchor = [499 => 800, 650 => 1000, 799 => 1350, 899 => 1600];
+            if (str_contains($ayanName, 'প্যান্ট') && isset($ayanPantAnchor[(int)round($price)])) {
+                $regPrice = (float)$ayanPantAnchor[(int)round($price)];
+            }
+            // Correct images from Ayan's own landing assets; products with
+            // no correct photo anywhere lose the wrong stock photo and
+            // fall back to the honest "ছবি নেই" placeholder below.
+            $ayanImages = [
+                240 => '/assets/images/button_diaper/bundle_3doubleguard_9pads.jpg',
+                241 => '/assets/images/button_diaper/bundle_4doubleguard_12pads.jpg',
+                242 => '/assets/images/button_diaper/bundle_5doubleguard_15pads.jpg',
+                243 => '/assets/images/button_diaper/bundle_6diapers_12pads.jpg',
+                244 => '/assets/images/button_diaper/button_diaper_pad_insert_demo.jpg',
+                245 => '/assets/images/button_diaper/button_diaper_pad_insert_demo.jpg',
+                246 => '/assets/images/button_diaper/button_diaper_pad_insert_demo.jpg',
+                247 => '/assets/images/button_diaper/button_diaper_pad_insert_demo.jpg',
+                133 => '/assets/images/nokshi_katha/nokshi_katha_full_01.webp',
+                131 => 'https://ayanbrand.com/storage/uploads/media/media_20260314_051641_cc173a77.jpeg',
+                136 => '', 135 => '', 134 => '', 132 => '',
+            ];
+            if (array_key_exists($ayanId, $ayanImages)) {
+                $p['image_url'] = $ayanImages[$ayanId];
+            }
+            // Spec text buyers need (was only inside images / landing).
+            $ayanSpecs = '';
+            if (str_contains($ayanName, 'প্যান্ট')) {
+                $ayanSpecs = '০–৩ বছরের বাচ্চার জন্য। সাইজ: S (০–৪ কেজি), M (৪–৮ কেজি), L (৮–১২ কেজি), XL (১২–১৬ কেজি), XXL (১৬+ কেজি)। ধুয়ে বারবার ব্যবহার করা যায়।';
+            } elseif (str_contains($ayanName, 'ডিএলজি') || str_contains($ayanName, 'বাটন')) {
+                $ayanSpecs = '০–৩ বছরের বাচ্চার জন্য, ফ্রি সাইজ (অ্যাডজাস্টেবল বাটন)। ধুয়ে বারবার ব্যবহার করা যায়।';
+            } elseif (str_contains($ayanName, 'প্যাড')) {
+                $ayanSpecs = 'ধুয়ে বারবার ব্যবহারযোগ্য ডায়াপার প্যাড।';
+            } elseif ($ayanId === 140) {
+                $ayanSpecs = '১০ পিস নকশী কাঁথা কম্বো, সাইজ ৩২/২২ ইঞ্চি, ০–২ বছরের বাচ্চার জন্য।';
+            } elseif ($ayanId === 133) {
+                $ayanSpecs = '৪ পিস নকশী কাঁথা কম্বো সেট।';
+            }
+            if ($ayanSpecs !== '' && !str_contains($description, $ayanSpecs)) {
+                $description = trim($description . ' ' . $ayanSpecs);
+            }
+        }
         $catVal = !empty($p['category']) ? (string)$p['category'] : 'বাচ্চাদের পণ্য';
         $stockQty = (int)($p['stock_quantity'] ?? 0);
         $imgUrl = trim((string)($p['image_url'] ?? ''));
@@ -46,7 +94,7 @@ if (!function_exists('kintecay_format_product')) {
             'stock_quantity' => $stockQty, 'is_out_of_stock' => ($stockQty <= 0),
             'image' => $imgUrl,
             'rating' => $isMisty ? 0 : 4.9, 'reviews' => $isMisty ? 0 : 120 + ((int)$p['id'] % 50), 'is_flash_sale' => 1,
-            'badge' => $isMisty ? 'ক্যাশ অন ডেলিভারি' : 'হট অফার', 'description' => $p['description'] ?? '', 'landing_url' => 'product.php?id=' . (int)$p['id']
+            'badge' => $isMisty ? 'ক্যাশ অন ডেলিভারি' : 'হট অফার', 'description' => $description, 'landing_url' => 'product.php?id=' . (int)$p['id']
         ];
     }
 }

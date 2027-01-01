@@ -18,6 +18,14 @@ if ($profile_id) {
     }
 }
 
+// Ayan Shop (tenant 6): landing delivery matches the shop charge
+// (Dhaka 70, outside 130) in display and order processing alike.
+if (!empty($checkoutProfile) && (int)($checkoutProfile['tenant_id'] ?? 0) === 6) {
+    $checkoutProfile['delivery_charge_inside'] = 70;
+    $checkoutProfile['delivery_charge_outside'] = 130;
+    $checkoutProfile['is_free_delivery'] = 0;
+}
+
 $phoneDisplay = "01763-181123"; $phoneRaw = "+8801763181123"; $whatsappUrl = "https://wa.me/8801763181123";
 $heroThumb = "media_20260314_051641_cc173a77.jpeg"; $youtubeId = "p5mj7wrJZ3Y";
 

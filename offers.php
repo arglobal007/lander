@@ -57,6 +57,17 @@ try {
     $landingPages = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 } catch (Throwable $_) {}
 
+if ($activeTenantId === 6) {
+    // Ayan Shop only: the Zayan/Iqra book landing pages are dead (404);
+    // never show their offer cards. Display only, DB rows untouched.
+    $landingPages = array_values(array_filter($landingPages, static function (array $lp): bool {
+        $fn = strtolower(basename((string)($lp['filename'] ?? '')));
+        $title = (string)($lp['title'] ?? '');
+        return !in_array($fn, ['iqra-intelligence-book.php', 'zayan-book.php'], true)
+            && stripos($title, 'zayan intelligence') === false;
+    }));
+}
+
 if ($isMistyOffers) {
     // Customer-facing cleanup for Misty Rani & Maya Moni: internal campaign/person
     // names are never shown, spelling is fixed, duplicates are hidden
