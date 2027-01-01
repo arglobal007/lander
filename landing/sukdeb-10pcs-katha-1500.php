@@ -76,7 +76,7 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer fetchpriority="low"></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
   
-  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://connect.facebook.net" crossorigin><link rel="preconnect" href="https://www.googletagmanager.com"><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'"/><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/></noscript>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://connect.facebook.net" crossorigin><link rel="preconnect" href="https://www.googletagmanager.com"><?php /* Round 3: tenant-3 Tailwind subset (36KB vs 219KB full sheet), fallback to full */ $t3TwCss = is_file(__DIR__ . '/../assets/css/tailwind.jskids.t3.css') ? 'tailwind.jskids.t3.css' : 'tailwind.prod.css'; ?><link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/<?php echo $t3TwCss; ?>?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/' . $t3TwCss) ?: time()); ?>" /><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'"/><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/></noscript>
 
   <style>
     :root {
@@ -102,11 +102,9 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
       transition: all 0.3s; border: 1px solid #F3F4F6;
     }
     .feature-box:hover { border-color: var(--brand-light); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.1); transform: translateY(-2px); }
-    /* Round 2: animate.css subset inline (only these two used) — late CDN
-       sheet used to restart the hero animation and shift content */
-    .animate__animated{animation-duration:1s;animation-fill-mode:both}@keyframes kbFadeInLeft{from{opacity:0;transform:translate3d(-100%,0,0)}to{opacity:1;transform:none}}@keyframes kbFadeInRight{from{opacity:0;transform:translate3d(100%,0,0)}to{opacity:1;transform:none}}.animate__fadeInLeft{animation-name:kbFadeInLeft}.animate__fadeInRight{animation-name:kbFadeInRight}
+    /* Round 3: hero fadeInLeft/Right removed — opacity-0 off-canvas start delayed LCP (mistyrani round 4) */
     /* Round 2 CLS: reserve icon width before async Font Awesome lands */
-    .fa-solid,.fa-brands{display:inline-block;width:1.25em;text-align:center}
+    .fa-solid,.fa-brands{display:inline-block;width:1.25em;height:1em;line-height:1;text-align:center}
   </style>
 </head>
 
@@ -128,7 +126,7 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
     <div class="container mx-auto px-4 max-w-6xl">
         <div class="flex flex-col lg:flex-row items-center gap-10">
             <div class="w-full lg:w-1/2 order-2 lg:order-1">
-                <div class="bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-gray-100 p-6 md:p-8 animate__animated animate__fadeInLeft">
+                <div class="bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-gray-100 p-6 md:p-8">
                     <div class="inline-block bg-[#FFFBEB] text-[#D97706] font-bold px-4 py-1.5 rounded-full text-xs mb-3 border border-[#FEF3C7]">
                         <i class="fa-solid fa-gift mr-1"></i> ১০ পিস মেগা কম্বো কালেকশন
                     </div>
@@ -150,8 +148,8 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
                 </div>
             </div>
             <div class="w-full lg:w-1/2 order-1 lg:order-2">
-                <div class="animate__animated animate__fadeInRight">
-                    <img src="<?= htmlspecialchars(jskids_img_url('storage/uploads/media/katha_10pcs_hero_banner.jpg', 640)) ?>"<?php if ($jskidsHeroSrcset !== ''): ?> srcset="<?= htmlspecialchars($jskidsHeroSrcset) ?>" sizes="(max-width: 1023px) calc(100vw - 32px), 560px"<?php endif; ?> alt="১০ পিস বেবি নকশী কাঁথা" width="1024" height="768" fetchpriority="high" decoding="async" class="w-full aspect-[4/3] rounded-2xl shadow-xl object-cover border-4 border-white">
+                <div>
+                    <img src="<?= htmlspecialchars(jskids_img_url('storage/uploads/media/katha_10pcs_hero_banner.jpg', 640)) ?>"<?php if ($jskidsHeroSrcset !== ''): ?> srcset="<?= htmlspecialchars($jskidsHeroSrcset) ?>" sizes="(max-width: 1023px) calc(100vw - 32px), 560px"<?php endif; ?> alt="১০ পিস বেবি নকশী কাঁথা" width="1024" height="768" fetchpriority="high" decoding="sync" class="w-full aspect-[4/3] rounded-2xl shadow-xl object-cover border-4 border-white">
                 </div>
             </div>
         </div>

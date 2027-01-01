@@ -111,21 +111,29 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
   <?php $jskidsHeroSrcset = jskids_img_srcset('storage/uploads/media/media_20251119_013140_bfeade39.jpg', [400, 480, 640]); ?><link rel="preload" as="image" href="<?= htmlspecialchars(jskids_img_url('storage/uploads/media/media_20251119_013140_bfeade39.jpg', 480)) ?>"<?php if ($jskidsHeroSrcset !== ''): ?> imagesrcset="<?= htmlspecialchars($jskidsHeroSrcset) ?>" imagesizes="(max-width: 639px) calc(100vw - 56px), 448px"<?php endif; ?> fetchpriority="high" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer fetchpriority="low"></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://connect.facebook.net" crossorigin><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@600;700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'"/><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/></noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" /></noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" /></noscript>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://connect.facebook.net" crossorigin><link rel="preconnect" href="https://www.googletagmanager.com"><?php /* Round 3: tenant-3 Tailwind subset (36KB vs 219KB), fallback to full */ $t3TwCss = is_file(__DIR__ . '/../assets/css/tailwind.jskids.t3.css') ? 'tailwind.jskids.t3.css' : 'tailwind.prod.css'; ?><link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/<?php echo $t3TwCss; ?>?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/' . $t3TwCss) ?: time()); ?>" /><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=optional" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'"/><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/></noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" /></noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" /></noscript>
   <style>
     body { font-family: 'Hind Siliguri', sans-serif; background-color: #F0F4F8; color: #37474F; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%2329B6F6' fill-opacity='0.04'%3E%3Cpath d='M0 38.59l2.83-2.83 1.41 1.41L1.41 40H0v-1.41zM0 1.4l2.83 2.83 1.41-1.41L1.41 0H0v1.41zM38.59 40l-2.83-2.83 1.41-1.41L40 38.59V40h-1.41zM40 1.41l-2.83 2.83-1.41-1.41L38.59 0H40v1.41zM20 18.6l2.83-2.83 1.41 1.41L21.41 20l2.83 2.83-1.41 1.41L20 21.41l-2.83 2.83-1.41-1.41L18.59 20l-2.83-2.83 1.41-1.41L20 18.59z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
-    .font-anek { font-family: 'Anek Bangla', sans-serif; }
+    .font-anek { font-family: 'Hind Siliguri', sans-serif; } /* Round 3: Anek dropped, one family = one swap */
     #stickyBar.hide { transform: translateY(120%); }
     /* Round 2 CLS: reserve icon width before async Font Awesome lands */
-    .fa-solid,.fa-brands{display:inline-block;width:1.25em;text-align:center}
+    .fa-solid,.fa-brands{display:inline-block;width:1.25em;height:1em;line-height:1;text-align:center}
     /* Round 2 CLS: Swiper pre-init layout — slides must not stack full-width
        then collapse when swiper CSS/JS arrives (was CLS 0.151) */
-    .diaperReviewSlider{overflow:hidden}
+    .diaperReviewSlider{overflow:hidden;position:relative;padding:12px 12px 36px}
     .diaperReviewSlider .swiper-wrapper{display:flex}
     .diaperReviewSlider .swiper-slide{flex:0 0 82%;min-width:0}
     @media(min-width:640px){.diaperReviewSlider .swiper-slide{flex-basis:48%}}
     @media(min-width:1024px){.diaperReviewSlider .swiper-slide{flex-basis:32%}}
-    .diaperReviewSlider .swiper-pagination{min-height:20px}
+    .diaperReviewSlider .swiper-pagination{position:absolute;left:0;bottom:8px;width:100%;min-height:20px;text-align:center}
+    /* Round 3 CLS: font swap was the culprit (display=optional above);
+       reserve wrap-prone hero blocks on mobile so line-count changes
+       cannot move content below */
+    @media(max-width:639px){
+      .t3-topbar{min-height:76px}
+      .t3-hero-h1{min-height:135px}
+      .t3-price-row{min-height:88px}
+    }
   </style>
 </head>
 <body class="overflow-x-hidden pb-20 md:pb-0">
@@ -133,7 +141,7 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
 
   <!-- Top Notice Bar -->
   <div class="w-full bg-green-600 text-white text-sm sm:text-base py-2.5 px-4 text-center">
-    <div class="max-w-6xl mx-auto flex items-center justify-center gap-4 sm:gap-6 flex-wrap font-semibold">
+    <div class="t3-topbar max-w-6xl mx-auto flex items-center justify-center gap-4 sm:gap-6 flex-wrap font-semibold">
       <span class="inline-flex items-center gap-2"><i class="fa-solid fa-truck-fast"></i> <?= htmlspecialchars($t3DeliveryShort) ?></span>
       <span class="hidden sm:inline">|</span>
       <span class="inline-flex items-center gap-2"><i class="fa-solid fa-shield-heart"></i> ১০০% র‍্যাশ-ফ্রি সুরক্ষা</span>
@@ -149,13 +157,13 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
         <span class="text-yellow-800 text-sm sm:text-base font-bold">⚡ TikTok স্পেশাল অফার · দ্রুত ডেলিভারি! ✅</span>
       </div>
 
-      <h1 class="text-4xl sm:text-6xl font-extrabold text-gray-900 leading-tight">
+      <h1 class="t3-hero-h1 text-4xl sm:text-6xl font-extrabold text-gray-900 leading-tight">
         ৩ পিস মাত্র <span class="text-green-600 animate-pulse">৪৯৯ টাকা</span> · <span class="text-green-600 font-bold"><?= htmlspecialchars($t3DeliveryShort) ?></span>
       </h1>
 
       <div class="space-y-2">
         <p class="text-base sm:text-xl text-gray-600 font-anek">আগে ১ টাকাও দেওয়া লাগবে না · পণ্য হাতে পেয়ে চেক করে টাকা দেবেন</p>
-        <div class="flex items-center justify-center gap-4 flex-wrap">
+        <div class="t3-price-row flex items-center justify-center gap-4 flex-wrap">
           <span class="text-xl sm:text-2xl font-semibold line-through text-red-500">পূর্বের মূল্য ৮০০ টাকা</span>
           <span class="text-2xl sm:text-3xl font-extrabold text-green-600 animate-pulse">অফার: ৩ পিস ৪৯৯ টাকা</span>
         </div>
@@ -207,7 +215,7 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
   <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js" defer></script>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
-      if (window.Swiper) new Swiper('.reviewSlider', { loop: true, autoplay: { delay: 3500, disableOnInteraction: false }, spaceBetween: 10, slidesPerView: 1.2, centeredSlides: true, breakpoints: { 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }, pagination: { el: '.reviewSlider .swiper-pagination', clickable: true } });
+      if (window.Swiper) new Swiper('.diaperReviewSlider', { loop: true, autoplay: { delay: 3500, disableOnInteraction: false }, spaceBetween: 10, slidesPerView: 1.2, centeredSlides: true, breakpoints: { 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }, pagination: { el: '.diaperReviewSlider .swiper-pagination', clickable: true } });
       if (window.GLightbox) GLightbox({ touchNavigation: true, loop: true });
     });
     
