@@ -407,5 +407,8 @@
     "assets/js/i18n.js",
     "includes/services/courier_hub_query_service.php",
     "includes/services/finance_service.php",
-    "includes/services/order_materialized_state_engine.php"
+    "includes/services/order_materialized_state_engine.php",
+    "admin/api_inbox.php",
+    "includes/services/fb_webhook_message_handler.php",
+    "includes/services/inbox_ai_poll_service.php"
 ]

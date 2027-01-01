@@ -68,6 +68,10 @@ try {
             }
 
             $msgId = InboxService::sendMessage($pdo, $tenantId, $convId, $senderType, $text, $metadata);
+            // Employee replied: AI must not double-reply on this chat.
+            if ($senderType === 'agent') {
+                InboxService::toggleAi($pdo, $tenantId, $convId, 'human_takeover');
+            }
 
             // Outbound Dispatch to Platform if applicable
             $tCond = InboxService::getTenantClause('', $tenantId);

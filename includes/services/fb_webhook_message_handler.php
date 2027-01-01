@@ -18,8 +18,14 @@ class FbWebhookMessageHandler
             $senderPsid = $msgEvent['sender']['id'] ?? '';
             $message = $msgEvent['message'] ?? null;
 
-            if (empty($senderPsid) || empty($message) || $senderPsid === $fbPageId) {
+            if (empty($senderPsid) || empty($message) || $senderPsid === $fbPageId || !empty($message['is_echo'])) {
                 continue;
+            }
+            // Dedupe Meta retries / webhook+poll overlap: same mid handled once.
+            if (!empty($message['mid'])) {
+                $dup = $db->prepare("SELECT id FROM fb_messages WHERE mid = ? AND direction = 'inbound' LIMIT 1");
+                $dup->execute([$message['mid']]);
+                if ($dup->fetchColumn()) continue;
             }
 
             $mid = $message['mid'] ?? null;
@@ -52,6 +58,13 @@ class FbWebhookMessageHandler
 
             if (FacebookService::isAiPaused($convId, $tenantId)) {
                 continue;
+            }
+            // Employee boundary: inbox human_takeover/disabled stops AI too.
+            if (!empty($inboxConvId)) {
+                $mStmt = $db->prepare("SELECT ai_mode FROM inbox_conversations WHERE id = ? LIMIT 1");
+                $mStmt->execute([$inboxConvId]);
+                $aiMode = (string)($mStmt->fetchColumn() ?: 'ai_active');
+                if ($aiMode !== 'ai_active') continue;
             }
 
             if (preg_match('/(মানুষ|প্রতিনিধি|অপারেটর|কথা বলতে চাই|কল দিন|কথা বলি|হিউম্যান)/u', $body)) {

@@ -270,7 +270,15 @@ try {
                 try {
                     $tClause = ($activeTenantId > 1) ? "tenant_id = " . (int)$activeTenantId : "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
                     $pId = 0;
+                    $pName = $items;
                     $reqProductId = (int)($payload['product_id'] ?? 0);
+                    if ($activeTenantId === 2 && $reqProductId > 0) {
+                        // Tenant 2 label fix: explicit dropdown product wins.
+                        $sStmt = $pdo->prepare("SELECT id, name FROM products WHERE id = ? AND tenant_id = 2 LIMIT 1");
+                        $sStmt->execute([$reqProductId]);
+                        $sRow = $sStmt->fetch(PDO::FETCH_ASSOC);
+                        if ($sRow) { $pId = (int)$sRow['id']; $pName = (string)$sRow['name']; }
+                    }
                     if ($activeTenantId === 6 && $reqProductId > 0) {
                         $vStmt = $pdo->prepare("SELECT id FROM products WHERE id = ? AND tenant_id = 6 LIMIT 1");
                         $vStmt->execute([$reqProductId]);
@@ -281,15 +289,26 @@ try {
                         $pStmt->execute([mb_strtolower($items, 'UTF-8')]);
                         $pId = (int)$pStmt->fetchColumn();
                     }
+                    if ($pId <= 0 && $activeTenantId === 2) {
+                        // Catalog matcher on typed description, else NULL.
+                        // NEVER fall back to first product (was showing Piles Care).
+                        require_once __DIR__ . '/../includes/services/product_catalog_matching_engine.php';
+                        $match = ProductCatalogMatchingEngine::matchProduct($pdo, $items, 2);
+                        if (!empty($match['product_id'])) {
+                            $pId = (int)$match['product_id'];
+                            $pName = (string)($match['product_name'] ?? $items);
+                        }
+                    }
                     if ($pId <= 0 && $activeTenantId === 6 && preg_match('/piles|pails/i', $items)) {
                         $pId = $ensureAyanPilesProduct();
                         $items = 'Piles Care = 1';
+                        $pName = $items;
                     }
-                    if ($pId <= 0 && $activeTenantId !== 6) {
+                    if ($pId <= 0 && $activeTenantId !== 6 && $activeTenantId !== 2) {
                         $pId = (int)$pdo->query("SELECT id FROM products WHERE {$tClause} ORDER BY id ASC LIMIT 1")->fetchColumn();
                     }
-                    // Tenant 6 custom items keep product_id NULL instead of a wrong default product.
-                    $pdo->prepare("INSERT INTO order_items (order_id, product_id, product_name, quantity, price_per_unit) VALUES (?, ?, ?, 1, ?)")->execute([$newOrderId, $pId > 0 ? $pId : null, $items, $amount]);
+                    // Tenant 2/6 custom items keep product_id NULL instead of a wrong default product.
+                    $pdo->prepare("INSERT INTO order_items (order_id, product_id, product_name, quantity, price_per_unit) VALUES (?, ?, ?, 1, ?)")->execute([$newOrderId, $pId > 0 ? $pId : null, $pName, $amount]);
                 } catch (Throwable $e) {}
             }
             $pushRes = CourierDispatchService::pushOrderToCourier($pdo, $newOrderId, $prov, ['note' => trim((string)($payload['note'] ?? '')), 'store_id' => $storeId, 'city_id' => (int)($payload['city_id'] ?? 1), 'zone_id' => (int)($payload['zone_id'] ?? 1)], $actorName);

@@ -122,6 +122,14 @@ try {
     $results['comment_agent_poll'] = ['status' => 'error', 'message' => $e->getMessage()];
 }
 
+// 4.1C. Inbox AI polling (tenant 2, opt-in per Page via fb_ai_settings.mode='on')
+try {
+    require_once __DIR__ . '/../includes/services/inbox_ai_poll_service.php';
+    $results['inbox_ai_poll'] = InboxAiPollService::runPolling($pdo, 2);
+} catch (Throwable $e) {
+    $results['inbox_ai_poll'] = ['status' => 'error', 'message' => $e->getMessage()];
+}
+
 // 4. Task 3: Abandoned Cart Stale Sweep
 try {
     AbandonedCartService::ensureSchema($pdo);

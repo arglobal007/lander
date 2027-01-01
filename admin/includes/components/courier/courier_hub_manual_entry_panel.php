@@ -43,6 +43,22 @@ declare(strict_types=1);
                 <label for="man-cod" class="block font-bold text-slate-700 mb-1">COD কালেকশন টাকা (৳) <span class="text-rose-500">*</span></label>
                 <input type="number" id="man-cod" name="cod_amount" autocomplete="off" aria-label="COD কালেকশন টাকা" required min="0" step="1" placeholder="যেমন: 1250" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-bold text-slate-900 focus:border-orange-500 focus:outline-hidden">
             </div>
+            <?php if ((int)($hubTenantId ?? 0) === 2 && isset($pdo)): ?>
+            <div>
+                <label for="man-product" class="block font-bold text-slate-700 mb-1">পণ্য সিলেক্ট করুন (লেবেলের জন্য)</label>
+                <select id="man-product" name="product_id" aria-label="পণ্য সিলেক্ট করুন" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-medium focus:border-orange-500 focus:outline-hidden">
+                    <option value="0">— বিবরণ থেকে অটো মিলবে —</option>
+                    <?php
+                    try {
+                        $manProducts = $pdo->query("SELECT id, name FROM products WHERE tenant_id = 2 AND deleted_at IS NULL ORDER BY name ASC LIMIT 200")->fetchAll(PDO::FETCH_ASSOC);
+                    } catch (Throwable $e) { $manProducts = []; }
+                    foreach ($manProducts as $mp):
+                    ?>
+                    <option value="<?= (int)$mp['id'] ?>"><?= htmlspecialchars((string)$mp['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <?php endif; ?>
             <div>
                 <label for="man-items" class="block font-bold text-slate-700 mb-1">পণ্যের বিবরণ</label>
                 <?php if ((int)($hubTenantId ?? 0) === 6): ?>

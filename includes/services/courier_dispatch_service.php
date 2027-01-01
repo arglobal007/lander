@@ -37,7 +37,7 @@ class CourierDispatchService
         self::ensureSchema($pdo);
         $provider = strtolower(trim($provider));
 
-        $stmt = $pdo->prepare("SELECT o.*, GROUP_CONCAT(CONCAT(COALESCE(p.name, 'Item'), ' x', oi.quantity) SEPARATOR ', ') AS item_desc, SUM(COALESCE(oi.quantity, 1)) AS total_qty
+        $stmt = $pdo->prepare("SELECT o.*, GROUP_CONCAT(CONCAT(CASE WHEN o.tenant_id = 2 THEN COALESCE(NULLIF(oi.product_name, ''), p.name, 'Item') ELSE COALESCE(p.name, 'Item') END, ' x', oi.quantity) SEPARATOR ', ') AS item_desc, SUM(COALESCE(oi.quantity, 1)) AS total_qty
                                FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id LEFT JOIN products p ON p.id = oi.product_id
                                WHERE o.id = ? GROUP BY o.id LIMIT 1");
         $stmt->execute([$orderId]);

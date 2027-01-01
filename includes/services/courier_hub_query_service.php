@@ -257,7 +257,7 @@ class CourierHubQueryService
                            WHEN (o.notes LIKE '%কল%' OR o.notes LIKE '%call%') THEN 'ফ্রি কল'
                            ELSE 'ডাইরেক্ট স্টোর'
                        END AS channel_title,
-                       GROUP_CONCAT(CONCAT(COALESCE(p.name, 'Product'), ' x', oi.quantity) SEPARATOR ', ') AS items_summary,
+                       GROUP_CONCAT(CONCAT(CASE WHEN o.tenant_id = 2 THEN COALESCE(NULLIF(oi.product_name, ''), p.name, 'Product') ELSE COALESCE(p.name, 'Product') END, ' x', oi.quantity) SEPARATOR ', ') AS items_summary,
                        SUM(COALESCE(oi.quantity, 1)) AS total_pieces
                 FROM orders o
                 LEFT JOIN business_branches b ON b.id = o.branch_id
