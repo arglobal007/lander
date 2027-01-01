@@ -24,10 +24,18 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://connect.facebook.net" crossorigin><link rel="preconnect" href="https://www.googletagmanager.com">
   <link rel="preload" as="image" href="<?= htmlspecialchars(misty_img_url($heroImgSrc, 768)); ?>" imagesrcset="<?= htmlspecialchars(misty_img_srcset($heroImgSrc, [480, 768, 1024])); ?>" imagesizes="(max-width: 1023px) 100vw, 560px" fetchpriority="high">
   
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer fetchpriority="low"></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
   
-  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" /><?php /* Speed round 3: Font Awesome all.min.css (~100KB render-blocking)
+       replaced by the inline subset in the <style> below — only the icons
+       this page, its details section, the checkout section/components and
+       checkout_calculator.js actually reference (codepoints verified
+       against the cdnjs 6.5.2 sheet; same webfont files, same
+       font-display:block, so icon paint/CLS behaviour is unchanged).
+       WARNING: adding a new fa-* icon anywhere on this page or in the
+       checkout it renders requires adding its codepoint to that subset,
+       otherwise the icon will be blank. */ ?>
 
   <style>
     :root {
@@ -54,6 +62,16 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
       transition: all 0.3s; border: 1px solid #F3F4F6;
     }
     .feature-box:hover { border-color: var(--brand-light); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.1); transform: translateY(-2px); }
+    /* Font Awesome 6.5.2 subset (see note at the stylesheet links above).
+       Solid + Brands only; fa-regular/v4 shims were unused on this page. */
+    @font-face{font-family:"Font Awesome 6 Free";font-style:normal;font-weight:900;font-display:block;src:url(https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/webfonts/fa-solid-900.woff2) format("woff2"),url(https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/webfonts/fa-solid-900.ttf) format("truetype")}
+    @font-face{font-family:"Font Awesome 6 Brands";font-style:normal;font-weight:400;font-display:block;src:url(https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/webfonts/fa-brands-400.woff2) format("woff2"),url(https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/webfonts/fa-brands-400.ttf) format("truetype")}
+    .fa-solid,.fa-brands{-moz-osx-font-smoothing:grayscale;-webkit-font-smoothing:antialiased;display:inline-block;font-style:normal;font-variant:normal;line-height:1;text-rendering:auto}
+    .fa-solid{font-family:"Font Awesome 6 Free";font-weight:900}
+    .fa-brands{font-family:"Font Awesome 6 Brands";font-weight:400}
+    .fa-fire:before{content:"\f06d"}.fa-gift:before{content:"\f06b"}.fa-truck:before{content:"\f0d1"}.fa-cart-shopping:before{content:"\f07a"}.fa-shield-heart:before{content:"\e574"}.fa-arrow-right:before{content:"\f061"}.fa-check-circle:before,.fa-circle-check:before{content:"\f058"}.fa-whatsapp:before{content:"\f232"}.fa-bolt:before{content:"\f0e7"}.fa-phone:before{content:"\f095"}.fa-xmark:before{content:"\f00d"}.fa-truck-fast:before{content:"\f48b"}.fa-shield-halved:before{content:"\f3ed"}.fa-plus:before{content:"\2b"}.fa-magnifying-glass-plus:before{content:"\f00e"}.fa-lock:before{content:"\f023"}.fa-location-dot:before{content:"\f3c5"}.fa-hand-holding-dollar:before{content:"\f4c0"}.fa-spinner:before{content:"\f110"}.fa-certificate:before{content:"\f0a3"}.fa-ruler-combined:before{content:"\f546"}.fa-baby:before{content:"\f77c"}.fa-feather-pointed:before{content:"\f56b"}.fa-copy:before{content:"\f0c5"}.fa-clipboard:before{content:"\f328"}
+    .fa-spin{animation:fa-spin 2s linear infinite}@keyframes fa-spin{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}
+    @media (prefers-reduced-motion:reduce){.fa-spin{animation-delay:-1ms;animation-duration:1ms;animation-iteration-count:1;transition-delay:0s;transition-duration:0s}}
   </style>
 </head>
 

@@ -8,6 +8,62 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/db_schema_inspector.php';
 
+// Speed round 3 (tenant 2 / Misty only): the checkout render used to run
+// the full schema bootstrap on EVERY request (3x CREATE TABLE IF NOT
+// EXISTS, ~7 SHOW COLUMNS/INDEX/FK checks, and an ALTER ... MODIFY of
+// orders.customer_email even when nothing changed). On Misty hosts /
+// misty-* landing files, run that bootstrap at most once per TTL window
+// behind the existing FastTransientCache flag (APCu, else file). Safety:
+//  - the cache key embeds the mtimes of every file that defines the DDL,
+//    so editing/adding a migration changes the key and the bootstrap runs
+//    again on the next request (no missed migration);
+//  - the TTL is bounded (600s), so even a manually dropped table/column
+//    is self-healed within 10 minutes;
+//  - if the bootstrap throws, nothing is cached and the next request
+//    retries, exactly as before;
+//  - non-Misty hosts/files keep the previous run-every-request behaviour.
+if (!function_exists('baby_katha_schema_ddl_misty_context')) {
+    function baby_katha_schema_ddl_misty_context(): bool
+    {
+        $host = strtolower(explode(':', (string)($_SERVER['HTTP_HOST'] ?? ''))[0]);
+        if (in_array($host, ['mistyrani.store', 'www.mistyrani.store', 'mistyranishop.com', 'www.mistyranishop.com'], true)) {
+            return true;
+        }
+        $script = strtolower(basename((string)($_SERVER['SCRIPT_FILENAME'] ?? '')));
+        return str_starts_with($script, 'misty-');
+    }
+}
+
+if (!function_exists('baby_katha_schema_ddl_run_cached')) {
+    function baby_katha_schema_ddl_run_cached(string $name, callable $run): void
+    {
+        if (!baby_katha_schema_ddl_misty_context()) {
+            $run();
+            return;
+        }
+        if (!class_exists('FastTransientCache')) {
+            $cachePath = __DIR__ . '/fast_transient_cache.php';
+            if (is_file($cachePath)) {
+                require_once $cachePath;
+            }
+        }
+        if (!class_exists('FastTransientCache')) {
+            $run();
+            return;
+        }
+        $versionParts = [(string)(@filemtime(__FILE__) ?: 0)];
+        foreach (['landing_repository_service.php', 'db_schema_inspector.php'] as $ddlFile) {
+            $ddlPath = __DIR__ . '/' . $ddlFile;
+            $versionParts[] = is_file($ddlPath) ? (string)(@filemtime($ddlPath) ?: 0) : '0';
+        }
+        $cacheKey = 'schema_ddl_' . $name . '_v' . implode('_', $versionParts);
+        FastTransientCache::remember($cacheKey, 600, static function () use ($run) {
+            $run();
+            return 1;
+        });
+    }
+}
+
 if (!function_exists('baby_katha_products_ensure_size_options_column')) {
     function baby_katha_products_ensure_size_options_column(PDO $pdo): void
     {
@@ -15,13 +71,15 @@ if (!function_exists('baby_katha_products_ensure_size_options_column')) {
         if ($checked) { return; }
         $checked = true;
 
-        try {
-            if (!baby_katha_table_has_column($pdo, 'products', 'size_options')) {
-                $pdo->exec("ALTER TABLE products ADD COLUMN size_options TEXT NULL DEFAULT NULL AFTER image_url");
+        baby_katha_schema_ddl_run_cached('products_size_options', static function () use ($pdo): void {
+            try {
+                if (!baby_katha_table_has_column($pdo, 'products', 'size_options')) {
+                    $pdo->exec("ALTER TABLE products ADD COLUMN size_options TEXT NULL DEFAULT NULL AFTER image_url");
+                }
+            } catch (\Throwable $e) {
+                error_log('Unable to ensure products.size_options column: ' . $e->getMessage());
             }
-        } catch (\Throwable $e) {
-            error_log('Unable to ensure products.size_options column: ' . $e->getMessage());
-        }
+        });
     }
 }
 
@@ -32,6 +90,7 @@ if (!function_exists('baby_katha_initialize_orders_table')) {
         if ($initialized) { return; }
         $initialized = true;
 
+        baby_katha_schema_ddl_run_cached('orders_bootstrap', static function () use ($pdo): void {
         if (function_exists('baby_katha_ensure_landing_pages_table')) {
             baby_katha_ensure_landing_pages_table($pdo);
         }
@@ -66,6 +125,7 @@ if (!function_exists('baby_katha_initialize_orders_table')) {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
         baby_katha_ensure_orders_enhancements($pdo);
+        });
     }
 }
 

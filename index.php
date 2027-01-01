@@ -49,8 +49,10 @@ $isMistyHome = (int)($store['id'] ?? $currentTenant['id'] ?? 0) === 2;
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3.708.0" />
   <link rel="alternate icon" href="favicon.ico?v=3.708.0" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" />
-  <script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
+  <?php /* Tenant 2: pwa_meta.php below already emits this same
+           apple-touch-icon; skip the duplicate. Other tenants unchanged. */ ?>
+  <?php if (!$isMistyHome): ?><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><?php endif; ?>
+  <script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer<?= $isMistyHome ? ' fetchpriority="low"' : '' ?>></script>
   <?php require_once __DIR__ . '/includes/components/pwa_meta.php'; ?>
   <?php require_once __DIR__ . '/includes/components/schema_org.php'; ?>
   
@@ -69,9 +71,27 @@ $isMistyHome = (int)($store['id'] ?? $currentTenant['id'] ?? 0) === 2;
   </style>
 
   <!-- Storefront Custom Styles & Typography -->
-  <link rel="stylesheet" href="assets/css/storefront.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/storefront.css') ?: time()) ?>" />
-
-  <?php if ($isMistyHome): ?><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap">
+  <?php if ($isMistyHome): ?>
+  <?php /* Tenant 2 only (speed round 3): storefront.css is 3.1KB and its
+           first line @imports the exact Google Fonts URL linked directly
+           below, so the external sheet cost one render-blocking request
+           plus an @import chain for a duplicate font fetch. Inline the
+           file (read at runtime, so it can never drift from
+           assets/css/storefront.css) with only that @import stripped;
+           the direct font link stays render-blocking ahead of it, so
+           first paint still waits for the font CSS exactly as before
+           (no extra FOUT/CLS). Font preconnects already come from
+           pwa_meta.php above; the duplicates that were here are gone.
+           Any read/strip failure falls back to the original link.
+           Other tenants keep the classic external sheet below. */ ?>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap">
+  <?php
+    $mistyStorefrontCss = @file_get_contents(__DIR__ . '/assets/css/storefront.css');
+    if (is_string($mistyStorefrontCss)) {
+        $mistyStorefrontCss = preg_replace('/^\s*@import\s+url\([^)]*\)\s*;\s*/', '', $mistyStorefrontCss, 1);
+    }
+  ?>
+  <?php if (is_string($mistyStorefrontCss) && $mistyStorefrontCss !== '' && stripos($mistyStorefrontCss, '</style') === false): ?><style><?= $mistyStorefrontCss ?></style><?php else: ?><link rel="stylesheet" href="assets/css/storefront.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/storefront.css') ?: time()) ?>" /><?php endif; ?>
   <!-- Tenant 2 only: hero image host + room for sticky header / bottom nav
        and floating buttons when jumping to in-page anchors. -->
   <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
@@ -80,6 +100,8 @@ $isMistyHome = (int)($store['id'] ?? $currentTenant['id'] ?? 0) === 2;
       html { scroll-padding-top: 8.5rem; scroll-padding-bottom: 9rem; }
     }
   </style>
+  <?php else: ?>
+  <link rel="stylesheet" href="assets/css/storefront.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/storefront.css') ?: time()) ?>" />
   <?php endif; ?>
 
   <!-- Universal Tri-Language Localization Engine -->

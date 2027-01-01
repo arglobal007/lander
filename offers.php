@@ -348,6 +348,30 @@ if ($isMistyOffers) {
         unset($ayanCard);
     }
 }
+
+// Shared by the LCP preload below and the card <img> so the browser's
+// preload selection can never drift from the img's own srcset/sizes.
+$offerImgSizes = '(max-width: 639px) calc(100vw - 72px), (max-width: 767px) calc(50vw - 56px), (max-width: 1023px) calc(33vw - 56px), 260px';
+
+// Tenant 2 only (speed round 3): the first card photo is the likely LCP
+// element and already renders eager + fetchpriority="high", but the
+// browser only discovered it after parsing down to the grid. Resolve the
+// exact same variant URLs here so <head> can preload it. No card image
+// means no preload link at all.
+$mistyOffersLcpPreload = null;
+if ($activeTenantId === 2) {
+    require_once __DIR__ . '/includes/helpers/misty_image_helper.php';
+    foreach ($landingPages as $lp) {
+        if (!empty($lp['display_image'])) {
+            $lcpImgSrc = (string)$lp['display_image'];
+            $mistyOffersLcpPreload = [
+                'href' => misty_img_url($lcpImgSrc, 400),
+                'srcset' => misty_img_srcset($lcpImgSrc, [320, 480, 640]),
+            ];
+            break;
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars(lander_current_lang()) ?>" class="scroll-smooth">
@@ -356,11 +380,33 @@ if ($isMistyOffers) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title><?= htmlspecialchars($storeName) ?> — স্পেশাল অফার ও ক্যাম্পেইন</title>
   <meta name="description" content="<?= htmlspecialchars($storeName) ?> এর সকল রানিং স্পেশাল অফার ও মেগা ডিসকাউন্ট ল্যান্ডিং পেজ।" />
-  
+  <?php if ($mistyOffersLcpPreload !== null): ?><link rel="preload" as="image" href="<?= htmlspecialchars($mistyOffersLcpPreload['href']) ?>"<?php if ($mistyOffersLcpPreload['srcset'] !== ''): ?> imagesrcset="<?= htmlspecialchars($mistyOffersLcpPreload['srcset']) ?>" imagesizes="<?= htmlspecialchars($offerImgSizes) ?>"<?php endif; ?> fetchpriority="high" /><?php endif; ?>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3.708.0" />
   <?php if ($activeTenantId === 2): ?><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap"><?php endif; ?>
   <link rel="stylesheet" href="assets/css/tailwind.prod.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/tailwind.prod.css') ?: time()) ?>" />
-  <link rel="stylesheet" href="assets/css/storefront.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/storefront.css') ?: time()) ?>" />
+  <?php
+    // Tenant 2 only (speed round 3): storefront.css is ~3.1KB, render-
+    // blocking, and its first line @imports the exact Google Fonts URL
+    // already linked directly above for tenant 2 — one extra blocking
+    // request plus a duplicate font fetch chain. Inline the file read at
+    // runtime (same approach as the homepage, so it can never drift from
+    // assets/css/storefront.css) with only that @import stripped. Any
+    // read/strip failure falls back to the original external link, which
+    // is also what every other tenant keeps.
+    $mistyStorefrontCss = null;
+    if ($activeTenantId === 2) {
+        $mistyStorefrontCss = @file_get_contents(__DIR__ . '/assets/css/storefront.css');
+        if (is_string($mistyStorefrontCss)) {
+            $mistyStorefrontCss = preg_replace('/^\s*@import\s+url\([^)]*\)\s*;\s*/', '', $mistyStorefrontCss, 1);
+        }
+        if (!is_string($mistyStorefrontCss) || $mistyStorefrontCss === ''
+            || stripos($mistyStorefrontCss, '@import') !== false
+            || stripos($mistyStorefrontCss, '</style') !== false) {
+            $mistyStorefrontCss = null;
+        }
+    }
+  ?>
+  <?php if ($mistyStorefrontCss !== null): ?><style><?= $mistyStorefrontCss ?></style><?php else: ?><link rel="stylesheet" href="assets/css/storefront.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/storefront.css') ?: time()) ?>" /><?php endif; ?>
   <style>
     :root { --brand-color: <?= htmlspecialchars($curThemeColor) ?>; }
   </style>
@@ -419,9 +465,9 @@ if ($isMistyOffers) {
                   height="300"
                   class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   loading="<?= $isLcpImg ? 'eager' : 'lazy' ?>"
-                  decoding="async"
+                  decoding="<?= $isLcpImg ? 'sync' : 'async' ?>"
                   fetchpriority="<?= $isLcpImg ? 'high' : 'low' ?>"
-                  sizes="(max-width: 639px) calc(100vw - 72px), (max-width: 767px) calc(50vw - 56px), (max-width: 1023px) calc(33vw - 56px), 260px"
+                  sizes="<?= htmlspecialchars($offerImgSizes) ?>"
                   onerror="this.parentElement.remove()"
                 />
               </a>

@@ -39,12 +39,69 @@ if (in_array($mistyButtonDiaperHost, ['mistyrani.store', 'www.mistyrani.store'],
             'bundle_6diapers_12pads.jpg' => [900, 900],
         ];
 
+        // Round 3 (mistyrani host only): cut render-blocking head assets.
+        // 1) FontAwesome all.min.css (~100KB, cdnjs) -> inline subset with
+        //    only the 24 glyphs this page + checkout + checkout JS use.
+        //    Same cdnjs 6.5.2 webfonts, font-display:swap, fixed 1.25em box
+        //    so icons reserve space before the font arrives (no CLS).
+        $faSubsetCss = <<<'CSS'
+@font-face{font-family:"Font Awesome 6 Free";font-style:normal;font-weight:900;font-display:swap;src:url(https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/webfonts/fa-solid-900.woff2) format("woff2")}
+@font-face{font-family:"Font Awesome 6 Brands";font-style:normal;font-weight:400;font-display:swap;src:url(https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/webfonts/fa-brands-400.woff2) format("woff2")}
+.fa-solid,.fa-brands{-moz-osx-font-smoothing:grayscale;-webkit-font-smoothing:antialiased;display:inline-block;font-style:normal;font-variant:normal;line-height:1;text-rendering:auto;width:1.25em;text-align:center}
+.fa-solid{font-family:"Font Awesome 6 Free";font-weight:900}
+.fa-brands{font-family:"Font Awesome 6 Brands";font-weight:400}
+.fa-spin{animation:fa-spin 2s linear infinite}
+@keyframes fa-spin{to{transform:rotate(1turn)}}
+.fa-bag-shopping:before{content:"\f290"}.fa-bolt:before{content:"\f0e7"}
+.fa-check:before{content:"\f00c"}.fa-circle-check:before{content:"\f058"}
+.fa-circle-nodes:before{content:"\e4e2"}.fa-clipboard:before{content:"\f328"}
+.fa-copy:before{content:"\f0c5"}.fa-gift:before{content:"\f06b"}
+.fa-hand-holding-dollar:before{content:"\f4c0"}.fa-headset:before{content:"\f590"}
+.fa-location-dot:before{content:"\f3c5"}.fa-lock:before{content:"\f023"}
+.fa-magnifying-glass-plus:before{content:"\f00e"}.fa-phone:before{content:"\f095"}
+.fa-phone-volume:before{content:"\f2a0"}.fa-plus:before{content:"\2b"}
+.fa-rotate-left:before{content:"\f2ea"}.fa-shield-halved:before{content:"\f3ed"}
+.fa-shield-heart:before{content:"\e574"}.fa-spinner:before{content:"\f110"}
+.fa-truck:before{content:"\f0d1"}.fa-truck-fast:before{content:"\f48b"}
+.fa-whatsapp:before{content:"\f232"}.fa-xmark:before{content:"\f00d"}
+CSS;
+        $html = (string)preg_replace_callback(
+            '#<link\b[^>]*href=["\']https://cdnjs\.cloudflare\.com/ajax/libs/font-awesome/6\.5\.2/css/all\.min\.css["\'][^>]*>#i',
+            static fn(): string => '<style>' . $faSubsetCss . '</style>',
+            $html,
+            1
+        );
+        // 2) Anek Bangla is loaded but .font-anek is used nowhere on this
+        //    page (hero/benefits/checkout); Hind 800 does not exist either
+        //    (Google silently drops it, extrabold already renders as 700).
+        $html = (string)preg_replace(
+            '#family=Hind\+Siliguri:wght@400;500;600;700;800(?:&|&amp;)family=Anek\+Bangla:wght@600;700;800#',
+            'family=Hind+Siliguri:wght@400;500;600;700',
+            $html,
+            1
+        );
+        // 3) touch_ripple.css (1,085B, cosmetic, JS-driven) sits in <body>
+        //    and blocks rendering of everything after it; load it async.
+        $html = (string)preg_replace_callback(
+            '#<link\b[^>]*touch_ripple\.css[^>]*>#i',
+            static function (array $match): string {
+                $tag = $match[0];
+                if (preg_match('#\bmedia\s*=#i', $tag)) {
+                    return $tag;
+                }
+                return (string)preg_replace('#\s*/?>$#', ' media="print" onload="this.media=\'all\'">', $tag);
+            },
+            $html,
+            1
+        );
+
         $heroSrc = null;
+        $heroSrcset = null;
         $seenContentImage = false;
 
         $html = (string)preg_replace_callback(
             '#<img\b[^>]*>#i',
-            static function (array $match) use ($knownSizes, &$heroSrc, &$seenContentImage): string {
+            static function (array $match) use ($knownSizes, &$heroSrc, &$heroSrcset, &$seenContentImage): string {
                 $tag = $match[0];
                 if (!preg_match('#\bsrc\s*=\s*(["\'])(.*?)\1#i', $tag, $srcMatch)) {
                     return $tag;
@@ -76,7 +133,10 @@ if (in_array($mistyButtonDiaperHost, ['mistyrani.store', 'www.mistyrani.store'],
                         'src="' . htmlspecialchars($newSrc, ENT_QUOTES, 'UTF-8') . '" srcset="'
                         . htmlspecialchars($variantSrcset, ENT_QUOTES, 'UTF-8')
                         . '" sizes="(max-width: 767px) 100vw, 560px"', $tag, 1);
-                    if ($isHero) $heroSrc = htmlspecialchars($newSrc, ENT_QUOTES, 'UTF-8');
+                    if ($isHero) {
+                        $heroSrc = htmlspecialchars($newSrc, ENT_QUOTES, 'UTF-8');
+                        $heroSrcset = htmlspecialchars($variantSrcset, ENT_QUOTES, 'UTF-8');
+                    }
                 }
 
                 $add = '';
@@ -117,11 +177,36 @@ if (in_array($mistyButtonDiaperHost, ['mistyrani.store', 'www.mistyrani.store'],
 
         if ($heroSrc !== null && $heroSrc !== ''
             && !preg_match('#<link[^>]+rel=["\']preload["\'][^>]+as=["\']image["\']#i', $html)) {
+            // Round 3: preconnects + hero preload go right after the
+            // viewport meta (before tracking/CSS) so the preload scanner
+            // finds them first; imagesrcset makes the preload pick the
+            // same candidate as the hero <img> instead of always 768w.
             $preload = '<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>'
+                . '<link rel="preconnect" href="https://fonts.googleapis.com">'
+                . '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
                 . '<link rel="preconnect" href="https://connect.facebook.net" crossorigin>'
                 . '<link rel="preconnect" href="https://www.googletagmanager.com">'
-                . '<link rel="preload" as="image" href="' . $heroSrc . '" fetchpriority="high">';
-            $html = (string)preg_replace('#</head>#i', $preload . '</head>', $html, 1);
+                . '<link rel="preload" as="image" href="' . $heroSrc . '" fetchpriority="high"'
+                . ($heroSrcset !== null && $heroSrcset !== ''
+                    ? ' imagesrcset="' . $heroSrcset . '" imagesizes="(max-width: 767px) 100vw, 560px"'
+                    : '')
+                . '>';
+            $inserted = 0;
+            $html = (string)preg_replace_callback(
+                '#(<meta\b[^>]*name=["\']viewport["\'][^>]*>)#i',
+                static fn(array $match): string => $match[1] . $preload,
+                $html,
+                1,
+                $inserted
+            );
+            if ($inserted === 0) {
+                $html = (string)preg_replace_callback(
+                    '#</head>#i',
+                    static fn(): string => $preload . '</head>',
+                    $html,
+                    1
+                );
+            }
         }
 
         return $html;

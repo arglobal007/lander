@@ -57,11 +57,23 @@ $packages = [
     ['name' => '৬ পিস বাটন ডায়পার + ১২টা প্যাড (ফ্রি ডেলিভারি)', 'price' => 990, 'compare_price' => 1600, 'img' => $assetBase . '/assets/images/button_diaper/bundle_6diapers_12pads.jpg'],
 ];
 
+// Speed round 3 (tenant-2 page): one IN query for all 4 packages instead of
+// one query per package. Self-heal below (insert/update per package) is
+// unchanged. First row per name wins, matching the old per-name LIMIT 1.
+$existingProductsByName = [];
+$pkgNames = array_column($packages, 'name');
+$pkgPlaceholders = implode(',', array_fill(0, count($pkgNames), '?'));
+$pStmt = $pdo->prepare("SELECT id, name, price, image_url, size_options FROM products WHERE name IN ({$pkgPlaceholders}) AND deleted_at IS NULL");
+$pStmt->execute($pkgNames);
+foreach ($pStmt->fetchAll(PDO::FETCH_ASSOC) as $existingRow) {
+    if (!isset($existingProductsByName[$existingRow['name']])) {
+        $existingProductsByName[$existingRow['name']] = $existingRow;
+    }
+}
+
 $resolvedProducts = [];
 foreach ($packages as $pkg) {
-    $pStmt = $pdo->prepare("SELECT id, name, price, image_url, size_options FROM products WHERE name = ? AND deleted_at IS NULL LIMIT 1");
-    $pStmt->execute([$pkg['name']]);
-    $prodRow = $pStmt->fetch(PDO::FETCH_ASSOC);
+    $prodRow = $existingProductsByName[$pkg['name']] ?? null;
     if (!$prodRow) {
         try {
             $insP = $pdo->prepare("INSERT INTO products (tenant_id, name, price, image_url, size_options, sku, stock_quantity) VALUES (2, ?, ?, ?, 'ফ্রি সাইজ (০–৩ বছর বাটনে ছোট-বড়)', ?, 999)");
@@ -84,17 +96,41 @@ foreach ($packages as $pkg) {
         }
     }
     $prodRow['compare_price'] = $pkg['compare_price'];
-    if (!empty($checkoutProfile['id']) && !empty($prodRow['id'])) {
+    $resolvedProducts[] = $prodRow;
+}
+
+// Speed round 3: one IN query for all checkout_profile_products links
+// instead of one check per package. Missing links are still inserted in
+// package order, each in its own try/catch, exactly as before.
+if (!empty($checkoutProfile['id'])) {
+    $cppProductIds = [];
+    foreach ($resolvedProducts as $resolvedProduct) {
+        if (!empty($resolvedProduct['id'])) {
+            $cppProductIds[] = $resolvedProduct['id'];
+        }
+    }
+    if ($cppProductIds !== []) {
         try {
-            $cppCheck = $pdo->prepare("SELECT id FROM checkout_profile_products WHERE checkout_profile_id = ? AND product_id = ? LIMIT 1");
-            $cppCheck->execute([$checkoutProfile['id'], $prodRow['id']]);
-            if (!$cppCheck->fetchColumn()) {
-                $cppIns = $pdo->prepare("INSERT INTO checkout_profile_products (checkout_profile_id, product_id) VALUES (?, ?)");
-                $cppIns->execute([$checkoutProfile['id'], $prodRow['id']]);
+            $cppPlaceholders = implode(',', array_fill(0, count($cppProductIds), '?'));
+            $cppCheck = $pdo->prepare("SELECT product_id FROM checkout_profile_products WHERE checkout_profile_id = ? AND product_id IN ({$cppPlaceholders})");
+            $cppCheck->execute(array_merge([$checkoutProfile['id']], $cppProductIds));
+            $linkedProductIds = [];
+            foreach ($cppCheck->fetchAll(PDO::FETCH_COLUMN) as $linkedId) {
+                $linkedProductIds[(string)$linkedId] = true;
+            }
+            foreach ($cppProductIds as $cppProductId) {
+                if (!isset($linkedProductIds[(string)$cppProductId])) {
+                    try {
+                        $cppIns = $pdo->prepare("INSERT INTO checkout_profile_products (checkout_profile_id, product_id) VALUES (?, ?)");
+                        $cppIns->execute([$checkoutProfile['id'], $cppProductId]);
+                        // Mirror the old per-package check: a duplicate id
+                        // later in the list would have seen this insert.
+                        $linkedProductIds[(string)$cppProductId] = true;
+                    } catch (\Throwable $e) {}
+                }
             }
         } catch (\Throwable $e) {}
     }
-    $resolvedProducts[] = $prodRow;
 }
 $checkoutProfile['products'] = $resolvedProducts;
 $checkoutProfile['source_filename'] = $current_page_filename;

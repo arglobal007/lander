@@ -25,50 +25,79 @@ function render_tracking_codes(PDO $pdo, string $page_filename, string $position
     // and tenant-3 tracking profiles; no priority fallback to other rows.
     $isTenant3Landing = is_tenant3_landing_filename($page_filename);
 
-    // Strict tenant landing page lookup with smart merchant priority on master host
-    if ($isTenant3Landing) {
-        $stmt = $pdo->prepare("SELECT tracking_profile_id, tracking_profile_ids, disable_tracking, tenant_id FROM landing_pages WHERE filename = ? AND tenant_id = 3 LIMIT 1");
-        $stmt->execute([$page_filename]);
+    // Speed round 3 (tenant 2 / Misty only): this is called twice per page
+    // (head + body) and used to repeat the landing_pages lookup plus one
+    // tracking_profiles query per profile on the second call. Memoize the
+    // resolved configs for the rest of THIS request only (static, never
+    // persisted), so the body call renders from the exact same array the
+    // head call built. The render code below is untouched, therefore the
+    // emitted markup is byte-identical; only the duplicate queries (and a
+    // duplicate blocked-profile error_log line) are gone. Other tenants
+    // keep the previous per-call lookup behaviour.
+    $trackingHost = strtolower(explode(':', (string)($_SERVER['HTTP_HOST'] ?? ''))[0]);
+    $memoizeTracking = $tenantId === 2
+        || in_array($trackingHost, ['mistyrani.store', 'www.mistyrani.store', 'mistyranishop.com', 'www.mistyranishop.com'], true)
+        || str_starts_with(strtolower(basename($page_filename)), 'misty-');
+
+    $resolveActiveConfigs = static function () use ($pdo, $page_filename, $tenantId, $isTenant3Landing): array {
+        // Strict tenant landing page lookup with smart merchant priority on master host
+        if ($isTenant3Landing) {
+            $stmt = $pdo->prepare("SELECT tracking_profile_id, tracking_profile_ids, disable_tracking, tenant_id FROM landing_pages WHERE filename = ? AND tenant_id = 3 LIMIT 1");
+            $stmt->execute([$page_filename]);
+        } else {
+            $stmt = $pdo->prepare("SELECT tracking_profile_id, tracking_profile_ids, disable_tracking, tenant_id FROM landing_pages WHERE filename = ? ORDER BY (tenant_id = ?) DESC, (tenant_id > 1) DESC LIMIT 1");
+            $stmt->execute([$page_filename, $tenantId]);
+        }
+        $page = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$page || !empty($page['disable_tracking'])) {
+            return []; // Page not found or tracking disabled
+        }
+
+        // 2. Resolve Profile IDs (Multi-Profile or Single Fallback)
+        $rawPids = !empty($page['tracking_profile_ids']) ? (string)$page['tracking_profile_ids'] : (string)($page['tracking_profile_id'] ?? '');
+        $profileIds = array_values(array_unique(array_filter(array_map('intval', explode(',', $rawPids)))));
+        if (empty($profileIds)) {
+            return []; // No profiles assigned
+        }
+
+        // 3. Hydrate all active profile configs with strict tenant isolation
+        $activeConfigs = [];
+        foreach ($profileIds as $pId) {
+            $profStmt = $pdo->prepare("SELECT platform_config, tenant_id FROM tracking_profiles WHERE id = ? LIMIT 1");
+            $profStmt->execute([$pId]);
+            $profileRow = $profStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$profileRow || empty($profileRow['platform_config'])) continue;
+
+            $profTenantId = (int)($profileRow['tenant_id'] ?? 1);
+            $pageTenantId = (int)($page['tenant_id'] ?? 1);
+            if ($isTenant3Landing && $profTenantId !== 3) {
+                error_log("[TrackingSecurity] Blocked non-tenant-3 profile {$pId} (Tenant {$profTenantId}) on tenant-3 landing {$page_filename}");
+                continue;
+            }
+            if ($tenantId > 1 && $profTenantId !== $tenantId && $profTenantId !== $pageTenantId) {
+                error_log("[TrackingSecurity] Blocked unauthorized profile {$pId} (Tenant {$profTenantId}) on active Tenant {$tenantId}");
+                continue;
+            }
+
+            $cfg = json_decode((string)$profileRow['platform_config'], true);
+            if (is_array($cfg)) {
+                $activeConfigs[] = $cfg;
+            }
+        }
+
+        return $activeConfigs;
+    };
+
+    if ($memoizeTracking) {
+        static $resolvedConfigsCache = [];
+        $cacheKey = spl_object_id($pdo) . '|' . $tenantId . '|' . $page_filename;
+        if (!array_key_exists($cacheKey, $resolvedConfigsCache)) {
+            $resolvedConfigsCache[$cacheKey] = $resolveActiveConfigs();
+        }
+        $activeConfigs = $resolvedConfigsCache[$cacheKey];
     } else {
-        $stmt = $pdo->prepare("SELECT tracking_profile_id, tracking_profile_ids, disable_tracking, tenant_id FROM landing_pages WHERE filename = ? ORDER BY (tenant_id = ?) DESC, (tenant_id > 1) DESC LIMIT 1");
-        $stmt->execute([$page_filename, $tenantId]);
-    }
-    $page = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if (!$page || !empty($page['disable_tracking'])) {
-        return; // Page not found or tracking disabled
-    }
-
-    // 2. Resolve Profile IDs (Multi-Profile or Single Fallback)
-    $rawPids = !empty($page['tracking_profile_ids']) ? (string)$page['tracking_profile_ids'] : (string)($page['tracking_profile_id'] ?? '');
-    $profileIds = array_values(array_unique(array_filter(array_map('intval', explode(',', $rawPids)))));
-    if (empty($profileIds)) {
-        return; // No profiles assigned
-    }
-
-    // 3. Hydrate all active profile configs with strict tenant isolation
-    $activeConfigs = [];
-    foreach ($profileIds as $pId) {
-        $profStmt = $pdo->prepare("SELECT platform_config, tenant_id FROM tracking_profiles WHERE id = ? LIMIT 1");
-        $profStmt->execute([$pId]);
-        $profileRow = $profStmt->fetch(PDO::FETCH_ASSOC);
-        if (!$profileRow || empty($profileRow['platform_config'])) continue;
-
-        $profTenantId = (int)($profileRow['tenant_id'] ?? 1);
-        $pageTenantId = (int)($page['tenant_id'] ?? 1);
-        if ($isTenant3Landing && $profTenantId !== 3) {
-            error_log("[TrackingSecurity] Blocked non-tenant-3 profile {$pId} (Tenant {$profTenantId}) on tenant-3 landing {$page_filename}");
-            continue;
-        }
-        if ($tenantId > 1 && $profTenantId !== $tenantId && $profTenantId !== $pageTenantId) {
-            error_log("[TrackingSecurity] Blocked unauthorized profile {$pId} (Tenant {$profTenantId}) on active Tenant {$tenantId}");
-            continue;
-        }
-
-        $cfg = json_decode((string)$profileRow['platform_config'], true);
-        if (is_array($cfg)) {
-            $activeConfigs[] = $cfg;
-        }
+        $activeConfigs = $resolveActiveConfigs();
     }
 
     if (empty($activeConfigs)) {
