@@ -38,7 +38,7 @@ try {
         // Tenants 2, 3 & 5: attach the cheapest linked product price (same-tenant
         // checkout profile + same-tenant product) so every offer shows a price.
         $stmt = $pdo->prepare(
-            "SELECT lp.id, lp.filename, lp.title, lp.created_at, MIN(pr.price) AS offer_price
+            "SELECT lp.id, lp.filename, lp.title, lp.created_at, MIN(pr.price) AS offer_price, MIN(cp.id) AS offer_profile_id
              FROM `landing_pages` lp
              LEFT JOIN `landing_page_configs` lpc
                ON (lpc.page_filename = lp.filename OR lpc.page_filename = CONCAT('landing/', lp.filename))
@@ -73,9 +73,48 @@ if ($isMistyOffers) {
     // names are never shown, spelling is fixed, duplicates are hidden
     // (display only; landing pages, tracking and orders are untouched).
     $isJsKidsOffers = $activeTenantId === 3;
-    $cleanOfferTitle = static function (string $title, string $filename) use ($isJsKidsOffers): string {
+    $isMayaOffers = $activeTenantId === 5;
+    // Maya Moni only: classify by product type from title + filename.
+    // The generic patterns below miss her staff pages: filenames look like
+    // RABEYA-PANT-DP.php (hyphen-DP, no "diaper"/" dp") and titles are in
+    // Bangla ("রাবেয়া প্যান্ট ডায়াপার"), so neither the keyword match nor
+    // the English-only staff-name strip ever fired and the raw Bangla
+    // staff title reached customers. Normalizing -/_ to spaces and
+    // matching Bangla product words fixes the cause, not just these rows.
+    // Returns [type-key, customer label] or null when unrecognized.
+    $mayaOfferType = static function (string $title, string $filename): ?array {
+        $norm = str_replace(['-', '_'], ' ', mb_strtolower($title . ' ' . $filename, 'UTF-8'));
+        $has = static fn(array $words): bool => array_reduce(
+            $words,
+            static fn(bool $carry, string $w): bool => $carry || str_contains($norm, $w),
+            false
+        );
+        $isDiaper = $has(['diaper', 'ডায়াপার', 'ডাইপার']) || preg_match('/\bdp\b/', $norm) === 1;
+        if ($isDiaper && $has(['button', 'বাটন'])) return ['button-diaper', 'বাটন ডায়পার (ধোয়া যায়, আবার ব্যবহারযোগ্য)'];
+        if ($isDiaper && $has(['pant', 'প্যান্ট', 'পেন্ট'])) return ['pant-diaper', 'প্যান্ট ডায়পার (ধোয়া যায়, আবার ব্যবহারযোগ্য)'];
+        if ($isDiaper && $has(['skirt', 'স্কার্ট'])) return ['skirt-diaper', 'স্কার্ট ডায়পার'];
+        if ($has(['bedsheet', 'bed sheet', 'বেডশিট', 'বেড শিট', 'বিছানার চাদর'])) {
+            return $has(['waterproof', 'ওয়াটারপ্রুফ', 'ওয়াটারপ্রুফ'])
+                ? ['waterproof-bedsheet', 'ওয়াটারপ্রুফ বেডশিট']
+                : ['bedsheet', 'বেডশিট'];
+        }
+        if ($has(['katha', 'কাঁথা'])) return ['katha', 'বেবি নকশী কাঁথা কম্বো'];
+        if ($has(['blanket', 'ব্ল্যাংকেট', 'ব্লাংকেট', 'কম্বল'])) return ['blanket', 'বেবি ব্ল্যাংকেট'];
+        if ($has(['pillow', 'pellow', 'balis', 'বালিশ'])) return ['pillow', 'সরিষা বালিশ'];
+        if ($isDiaper) return ['diaper', 'বেবি ডায়পার (ধোয়া যায়, আবার ব্যবহারযোগ্য)'];
+        return null;
+    };
+    $cleanOfferTitle = static function (string $title, string $filename) use ($isJsKidsOffers, $isMayaOffers, $mayaOfferType): string {
         $t = trim($title);
         $low = mb_strtolower($t . ' ' . $filename, 'UTF-8');
+        if ($isMayaOffers) {
+            // Recognized product: clean label. Unrecognized: neutral label,
+            // never the raw title — a staff/campaign name (Bangla or
+            // English) can therefore never reach a customer, same rule
+            // JS Kids Mart already uses below.
+            $mayaType = $mayaOfferType($title, $filename);
+            return $mayaType !== null ? $mayaType[1] : 'স্পেশাল অফার';
+        }
         if (str_contains($low, 'button-diaper') || str_contains($low, 'button diaper')) return 'বাটন ডায়পার (ধোয়া যায়, আবার ব্যবহারযোগ্য)';
         if (str_contains($low, 'pant') && (str_contains($low, 'diaper') || str_contains($low, ' dp'))) return 'প্যান্ট ডায়পার (ধোয়া যায়, আবার ব্যবহারযোগ্য)';
         if (str_contains($low, 'skirt diaper')) return 'স্কার্ট ডায়পার';
@@ -144,7 +183,26 @@ if ($isMistyOffers) {
         $lp['display_price'] = $price;
         $lp['display_desc'] = $offerDesc($clean);
         $lp['_price_rank'] = $priceRank;
-        $key = mb_strtolower($clean, 'UTF-8');
+        if ($isMayaOffers) {
+            // Dedupe by product type + checkout profile, not by title:
+            // her four pant-diaper staff/generic pages are one product on
+            // one profile, so they collapse to a single card even though
+            // their raw titles all differ. No profile on record falls back
+            // to type + starting price. Other tenants keep title grouping.
+            $mayaType = $mayaOfferType($rawTitle, $filename);
+            $typeKey = $mayaType !== null ? $mayaType[0] : 'other';
+            $profileId = (int)($lp['offer_profile_id'] ?? 0);
+            $key = 'maya:' . $typeKey . '|' . ($profileId > 0 ? 'profile:' . $profileId : 'price:' . $price);
+            // Staff-named pages lose the surviving-card tie-break to the
+            // generic page, so the public card links to the brand page,
+            // not to a person's campaign page.
+            $lp['_maya_staff'] = preg_match(
+                '/hasibul|rabeya|janis|dola|ayesha|sohag|হাসিবুল|রাবেয়া|জানিস|দোলা|আয়েশা|সোহাগ/iu',
+                $rawTitle . ' ' . $filename
+            ) === 1 ? 1 : 0;
+        } else {
+            $key = mb_strtolower($clean, 'UTF-8');
+        }
         if (!isset($offerGroups[$key])) { $offerGroups[$key] = []; $groupOrder[] = $key; }
         $offerGroups[$key][] = $lp;
     }
@@ -166,13 +224,17 @@ if ($isMistyOffers) {
             usort($priced, static fn(array $a, array $b): int =>
                 [$isCopyFile($a), (float)$a['display_price'], (int)$a['_price_rank']]
                 <=> [$isCopyFile($b), (float)$b['display_price'], (int)$b['_price_rank']]);
+        } elseif ($isMayaOffers) {
+            usort($priced, static fn(array $a, array $b): int =>
+                [(int)($a['_maya_staff'] ?? 0), (float)$a['display_price'], (int)$a['_price_rank']]
+                <=> [(int)($b['_maya_staff'] ?? 0), (float)$b['display_price'], (int)$b['_price_rank']]);
         } else {
             usort($priced, static fn(array $a, array $b): int =>
                 [(float)$a['display_price'], (int)$a['_price_rank']]
                 <=> [(float)$b['display_price'], (int)$b['_price_rank']]);
         }
         $best = $priced[0];
-        unset($best['_price_rank']);
+        unset($best['_price_rank'], $best['_maya_staff']);
         $cleanPages[] = $best;
     }
     $landingPages = $cleanPages;
