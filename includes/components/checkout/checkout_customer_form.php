@@ -33,6 +33,14 @@ declare(strict_types=1);
                 <p class="mt-1 text-xs text-[var(--error-color)]"><?php echo htmlspecialchars($errors['phone']); ?></p>
             <?php endif; ?>
         </div>
+        <?php /* Misty Rani (tenant 2): no visible email field — most customers
+                 (mothers) do not use email and the field can deter orders.
+                 Phone is the matching signal; backend email handling stays. */
+        $__checkoutFormHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+        $__hideEmailField = (int)($checkoutProfile['tenant_id'] ?? 0) === 2
+            || (function_exists('baby_katha_current_tenant_id') && (int)baby_katha_current_tenant_id() === 2)
+            || $__checkoutFormHost === 'mistyrani.store' || $__checkoutFormHost === 'www.mistyrani.store';
+        if (!$__hideEmailField): ?>
         <div>
             <label for="email" class="block font-bold text-gray-700 text-xs sm:text-sm mb-1">ইমেইল <span class="text-gray-400 font-normal">(ঐচ্ছিক)</span></label>
             <input type="email" id="email" name="email" placeholder="example@gmail.com" value="<?php echo htmlspecialchars($oldInput['email'] ?? ''); ?>"
@@ -42,6 +50,7 @@ declare(strict_types=1);
                 <p class="mt-1 text-xs text-[var(--error-color)]"><?php echo htmlspecialchars($errors['email']); ?></p>
             <?php endif; ?>
         </div>
+        <?php endif; ?>
         <div>
             <label for="address" class="block font-bold text-gray-700 text-xs sm:text-sm mb-1">আপনার ঠিকানা <span class="text-red-500">*</span></label>
             <textarea id="address" name="address" rows="2" placeholder="বাসা/গ্রাম, রোড, থানা/উপজেলা, জেলা" autocomplete="street-address"

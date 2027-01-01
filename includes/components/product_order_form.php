@@ -114,8 +114,14 @@ if (!empty($isOutOfStock)) {
             <div><label for="order_customer_phone" class="block text-xs font-bold text-neutral-700 uppercase mb-1"><span data-i18n="phone_label"><?= lander_t('phone_label', 'Mobile Number (11 digits)', 'মোবাইল নম্বর (১১ ডিজিট)') ?></span> <span class="text-rose-500">*</span></label><input type="tel" id="order_customer_phone" name="customer_phone" autocomplete="tel" required placeholder="01XXXXXXXXX" pattern="[0-9]{11}" class="w-full h-11 px-3.5 rounded-xl border border-neutral-300 bg-white text-sm focus:border-rose-500 focus:ring-2 focus:ring-rose-200 outline-none transition font-mono font-bold" /></div>
         </div>
 
+        <?php /* Misty Rani (tenant 2): no visible email field — most customers
+                 (mothers) do not use email and the field can deter orders.
+                 Phone is the matching signal; backend email handling stays. */
+        $__hideEmailField = $__orderFormTenantId === 2 || $__orderFormHost === 'mistyrani.store' || $__orderFormHost === 'www.mistyrani.store';
+        if (!$__hideEmailField): ?>
         <!-- 1b. Email (optional, for order updates) -->
         <div><label for="order_customer_email" class="block text-xs font-bold text-neutral-700 uppercase mb-1"><?php if ($__orderFormTenantId === 6): ?><span>ইমেইল (ঐচ্ছিক)</span><?php else: ?>ইমেইল <span class="text-neutral-400 font-normal normal-case">(ঐচ্ছিক)</span><?php endif; ?></label><input type="email" id="order_customer_email" name="customer_email" autocomplete="email" inputmode="email" placeholder="example@gmail.com" class="w-full h-11 px-3.5 rounded-xl border border-neutral-300 bg-white text-sm focus:border-rose-500 focus:ring-2 focus:ring-rose-200 outline-none transition font-medium" /></div>
+        <?php endif; ?>
 
         <!-- 2. District & Thana Cascading -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
