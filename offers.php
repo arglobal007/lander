@@ -395,7 +395,32 @@ if ($activeTenantId === 2 || $activeTenantId === 3) {
   <?php if ($mistyOffersLcpPreload !== null): ?><link rel="preload" as="image" href="<?= htmlspecialchars($mistyOffersLcpPreload['href']) ?>"<?php if ($mistyOffersLcpPreload['srcset'] !== ''): ?> imagesrcset="<?= htmlspecialchars($mistyOffersLcpPreload['srcset']) ?>" imagesizes="<?= htmlspecialchars($offerImgSizes) ?>"<?php endif; ?> fetchpriority="high" /><?php endif; ?>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3.708.0" />
   <?php if ($activeTenantId === 2 || $activeTenantId === 3): ?><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap"><?php endif; ?>
-  <link rel="stylesheet" href="assets/css/tailwind.prod.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/tailwind.prod.css') ?: time()) ?>" />
+  <?php
+    // Tenant 2 only (speed round 4): tailwind.prod.css is 219KB raw
+    // (~31KB gzip) and render-blocking, yet this page + header/footer/
+    // mobile-nav/lang-switcher/WhatsApp widget + storefront.js/i18n.js
+    // use only 281 classes. Inline the generated subset
+    // (assets/css/tailwind.offers.t2.css, 22.4KB raw / ~4.9KB gzip,
+    // rules copied byte-for-byte from tailwind.prod.css, preflight
+    // included, JS-toggled classes safelisted) so first paint no longer
+    // waits for that download + parse; the LCP card photo preload above
+    // is unaffected. Cascade order is unchanged (subset where the
+    // Tailwind link was, storefront.css inline still after it).
+    // Regenerate with tools/generate_offers_tailwind_subset.py whenever
+    // a class changes in those source files. Any missing/invalid subset
+    // file falls back to the full external sheet, which is also what
+    // every other tenant keeps.
+    $mistyOffersTailwindCss = null;
+    if ($activeTenantId === 2) {
+        $mistyOffersTailwindCss = @file_get_contents(__DIR__ . '/assets/css/tailwind.offers.t2.css');
+        if (!is_string($mistyOffersTailwindCss) || strlen($mistyOffersTailwindCss) < 5000
+            || !str_contains($mistyOffersTailwindCss, '.bg-neutral-50')
+            || stripos($mistyOffersTailwindCss, '</style') !== false) {
+            $mistyOffersTailwindCss = null;
+        }
+    }
+  ?>
+  <?php if ($mistyOffersTailwindCss !== null): ?><style><?= $mistyOffersTailwindCss ?></style><?php else: ?><link rel="stylesheet" href="assets/css/tailwind.prod.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/tailwind.prod.css') ?: time()) ?>" /><?php endif; ?>
   <?php
     // Tenant 2 only (speed round 3): storefront.css is ~3.1KB, render-
     // blocking, and its first line @imports the exact Google Fonts URL

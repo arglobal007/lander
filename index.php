@@ -38,6 +38,48 @@ $store = kintecay_store_info();
 $brandColor = $store['theme_color'] ?? '#E11D48';
 $isMistyHome = (int)($store['id'] ?? $currentTenant['id'] ?? 0) === 2;
 $isJskidsHome = (int)($store['id'] ?? $currentTenant['id'] ?? 0) === 3;
+
+// Tenant 2 only (speed round 4): the hero photo is the homepage LCP
+// element but was only discovered when the parser reached hero_banner
+// in <body>, after the render-blocking CSS. Resolve the exact same
+// variant URLs hero_banner.php will render (it reads them back from
+// $GLOBALS, so preload and <img> can never drift) and preload in <head>.
+// Sizes are the real rendered width: section px-4 => 100vw-32px mobile,
+// max-w-7xl minus lg:px-6 => 1232px desktop. A 768w candidate is added
+// so mobile (380 CSS px x 1.75 DPR ~= 665 device px) no longer has to
+// jump straight to the 900/960w variant.
+$mistyHeroPreload = null;
+if ($isMistyHome) {
+    $mistyHeroImg = !empty($store['banner_image'])
+        ? (string)$store['banner_image']
+        : 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=2000&auto=format&fit=crop&q=85';
+    $mistyHeroSizes = '(max-width: 1023px) calc(100vw - 32px), 1232px';
+    $mistyHeroSrcset = '';
+    if (str_contains($mistyHeroImg, 'images.unsplash.com')) {
+        $mistyHeroVariant = static function (string $url, int $w): string {
+            $url = preg_replace('/([?&])w=\d+/', '$1w=' . $w, $url) ?? $url;
+            if (!str_contains($url, 'w=' . $w)) {
+                $url .= (str_contains($url, '?') ? '&' : '?') . 'w=' . $w;
+            }
+            $url = preg_replace('/([?&])q=\d+/', '$1q=75', $url) ?? $url;
+            if (!preg_match('/[?&]q=75(&|$)/', $url)) {
+                $url .= (str_contains($url, '?') ? '&' : '?') . 'q=75';
+            }
+            return $url;
+        };
+        $mistyHeroSrcset = $mistyHeroVariant($mistyHeroImg, 640) . ' 640w, '
+            . $mistyHeroVariant($mistyHeroImg, 768) . ' 768w, '
+            . $mistyHeroVariant($mistyHeroImg, 900) . ' 900w, '
+            . $mistyHeroVariant($mistyHeroImg, 1280) . ' 1280w';
+        $mistyHeroImg = $mistyHeroVariant($mistyHeroImg, 900);
+    } else {
+        require_once __DIR__ . '/includes/helpers/misty_image_helper.php';
+        $mistyHeroSrcset = misty_img_srcset($mistyHeroImg, [640, 768, 960, 1200]);
+        if ($mistyHeroSrcset !== '') $mistyHeroImg = misty_img_url($mistyHeroImg, 960);
+    }
+    $mistyHeroPreload = ['src' => $mistyHeroImg, 'srcset' => $mistyHeroSrcset, 'sizes' => $mistyHeroSizes];
+    $GLOBALS['kb_misty_hero'] = $mistyHeroPreload;
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars(lander_current_lang()) ?>" class="scroll-smooth">
@@ -46,7 +88,8 @@ $isJskidsHome = (int)($store['id'] ?? $currentTenant['id'] ?? 0) === 3;
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title><?= htmlspecialchars($store['name']) ?><?= trim((string)$store['tagline']) !== '' && trim((string)$store['tagline']) !== trim((string)$store['name']) ? ' — ' . htmlspecialchars($store['tagline']) : '' ?></title>
   <meta name="description" content="<?= htmlspecialchars($store['name']) ?><?= trim((string)$store['tagline']) !== '' && trim((string)$store['tagline']) !== trim((string)$store['name']) ? ' — ' . htmlspecialchars($store['tagline']) : '' ?>। ক্যাশ অন ডেলিভারি সারা বাংলাদেশে।" />
-  
+  <?php if ($mistyHeroPreload !== null): ?><link rel="preload" as="image" href="<?= htmlspecialchars($mistyHeroPreload['src']) ?>"<?php if ($mistyHeroPreload['srcset'] !== ''): ?> imagesrcset="<?= htmlspecialchars($mistyHeroPreload['srcset']) ?>" imagesizes="<?= htmlspecialchars($mistyHeroPreload['sizes']) ?>"<?php endif; ?> fetchpriority="high" /><?php endif; ?>
+
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3.708.0" />
   <link rel="alternate icon" href="favicon.ico?v=3.708.0" />

@@ -126,13 +126,17 @@ CSS;
                 }
 
                 // Round 2: resized WebP variants for allowlisted local images.
-                $variantSrcset = misty_img_srcset($src, $isHero ? [480, 768] : [320, 480, 768]);
+                // Round 4: hero renders max-w-md (448px) inside px-4 + card p-3,
+                // so mobile width is 100vw-56px (~356 CSS px); with a 640w
+                // candidate the browser no longer jumps to 768w. The same
+                // sizes string is reused in the preload below.
+                $variantSrcset = misty_img_srcset($src, $isHero ? [480, 640, 768] : [320, 480, 768]);
                 if ($variantSrcset !== '' && !preg_match('#\bsrcset\s*=#i', $tag)) {
                     $newSrc = misty_img_url($src, $isHero ? 768 : 480);
                     $tag = (string)preg_replace('#\bsrc\s*=\s*([\"\'])(.*?)\1#i',
                         'src="' . htmlspecialchars($newSrc, ENT_QUOTES, 'UTF-8') . '" srcset="'
                         . htmlspecialchars($variantSrcset, ENT_QUOTES, 'UTF-8')
-                        . '" sizes="(max-width: 767px) 100vw, 560px"', $tag, 1);
+                        . '" sizes="' . ($isHero ? '(max-width: 639px) calc(100vw - 56px), 488px' : '(max-width: 767px) 100vw, 560px') . '"', $tag, 1);
                     if ($isHero) {
                         $heroSrc = htmlspecialchars($newSrc, ENT_QUOTES, 'UTF-8');
                         $heroSrcset = htmlspecialchars($variantSrcset, ENT_QUOTES, 'UTF-8');
@@ -165,6 +169,16 @@ CSS;
                 if (!$isHero && !preg_match('#\bdecoding\s*=#i', $tag)) {
                     $add .= ' decoding="async"';
                 }
+                if ($isHero) {
+                    // LCP image: decode synchronously so paint is not
+                    // deferred behind an async decode (round 4).
+                    $tag = preg_match('#\bdecoding\s*=#i', $tag)
+                        ? (string)preg_replace('#\bdecoding\s*=\s*(["\'])async\1#i', 'decoding="sync"', $tag)
+                        : $tag;
+                    if (!preg_match('#\bdecoding\s*=#i', $tag)) {
+                        $add .= ' decoding="sync"';
+                    }
+                }
                 if ($add === '') {
                     return $tag;
                 }
@@ -188,7 +202,7 @@ CSS;
                 . '<link rel="preconnect" href="https://www.googletagmanager.com">'
                 . '<link rel="preload" as="image" href="' . $heroSrc . '" fetchpriority="high"'
                 . ($heroSrcset !== null && $heroSrcset !== ''
-                    ? ' imagesrcset="' . $heroSrcset . '" imagesizes="(max-width: 767px) 100vw, 560px"'
+                    ? ' imagesrcset="' . $heroSrcset . '" imagesizes="(max-width: 639px) calc(100vw - 56px), 488px"'
                     : '')
                 . '>';
             $inserted = 0;

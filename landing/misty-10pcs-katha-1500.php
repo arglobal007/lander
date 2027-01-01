@@ -8,6 +8,10 @@ $assetBase = rtrim(BASE_URL, '/');
 require_once __DIR__ . '/../includes/helpers/misty_image_helper.php';
 $GLOBALS['kb_head_has_fa_and_hind'] = true; // head already loads FA + Hind; checkout_section must not duplicate
 $heroImgSrc = $assetBase . '/storage/uploads/media/katha_10pcs_hero_banner.jpg';
+// Shared by the preload and the hero <img> so they can never drift.
+// Mobile: container px-4 => image is 100vw-32px; desktop: half of the
+// max-w-6xl container minus padding/gap ~= 540px.
+$heroImgSizes = '(max-width: 1023px) calc(100vw - 32px), 540px';
 
 // Misty Rani Shop (tenant 2) contact — hardcoded so no other tenant's settings can leak in.
 $supportPhone = '01836291136';
@@ -22,7 +26,7 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>১০ পিস বেবি নকশী কাঁথা (ক্যাপ টাওয়াল ফ্রী) মাত্র ১৫০০৳ | Misty Rani Shop</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://connect.facebook.net" crossorigin><link rel="preconnect" href="https://www.googletagmanager.com">
-  <link rel="preload" as="image" href="<?= htmlspecialchars(misty_img_url($heroImgSrc, 768)); ?>" imagesrcset="<?= htmlspecialchars(misty_img_srcset($heroImgSrc, [480, 768, 1024])); ?>" imagesizes="(max-width: 1023px) 100vw, 560px" fetchpriority="high">
+  <link rel="preload" as="image" href="<?= htmlspecialchars(misty_img_url($heroImgSrc, 768)); ?>" imagesrcset="<?= htmlspecialchars(misty_img_srcset($heroImgSrc, [480, 768, 1024])); ?>" imagesizes="<?= htmlspecialchars($heroImgSizes); ?>" fetchpriority="high">
   
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer fetchpriority="low"></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
@@ -55,7 +59,10 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
       background-color: var(--brand-dark); transform: translateY(-2px);
       box-shadow: 0 10px 15px -3px rgba(22, 163, 74, 0.4), 0 4px 6px -2px rgba(22, 163, 74, 0.1);
     }
-    .animate__animated{animation-duration:1s;animation-fill-mode:both}@keyframes kbFadeInLeft{from{opacity:0;transform:translate3d(-100%,0,0)}to{opacity:1;transform:none}}@keyframes kbFadeInRight{from{opacity:0;transform:translate3d(100%,0,0)}to{opacity:1;transform:none}}.animate__fadeInLeft{animation-name:kbFadeInLeft}.animate__fadeInRight{animation-name:kbFadeInRight}
+    /* Speed round 4: hero fadeInLeft/fadeInRight (1s, opacity 0 +
+       off-canvas translate) removed — Chrome counts the LCP element
+       only as it becomes visible, so the animation pushed LCP out
+       (live variance 1.7-5.2s). Below-fold .reveal stays. */
     .feature-box {
       background: white; border-radius: 12px; padding: 14px 18px; display: flex;
       align-items: center; gap: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
@@ -102,7 +109,7 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
     <div class="container mx-auto px-4 max-w-6xl">
         <div class="flex flex-col lg:flex-row items-center gap-10">
             <div class="w-full lg:w-1/2 order-2 lg:order-1">
-                <div class="bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-gray-100 p-6 md:p-8 animate__animated animate__fadeInLeft">
+                <div class="bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-gray-100 p-6 md:p-8">
                     <div class="inline-block bg-[#FFFBEB] text-[#D97706] font-bold px-4 py-1.5 rounded-full text-xs mb-3 border border-[#FEF3C7]">
                         <i class="fa-solid fa-gift mr-1"></i> ১০ পিস মেগা কম্বো কালেকশন
                     </div>
@@ -124,8 +131,8 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
                 </div>
             </div>
             <div class="w-full lg:w-1/2 order-1 lg:order-2">
-                <div class="animate__animated animate__fadeInRight">
-                    <img src="<?= htmlspecialchars(misty_img_url($heroImgSrc, 768)); ?>" srcset="<?= htmlspecialchars(misty_img_srcset($heroImgSrc, [480, 768, 1024])); ?>" sizes="(max-width: 1023px) 100vw, 560px" alt="১০ পিস বেবি নকশী কাঁথা" width="1200" height="900" fetchpriority="high" decoding="async" class="w-full aspect-[4/3] rounded-2xl shadow-xl object-cover border-4 border-white">
+                <div>
+                    <img src="<?= htmlspecialchars(misty_img_url($heroImgSrc, 768)); ?>" srcset="<?= htmlspecialchars(misty_img_srcset($heroImgSrc, [480, 768, 1024])); ?>" sizes="<?= htmlspecialchars($heroImgSizes); ?>" alt="১০ পিস বেবি নকশী কাঁথা" width="1200" height="900" fetchpriority="high" decoding="sync" class="w-full aspect-[4/3] rounded-2xl shadow-xl object-cover border-4 border-white">
                 </div>
             </div>
         </div>

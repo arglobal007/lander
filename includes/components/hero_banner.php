@@ -101,6 +101,14 @@ if ($heroTenantId === 2 && !str_contains($heroImg, 'images.unsplash.com')) {
     $heroSrcset = misty_img_srcset($heroImg, [640, 960, 1200]);
     if ($heroSrcset !== '') $heroImg = misty_img_url($heroImg, 960);
 }
+$heroSizes = $heroTenantId === 3 ? '(max-width: 1023px) calc(100vw - 32px), 1280px' : '(max-width: 1023px) 100vw, 1280px';
+if ($heroTenantId === 2 && !empty($GLOBALS['kb_misty_hero']['src'])) {
+    // Speed round 4: index.php already resolved + preloaded these exact
+    // URLs in <head>; render them verbatim so preload and <img> match.
+    $heroImg = (string)$GLOBALS['kb_misty_hero']['src'];
+    $heroSrcset = (string)($GLOBALS['kb_misty_hero']['srcset'] ?? '');
+    $heroSizes = (string)($GLOBALS['kb_misty_hero']['sizes'] ?? $heroSizes);
+}
 if ($heroTenantId === 3 && !str_contains($heroImg, 'images.unsplash.com')) {
     // JS Kids Mart: hero is a full-size product photo; serve mobile
     // WebP variants instead of the original (homepage LCP was 7.0s).
@@ -113,14 +121,14 @@ if ($heroTenantId === 3 && !str_contains($heroImg, 'images.unsplash.com')) {
   <a href="shop.php" class="relative block overflow-hidden rounded-2xl group shadow-sm">
     <img 
       src="<?= htmlspecialchars($heroImg) ?>"
-      <?php if ($heroSrcset !== ''): ?>srcset="<?= htmlspecialchars($heroSrcset) ?>" sizes="<?= $heroTenantId === 3 ? '(max-width: 1023px) calc(100vw - 32px), 1280px' : '(max-width: 1023px) 100vw, 1280px' ?>"<?php endif; ?>
+      <?php if ($heroSrcset !== ''): ?>srcset="<?= htmlspecialchars($heroSrcset) ?>" sizes="<?= htmlspecialchars($heroSizes) ?>"<?php endif; ?>
       alt="<?= htmlspecialchars($heroStoreName) ?>" 
       width="1280"
       height="300"
       class="h-[220px] w-full object-cover lg:h-[280px] xl:h-[300px] transition-transform duration-700 ease-out group-hover:scale-105" 
       loading="eager"
       fetchpriority="high"
-      decoding="async"
+      decoding="<?= $heroTenantId === 2 ? 'sync' : 'async' ?>"
     />
     <div class="absolute inset-0" style="background: <?= ($heroTenantId === 2 || $heroTenantId === 3)
         ? 'linear-gradient(90deg, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.32) 55%, rgba(0,0,0,0.12) 100%), linear-gradient(90deg, ' . htmlspecialchars($heroThemeColor) . 'CC 0%, ' . htmlspecialchars($heroThemeColor) . '66 55%, transparent 100%)'
