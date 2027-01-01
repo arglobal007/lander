@@ -86,25 +86,61 @@ if ($isMistyOffers) {
     $offerDesc = static function (string $cleanTitle): string {
         if (str_contains($cleanTitle, 'ডায়পার')) return 'ধুয়ে বারবার ব্যবহার করা যায়, ০–৩ বছরের বাচ্চার জন্য। ক্যাশ অন ডেলিভারি সারা দেশে।';
         if (str_contains($cleanTitle, 'কাঁথা')) return 'নরম সুতি নকশী কাঁথার কম্বো প্যাক। ক্যাশ অন ডেলিভারি সারা দেশে।';
+        if (str_contains($cleanTitle, 'Head Guard')) return 'নবজাতকের মাথার আরাম ও সুরক্ষার বালিশ। ক্যাশ অন ডেলিভারি সারা দেশে।';
         if (str_contains($cleanTitle, 'বালিশ')) return 'বাচ্চার মাথার আরামের জন্য সরিষা বালিশ। ক্যাশ অন ডেলিভারি সারা দেশে।';
         if (str_contains($cleanTitle, 'ব্ল্যাংকেট')) return 'শীতে বাচ্চাকে উষ্ণ রাখার নরম ব্ল্যাংকেট। ক্যাশ অন ডেলিভারি সারা দেশে।';
         if (str_contains($cleanTitle, 'বুক')) return 'বাচ্চাদের শেখার ইন্টেলিজেন্স বুক কম্বো। ক্যাশ অন ডেলিভারি সারা দেশে।';
         return 'ক্যাশ অন ডেলিভারিতে সারা দেশে হোম ডেলিভারি। বিস্তারিত ও অর্ডার page-এ।';
     };
-    $seenOffers = []; $cleanPages = [];
+    // Group by display title so the same offer never repeats at different
+    // prices. Package size from title/filename (e.g. 10pcs) keeps genuinely
+    // different packages as separate, clearly labelled cards.
+    $offerGroups = []; $groupOrder = [];
     foreach ($landingPages as $lp) {
-        $clean = $cleanOfferTitle((string)($lp['title'] ?? ''), (string)($lp['filename'] ?? ''));
-        $price = !empty($lp['offer_price']) ? (float)$lp['offer_price'] : 0;
-        if ($price <= 0 && preg_match('/(\d{3,4})/', (string)($lp['title'] ?? '') . ' ' . (string)($lp['filename'] ?? ''), $m)) {
-            $price = (float)$m[1];
+        $rawTitle = (string)($lp['title'] ?? '');
+        $filename = (string)($lp['filename'] ?? '');
+        $clean = $cleanOfferTitle($rawTitle, $filename);
+        if (preg_match('/(\d+)\s*(?:pcs|পিস)/iu', $rawTitle . ' ' . $filename, $pm)) {
+            $clean .= ' (' . (int)$pm[1] . ' পিস)';
         }
-        $key = mb_strtolower($clean, 'UTF-8') . '|' . (int)$price;
-        if (isset($seenOffers[$key])) continue;
-        $seenOffers[$key] = true;
+        // Reliable price sources only, best first: linked tenant-2 product,
+        // a standalone price segment in the filename (…-1500.php), or a
+        // currency-marked amount in the title. Never invent a price.
+        $price = 0; $priceRank = 9;
+        if (!empty($lp['offer_price']) && (float)$lp['offer_price'] > 0) {
+            $price = (float)$lp['offer_price']; $priceRank = 0;
+        } elseif (preg_match('/(?:^|[-_ ])(\d{3,4})(?:[-_ ]|$)/', preg_replace('/\.php$/i', '', basename($filename)), $m)) {
+            $price = (float)$m[1]; $priceRank = 1;
+        } elseif (preg_match('/(?:৳|টাকা|tk\.?)\s*([\d,]{3,})/iu', $rawTitle, $m)
+            || preg_match('/([\d,]{3,})\s*(?:৳|টাকা|tk\.?)/iu', $rawTitle, $m)) {
+            $price = (float)str_replace(',', '', $m[1]); $priceRank = 2;
+        }
         $lp['display_title'] = $clean;
         $lp['display_price'] = $price;
         $lp['display_desc'] = $offerDesc($clean);
-        $cleanPages[] = $lp;
+        $lp['_price_rank'] = $priceRank;
+        $key = mb_strtolower($clean, 'UTF-8');
+        if (!isset($offerGroups[$key])) { $offerGroups[$key] = []; $groupOrder[] = $key; }
+        $offerGroups[$key][] = $lp;
+    }
+    $cleanPages = [];
+    foreach ($groupOrder as $key) {
+        $priced = array_values(array_filter(
+            $offerGroups[$key],
+            static fn(array $c): bool => (float)$c['display_price'] > 0
+        ));
+        // No reliable price anywhere for this offer: hide the card from
+        // Offers only; the landing page itself stays live and untouched.
+        if ($priced === []) continue;
+        // Keep the cheapest card (its link and price match); on a tie prefer
+        // the most reliable price source. A priceless duplicate of the same
+        // product is thus replaced by its priced sibling, never shown blank.
+        usort($priced, static fn(array $a, array $b): int =>
+            [(float)$a['display_price'], (int)$a['_price_rank']]
+            <=> [(float)$b['display_price'], (int)$b['_price_rank']]);
+        $best = $priced[0];
+        unset($best['_price_rank']);
+        $cleanPages[] = $best;
     }
     $landingPages = $cleanPages;
 }
