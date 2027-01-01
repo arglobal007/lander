@@ -49,11 +49,26 @@ if (!is_file($landingPath) || !is_readable($landingPath)) {
 
 // Multi-Tenant Strict Domain Ownership Boundary
 $activeHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+$mayaMoniFailClosed = static function (): void {
+    http_response_code(404);
+    $custom404 = LANDER_ROOT_PATH . '/404.php';
+    if (is_file($custom404)) { require $custom404; } else { echo 'Landing page not found.'; }
+    exit;
+};
 try {
     $pdo = baby_katha_db();
     $pageTenantStmt = $pdo->prepare('SELECT tenant_id FROM landing_pages WHERE filename = ? ORDER BY (tenant_id = ?) DESC, (tenant_id > 1) DESC LIMIT 1');
     $pageTenantStmt->execute([$safeFilename, $activeHostTenantId]);
     $pageTenantId = $pageTenantStmt->fetchColumn();
+
+    // Tenant 5 host is fail-closed (see landing_router.php): unverified or
+    // other-tenant pages 404; preview/token do not bypass isolation here.
+    if ($activeHostTenantId === 5) {
+        $isSuperAdmin5 = !empty($_SESSION['admin_user']) && (($_SESSION['admin_user']['role'] ?? '') === 'super_admin' || ($_SESSION['admin_user']['email'] ?? '') === 'aminurverifyfbid@gmail.com');
+        if (!$isSuperAdmin5 && ($pageTenantId === false || $pageTenantId === null || (int)$pageTenantId !== 5)) {
+            $mayaMoniFailClosed();
+        }
+    }
 
     if ($pageTenantId !== false && $pageTenantId !== null) {
         $pageTenantId = (int)$pageTenantId;
@@ -78,7 +93,12 @@ try {
             exit;
         }
     }
-} catch (Throwable $_) {}
+} catch (Throwable $_) {
+    if (($activeHostTenantId ?? 1) === 5) {
+        $isSuperAdmin5 = !empty($_SESSION['admin_user']) && (($_SESSION['admin_user']['role'] ?? '') === 'super_admin' || ($_SESSION['admin_user']['email'] ?? '') === 'aminurverifyfbid@gmail.com');
+        if (!$isSuperAdmin5) $mayaMoniFailClosed();
+    }
+}
 
 $tracking_config = baby_katha_get_effective_tracking_config_for_page($safeFilename);
 $checkoutProfile = null;

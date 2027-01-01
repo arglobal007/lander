@@ -60,7 +60,7 @@ if (isset($product) && is_array($product) && !empty($product['id'])) {
     $productRating = !empty($product['rating']) ? (float)$product['rating'] : 4.9;
     $productReviewCount = !empty($product['reviews_count']) ? (int)$product['reviews_count'] : 48;
 
-    $schemaIsMisty = function_exists('baby_katha_current_tenant_id') && (int)baby_katha_current_tenant_id() === 2;
+    $schemaIsMisty = function_exists('baby_katha_current_tenant_id') && in_array((int)baby_katha_current_tenant_id(), [2, 5], true);
     $productSchema = [
         '@type' => 'Product',
         '@id' => $schemaUrl . '/product.php?id=' . $product['id'] . '#product',

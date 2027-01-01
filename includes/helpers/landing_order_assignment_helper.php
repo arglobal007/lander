@@ -21,14 +21,28 @@ class LandingOrderAssignmentHelper
         $assignedEmployeeId = null;
         $resolvedLandingPageId = $sourceLandingPageId > 0 ? $sourceLandingPageId : null;
 
-        // 1. Supreme Priority: Explicit Landing Page ID
+        // 0. Supreme Priority: Active Host Domain Tenant. An order placed on
+        // a merchant's own domain belongs to that merchant, even if a
+        // duplicate landing filename exists under another tenant. Master
+        // host (tenant 1) falls through to page/filename resolution below.
+        if ($activeHostTenantId > 1) {
+            $tenantId = $activeHostTenantId;
+        }
+
+        // 1. Explicit Landing Page ID (only decides tenant on master host;
+        // on a merchant domain a mismatched page id is discarded so employee
+        // assignment cannot leak across tenants).
         if ($resolvedLandingPageId !== null && $resolvedLandingPageId > 0) {
             try {
                 $lpCheck = $pdo->prepare("SELECT id, tenant_id FROM landing_pages WHERE id = ? LIMIT 1");
                 $lpCheck->execute([$resolvedLandingPageId]);
                 $lpRow = $lpCheck->fetch(PDO::FETCH_ASSOC);
                 if ($lpRow && !empty($lpRow['tenant_id']) && (int)$lpRow['tenant_id'] > 0) {
-                    $tenantId = (int)$lpRow['tenant_id'];
+                    if ($activeHostTenantId > 1 && (int)$lpRow['tenant_id'] !== $activeHostTenantId) {
+                        $resolvedLandingPageId = null;
+                    } elseif ($tenantId <= 1) {
+                        $tenantId = (int)$lpRow['tenant_id'];
+                    }
                 }
             } catch (Throwable) {}
         }
@@ -38,8 +52,8 @@ class LandingOrderAssignmentHelper
         if ($tenantId <= 1 && $cleanFilename !== '') {
             try {
                 // Check if filename belongs to a dedicated tenant (> 1)
-                $lpStmt = $pdo->prepare("SELECT id, tenant_id FROM landing_pages WHERE filename = ? ORDER BY (tenant_id > 1) DESC, (tenant_id = 3) DESC, (tenant_id = 2) DESC, (tenant_id = 6) DESC, id DESC LIMIT 1");
-                $lpStmt->execute([$cleanFilename]);
+                $lpStmt = $pdo->prepare("SELECT id, tenant_id FROM landing_pages WHERE filename = ? ORDER BY (tenant_id = ?) DESC, (tenant_id > 1) DESC, (tenant_id = 5) DESC, (tenant_id = 3) DESC, (tenant_id = 2) DESC, (tenant_id = 6) DESC, id DESC LIMIT 1");
+                $lpStmt->execute([$cleanFilename, $activeHostTenantId]);
                 $matched = $lpStmt->fetch(PDO::FETCH_ASSOC);
                 if ($matched) {
                     $mTenant = (int)($matched['tenant_id'] ?? 1);
@@ -61,7 +75,7 @@ class LandingOrderAssignmentHelper
                 $tenantId = 6;
             } elseif (stripos($cleanFilename, 'misty-') !== false || stripos($cleanFilename, 'ma-baby') !== false) {
                 $tenantId = 2;
-            } elseif (stripos($cleanFilename, 'mayamoni') !== false || stripos($cleanFilename, 'hasibul-pant') !== false) {
+            } elseif (stripos($cleanFilename, 'mayamoni') !== false || stripos($cleanFilename, 'hasibul-pant') !== false || stripos($cleanFilename, 'rabeya') !== false || stripos($cleanFilename, 'janis-pant') !== false) {
                 $tenantId = 5;
             }
         }
@@ -77,7 +91,7 @@ class LandingOrderAssignmentHelper
         }
 
         // 5. Sync Landing Page ID to match resolved tenant if needed
-        if ($cleanFilename !== '' && (!$resolvedLandingPageId || $resolvedLandingPageId <= 0)) {
+        if ($cleanFilename !== '' && (!$resolvedLandingPageId || $resolvedLandingPageId <= 0 || $activeHostTenantId > 1)) {
             try {
                 $tCond = ($tenantId === 1) ? '(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)' : 'tenant_id = ' . $tenantId;
                 $corrStmt = $pdo->prepare("SELECT id FROM landing_pages WHERE filename = ? AND {$tCond} ORDER BY (tenant_id = ?) DESC, id DESC LIMIT 1");
@@ -85,6 +99,10 @@ class LandingOrderAssignmentHelper
                 $cId = (int)$corrStmt->fetchColumn();
                 if ($cId > 0) {
                     $resolvedLandingPageId = $cId;
+                } elseif ($activeHostTenantId > 1) {
+                    // No page row for this tenant: never attribute the order
+                    // to another tenant's landing page / employees.
+                    $resolvedLandingPageId = null;
                 }
             } catch (Throwable) {}
         }

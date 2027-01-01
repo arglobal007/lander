@@ -18,7 +18,8 @@ $heroThemeColor = $heroStoreInfo['theme_color'] ?? '#E11D48';
 $headline = !empty($heroStoreInfo['banner_headline']) 
     ? (string)$heroStoreInfo['banner_headline'] 
     : lander_t('headline', 'A New Dimension of Tradition.', 'ঐতিহ্যের নতুন রূপ।');
-$heroIsMisty = (int)($heroStoreInfo['id'] ?? 0) === 2;
+$heroTenantId = (int)($heroStoreInfo['id'] ?? 0);
+$heroIsMisty = in_array($heroTenantId, [2, 5], true);
 if ($heroIsMisty) {
     $headline = 'ধোয়া যায় এমন কাপড়ের ডায়পার ও নকশী কাঁথা';
     $heroTagline = 'বাচ্চার জন্য আরামদায়ক ওয়াশেবল ডায়পার, নকশী কাঁথা ও বেবি আইটেম। সারা দেশে ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা দিন।';
@@ -26,6 +27,11 @@ if ($heroIsMisty) {
 $heroImg = !empty($heroStoreInfo['banner_image'])
     ? (string)$heroStoreInfo['banner_image']
     : 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=2000&auto=format&fit=crop&q=85';
+if ($heroTenantId === 5) {
+    // Maya Moni's own diaper-pack photo (same image as its landing page),
+    // replacing the generic sofa stock hero.
+    $heroImg = '/storage/uploads/media/media_20251119_013140_bfeade39.jpg';
+}
 ?>
 <section class="mx-auto max-w-7xl px-4 pt-4 lg:px-6 lg:pt-6">
   <a href="shop.php" class="relative block overflow-hidden rounded-2xl group shadow-sm">

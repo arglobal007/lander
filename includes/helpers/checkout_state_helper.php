@@ -62,13 +62,15 @@ baby_katha_products_ensure_size_options_column($pdo);
 if (empty($_SESSION['csrf_token'])) $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 $csrfToken = $_SESSION['csrf_token'];
 
+$checkoutHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 $needsHydration = false;
 foreach ($checkoutProfile['products'] as $product) {
     if (!isset($product['id']) && !isset($product['product_id'])) { $needsHydration = true; break; }
     if (!array_key_exists('size_options', $product)) { $needsHydration = true; break; }
+    if ($checkoutHostTenantId === 5 && !array_key_exists('tenant_id', $product)) { $needsHydration = true; break; }
 }
 if ($needsHydration && isset($checkoutProfile['id'])) {
-    $stmt = $pdo->prepare('SELECT p.id, p.name, p.price, p.image_url, p.size_options FROM products p INNER JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL ORDER BY p.price ASC');
+    $stmt = $pdo->prepare('SELECT p.id, p.tenant_id, p.name, p.price, p.image_url, p.size_options FROM products p INNER JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL ORDER BY p.price ASC');
     $stmt->execute([$checkoutProfile['id']]);
     $hydratedProducts = $stmt->fetchAll(PDO::FETCH_ASSOC);
     if (!empty($hydratedProducts)) $checkoutProfile['products'] = $hydratedProducts;
@@ -76,6 +78,11 @@ if ($needsHydration && isset($checkoutProfile['id'])) {
 
 $productsById = [];
 foreach ($checkoutProfile['products'] as $product) {
+    // Tenant 5 checkout never sells another tenant's product, even if a
+    // checkout profile was misconfigured with cross-tenant products.
+    if ($checkoutHostTenantId === 5 && isset($product['tenant_id']) && (int)$product['tenant_id'] !== 5) {
+        continue;
+    }
     $productId = (int)($product['id'] ?? $product['product_id'] ?? 0);
     if ($productId > 0) {
         $resolvedImage = baby_katha_checkout_resolve_image_url($product['image_url'] ?? '', $checkoutImageFallback);
@@ -129,13 +136,30 @@ if ($detectedCandidate === '' || in_array(strtolower(basename($detectedCandidate
     }
 }
 $detectedSourceFilename = basename($detectedCandidate);
+// Tenant 5 (Maya Moni): package, size and delivery area are never
+// pre-selected; the customer must choose explicitly (server validation
+// in LandingOrderValidator already rejects missing selections).
+$requireExplicitSelection = $checkoutHostTenantId === 5
+    || (int)($checkoutProfile['tenant_id'] ?? 0) === 5
+    || in_array(strtolower($detectedSourceFilename), ['mayamoni-pant-diaper.php', 'mayamoni-waterproof-bedsheet.php', 'hasibul-pant-dp.php', 'rabeya-pant-dp.php', 'janis-pant-dp.php'], true);
 $errors = $_SESSION['checkout_errors'] ?? [];
+$hadOldInput = isset($_SESSION['checkout_old_input']);
 $oldInput = $_SESSION['checkout_old_input'] ?? ['full_name' => '', 'phone' => '', 'address' => '', 'shipping_option' => 'inside', 'note' => '', 'source_filename' => $detectedSourceFilename, 'package' => $defaultProductId ? (string)$defaultProductId : '', 'size' => ''];
 unset($_SESSION['checkout_errors'], $_SESSION['checkout_old_input']);
 $oldInput['source_filename'] = basename($oldInput['source_filename'] ?? $detectedSourceFilename);
 $oldInput['size'] = $oldInput['size'] ?? '';
 $oldPackageId = (int)($oldInput['package'] ?? 0);
-if ($oldPackageId <= 0 || !isset($checkoutProfile['products'][$oldPackageId])) $oldInput['package'] = $defaultProductId ? (string)$defaultProductId : '';
+if ($requireExplicitSelection) {
+    if (!$hadOldInput) {
+        $oldInput['package'] = '';
+        $oldInput['shipping_option'] = '';
+        $oldInput['size'] = '';
+    } elseif ($oldPackageId <= 0 || !isset($checkoutProfile['products'][$oldPackageId])) {
+        $oldInput['package'] = '';
+    }
+} elseif ($oldPackageId <= 0 || !isset($checkoutProfile['products'][$oldPackageId])) {
+    $oldInput['package'] = $defaultProductId ? (string)$defaultProductId : '';
+}
 $oldQuantities = $_SESSION['checkout_old_quantities'] ?? [];
 unset($_SESSION['checkout_old_quantities']);
 
@@ -146,18 +170,23 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 $formAction = htmlspecialchars((string)($_SERVER['REQUEST_URI'] ?? ''), ENT_QUOTES, 'UTF-8');
 $defaultShippingOption = $oldInput['shipping_option'] ?? ($defaultShippingOption ?? 'outside');
+if ($requireExplicitSelection && !array_key_exists((string)$defaultShippingOption, $deliveryOptions)) {
+    $defaultShippingOption = '';
+}
 $isFreeDelivery = !empty($checkoutProfile['is_free_delivery']) || (($deliveryOptions['inside']['charge'] == 0) && ($deliveryOptions['outside']['charge'] == 0));
 $initialSelectedProductId = (int)($oldInput['package'] ?? $defaultProductId);
-if ($initialSelectedProductId <= 0 || !isset($checkoutProfile['products'][$initialSelectedProductId])) $initialSelectedProductId = $defaultProductId;
+if ($initialSelectedProductId <= 0 || !isset($checkoutProfile['products'][$initialSelectedProductId])) {
+    $initialSelectedProductId = $requireExplicitSelection ? 0 : $defaultProductId;
+}
 
 $quantityDefaults = [];
 foreach ($checkoutProfile['products'] as $productId => $productData) {
     $quantityDefaults[$productId] = max(1, (int)($oldQuantities[$productId] ?? 1));
 }
-$initialProduct = $checkoutProfile['products'][$initialSelectedProductId] ?? reset($checkoutProfile['products']);
+$initialProduct = $checkoutProfile['products'][$initialSelectedProductId] ?? ($requireExplicitSelection ? [] : reset($checkoutProfile['products']));
 $initialQuantity = $quantityDefaults[$initialSelectedProductId] ?? 1;
 $defaultProductImage = $initialProduct['image_url'] ?? baby_katha_checkout_resolve_image_url('', $checkoutImageFallback);
-$initialProductName = $initialProduct['name'] ?? 'পণ্য';
+$initialProductName = $initialProduct['name'] ?? ($requireExplicitSelection ? 'প্যাকেজ বাছাই করুন' : 'পণ্য');
 $initialProductPrice = (float)($initialProduct['price'] ?? 0.0);
 $initialSubtotal = $initialProductPrice * $initialQuantity;
 $initialDeliveryCharge = $isFreeDelivery ? 0 : ($deliveryOptions[$defaultShippingOption]['charge'] ?? 0);
@@ -183,6 +212,9 @@ foreach ($checkoutProfile['products'] as $productId => $productData) {
     ];
 }
 $checkoutDataLayerPayload = [];
+if ($requireExplicitSelection && $initialSelectedProductId <= 0) {
+    $beginCheckoutItems = [];
+}
 if ($beginCheckoutItems !== []) {
     $checkoutDataLayerPayload = [
         'event' => 'begin_checkout',

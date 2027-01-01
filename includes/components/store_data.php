@@ -14,12 +14,24 @@ if (!function_exists('kintecay_format_product')) {
     function kintecay_format_product(array $p): array
     {
         $price = (float)$p['price'];
-        $isMisty = (int)($p['tenant_id'] ?? 0) === 2;
+        $prodTenantId = (int)($p['tenant_id'] ?? 0);
+        $isMisty = in_array($prodTenantId, [2, 5], true);
         $regPrice = !empty($p['buying_price']) && (float)$p['buying_price'] > 0 ? round($price * 1.35) : round($price * 1.25);
-        // Tenant 2 (Misty Rani): no invented regular price/discount/rating.
-        // Only an explicit DB regular_price above the sale price is shown.
+        // Tenants 2 (Misty Rani) & 5 (Maya Moni): no invented regular
+        // price/discount/rating. Only an explicit DB regular_price above
+        // the sale price is shown.
         if ($isMisty) {
             $regPrice = (!empty($p['regular_price']) && (float)$p['regular_price'] > $price) ? (float)$p['regular_price'] : 0;
+        }
+        // Tenant 5 pant diaper: canonical previous price matches the
+        // landing pages (800/950/1150/1300) on every surface.
+        if ($prodTenantId === 5) {
+            $pantAnchor = [499 => 800, 650 => 950, 799 => 1150, 899 => 1300];
+            $pNameLow = mb_strtolower((string)($p['name'] ?? ''), 'UTF-8');
+            if ((str_contains($pNameLow, 'প্যান্ট') || str_contains($pNameLow, 'pant'))
+                && isset($pantAnchor[(int)round($price)])) {
+                $regPrice = (float)$pantAnchor[(int)round($price)];
+            }
         }
         $catVal = !empty($p['category']) ? (string)$p['category'] : 'বাচ্চাদের পণ্য';
         $stockQty = (int)($p['stock_quantity'] ?? 0);

@@ -9,11 +9,22 @@ $pkg4Id = $pkg4Id ?? '';
 $pkg5Id = $pkg5Id ?? '';
 $pkg6Id = $pkg6Id ?? '';
 
+// Tenant 5 (Maya Moni): canonical previous prices, identical to the main
+// mayamoni landing page. Other tenants keep their existing anchors.
+$pkgHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+$pkgFile = strtolower(basename((string)($current_page_filename ?? '')));
+$isMayaMoniPkg = str_contains($pkgHost, 'mayamonibd')
+    || in_array($pkgFile, ['hasibul-pant-dp.php', 'rabeya-pant-dp.php', 'janis-pant-dp.php'], true);
+$oldPrice3 = $isMayaMoniPkg ? 800 : 800;
+$oldPrice4 = $isMayaMoniPkg ? 950 : 1000;
+$oldPrice5 = $isMayaMoniPkg ? 1150 : 1350;
+$oldPrice6 = $isMayaMoniPkg ? 1300 : 1600;
+
 $packages = [
     [
         'pcs' => '৩ পিস',
         'price' => 499,
-        'oldPrice' => 800,
+        'oldPrice' => $oldPrice3,
         'badge' => '🔥 সবচেয়ে বেশি অর্ডার হওয়া',
         'badgeClass' => 'bg-emerald-600 text-white shadow-sm',
         'prodId' => $pkg3Id,
@@ -24,7 +35,7 @@ $packages = [
     [
         'pcs' => '৪ পিস',
         'price' => 650,
-        'oldPrice' => 1000,
+        'oldPrice' => $oldPrice4,
         'badge' => '⭐ ভ্যালু সেভার প্যাক',
         'badgeClass' => 'bg-amber-100 text-amber-900 border border-amber-300',
         'prodId' => $pkg4Id,
@@ -35,7 +46,7 @@ $packages = [
     [
         'pcs' => '৫ পিস',
         'price' => 799,
-        'oldPrice' => 1350,
+        'oldPrice' => $oldPrice5,
         'badge' => '💎 মেগা সেভিংস প্যাক',
         'badgeClass' => 'bg-blue-100 text-blue-800 border border-blue-200',
         'prodId' => $pkg5Id,
@@ -46,7 +57,7 @@ $packages = [
     [
         'pcs' => '৬ পিস',
         'price' => 899,
-        'oldPrice' => 1600,
+        'oldPrice' => $oldPrice6,
         'badge' => '👑 সুপার ফ্যামিলি প্যাক',
         'badgeClass' => 'bg-purple-100 text-purple-800 border border-purple-200',
         'prodId' => $pkg6Id,

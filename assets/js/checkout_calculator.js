@@ -11,6 +11,7 @@
     document.addEventListener('DOMContentLoaded', function() {
         const config = window.KB_CHECKOUT_CONFIG || {};
         const isFreeDelivery = Boolean(config.isFreeDelivery);
+        const requireExplicitSelection = Boolean(config.requireExplicitSelection);
         const productSizeOptionsMap = config.productSizeOptionsMap || {};
         const rawCurr = String(config.checkoutCurrencyCode || 'BDT').trim().toUpperCase();
         const checkoutCurrencyCode = (rawCurr.length === 3 && /^[A-Z]{3}$/.test(rawCurr)) ? rawCurr : 'BDT';
@@ -66,7 +67,7 @@
                         const value = String(option?.value ?? '').trim() || label;
                         if (!label) return '';
                         const optionId = `size-option-dynamic-${index}`;
-                        const isChecked = previousValue ? (previousValue === value) : (index === 0);
+                        const isChecked = previousValue ? (previousValue === value) : (!requireExplicitSelection && index === 0);
                         return `
                             <label class="flex items-center gap-2 text-base font-medium text-[var(--secondary-color)] cursor-pointer" for="${optionId}">
                                 <input type="radio" id="${optionId}" name="size" value="${escapeHtml(value)}" class="h-4 w-4 text-[var(--primary-color)] border-gray-300 focus:ring-[var(--primary-color)]" ${isChecked ? 'checked' : ''}>
@@ -83,7 +84,7 @@
                         const label = String(option?.label ?? '').trim();
                         const value = String(option?.value ?? '').trim() || label;
                         if (!label) return '';
-                        const isChecked = previousValue ? (previousValue === value) : (index === 0);
+                        const isChecked = previousValue ? (previousValue === value) : (!requireExplicitSelection && index === 0);
                         return `
                             <label class="summary-size-pill flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-gray-200 bg-white text-xs font-bold text-gray-700 cursor-pointer transition-all duration-150 hover:border-orange-400 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-500 has-[:checked]:text-white has-[:checked]:shadow-xs">
                                 <input type="radio" name="size_summary" value="${escapeHtml(value)}" class="h-3.5 w-3.5 accent-orange-500 cursor-pointer" ${isChecked ? 'checked' : ''}>
@@ -104,7 +105,19 @@
 
         function updateSummary() {
             const selectedPackage = form.querySelector('input[name="package"]:checked');
-            if (!selectedPackage) return;
+            if (!selectedPackage) {
+                if (requireExplicitSelection) {
+                    if (summaryProductName) summaryProductName.textContent = 'প্যাকেজ বাছাই করুন';
+                    if (summaryProductPrice) summaryProductPrice.textContent = '৳0';
+                    if (summarySubtotal) summarySubtotal.textContent = '৳0';
+                    if (summaryDelivery) summaryDelivery.textContent = isFreeDelivery ? 'ফ্রি' : 'এলাকা বাছুন';
+                    if (summaryTotal) summaryTotal.textContent = '৳0';
+                    if (btnTotal) btnTotal.textContent = '৳0';
+                    if (shippingOptionInput && !isFreeDelivery) shippingOptionInput.value = '';
+                    syncPackageVisualState();
+                }
+                return;
+            }
 
             const basePrice = parseFloat(selectedPackage.dataset.price) || 0;
             const productName = selectedPackage.dataset.name || '', productImage = selectedPackage.dataset.image || '';
@@ -141,10 +154,14 @@
 
             let deliveryCharge = 0;
 
+            let deliveryChosen = true;
             if (!isFreeDelivery) {
                 const selectedDelivery = form.querySelector('input[name="delivery_area"]:checked');
+                deliveryChosen = Boolean(selectedDelivery);
                 deliveryCharge = selectedDelivery ? parseFloat(selectedDelivery.value) : 0;
-                if (shippingOptionInput && selectedDelivery) shippingOptionInput.value = selectedDelivery.dataset.optionKey;
+                if (shippingOptionInput) {
+                    shippingOptionInput.value = selectedDelivery ? selectedDelivery.dataset.optionKey : (requireExplicitSelection ? '' : shippingOptionInput.value);
+                }
             } else if (shippingOptionInput) {
                 shippingOptionInput.value = 'inside';
             }
@@ -156,7 +173,7 @@
             if (summaryProductQty) summaryProductQty.textContent = '× ' + quantity;
             if (summaryProductPrice) summaryProductPrice.textContent = fmtSub;
             if (summarySubtotal) summarySubtotal.textContent = fmtSub;
-            if (summaryDelivery) summaryDelivery.textContent = isFreeDelivery ? 'ফ্রি' : '৳' + formatAmount(deliveryCharge);
+            if (summaryDelivery) summaryDelivery.textContent = isFreeDelivery ? 'ফ্রি' : (requireExplicitSelection && !deliveryChosen ? 'এলাকা বাছুন' : '৳' + formatAmount(deliveryCharge));
             if (summaryTotal) summaryTotal.textContent = fmtTot;
             if (btnTotal) btnTotal.textContent = fmtTot;
             syncPackageVisualState();
@@ -228,6 +245,34 @@
             if (isOrderSubmitting) {
                 e.preventDefault();
                 return false;
+            }
+
+            if (requireExplicitSelection) {
+                const chosenPackage = form.querySelector('input[name="package"]:checked');
+                if (!chosenPackage) {
+                    e.preventDefault();
+                    alert('অনুগ্রহ করে প্রথমে একটি প্যাকেজ বাছাই করুন।');
+                    const firstPackage = form.querySelector('.package-card-label');
+                    if (firstPackage) firstPackage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return false;
+                }
+                const sizeOptions = productSizeOptionsMap[chosenPackage.value];
+                if (Array.isArray(sizeOptions) && sizeOptions.length
+                    && !form.querySelector('input[name="size"]:checked')
+                    && !form.querySelector('input[name="size_summary"]:checked')) {
+                    e.preventDefault();
+                    alert('অনুগ্রহ করে সাইজ/কালার বাছাই করুন।');
+                    const sizeEl = document.getElementById('size-options-card');
+                    if (sizeEl) sizeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return false;
+                }
+                if (!isFreeDelivery && !form.querySelector('input[name="delivery_area"]:checked')) {
+                    e.preventDefault();
+                    alert('অনুগ্রহ করে ডেলিভারি এলাকা বাছাই করুন (ঢাকার ভিতরে / বাইরে)।');
+                    const areaEl = document.getElementById('customer-form-delivery-area');
+                    if (areaEl) areaEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return false;
+                }
             }
 
             const sizeVal = form.querySelector('input[name="size"]:checked')?.value || form.querySelector('input[name="size_summary"]:checked')?.value;

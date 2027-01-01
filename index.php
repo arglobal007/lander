@@ -42,7 +42,7 @@ $brandColor = $store['theme_color'] ?? '#E11D48';
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title><?= htmlspecialchars($store['name']) ?> — <?= htmlspecialchars($store['tagline']) ?></title>
+  <title><?= htmlspecialchars($store['name']) ?><?= trim((string)$store['tagline']) !== '' && trim((string)$store['tagline']) !== trim((string)$store['name']) ? ' — ' . htmlspecialchars($store['tagline']) : '' ?></title>
   <meta name="description" content="<?= htmlspecialchars($store['name']) ?> — <?= htmlspecialchars($store['tagline']) ?>। ক্যাশ অন ডেলিভারি সারা বাংলাদেশে।" />
   
   <!-- Favicon -->

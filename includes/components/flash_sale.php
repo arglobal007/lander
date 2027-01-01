@@ -13,7 +13,7 @@ if (empty($allProducts)) {
 }
 $flashProducts = array_filter($allProducts, static fn($p) => !empty($p['is_flash_sale']));
 $flashTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
-if ($flashTenantId === 2) { $flashProducts = array_slice(array_values($flashProducts), 0, 4); }
+if (in_array($flashTenantId, [2, 5], true)) { $flashProducts = array_slice(array_values($flashProducts), 0, 4); }
 if (empty($flashProducts)) {
     $flashProducts = array_slice($allProducts, 0, 4);
 }

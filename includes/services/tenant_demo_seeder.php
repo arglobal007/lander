@@ -91,9 +91,11 @@ class TenantDemoSeeder
         $hasBuy = function_exists('baby_katha_table_has_column') && baby_katha_table_has_column($pdo, 'products', 'buying_price');
 
         foreach ($products as $p) {
-            $stock = isset($p['stock_quantity']) && (int)$p['stock_quantity'] > 0 ? (int)$p['stock_quantity'] : 50;
+            // Demo products stay out of stock and unpublished until a human
+            // activates them; never invent sellable stock on a read path.
+            $stock = isset($p['stock_quantity']) ? max(0, (int)$p['stock_quantity']) : 0;
             $cols = ['tenant_id', 'name', 'sku', 'description', 'price', 'stock_quantity', 'status', 'image_url', 'created_at', 'updated_at'];
-            $vals = [$tenantId, $p['name'], $p['sku'], $p['description'], $p['price'], $stock, 'Published', $p['image_url'], date('Y-m-d H:i:s'), date('Y-m-d H:i:s')];
+            $vals = [$tenantId, $p['name'], $p['sku'], $p['description'], $p['price'], $stock, 'Draft', $p['image_url'], date('Y-m-d H:i:s'), date('Y-m-d H:i:s')];
             if ($hasCat) { $cols[] = 'category'; $vals[] = $p['category']; }
             if ($hasBuy) { $cols[] = 'buying_price'; $vals[] = $p['buying_price']; }
 

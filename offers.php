@@ -31,25 +31,25 @@ $storeName = $store['name'] ?? 'Online Shop';
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 
 $landingPages = [];
-$isMistyOffers = $activeTenantId === 2;
+$isMistyOffers = in_array($activeTenantId, [2, 5], true);
 try {
     $pdo = baby_katha_db();
     if ($isMistyOffers) {
-        // Tenant 2 only: attach the cheapest linked product price (tenant-2
-        // checkout profile + tenant-2 product) so every offer shows a price.
+        // Tenants 2 & 5: attach the cheapest linked product price (same-tenant
+        // checkout profile + same-tenant product) so every offer shows a price.
         $stmt = $pdo->prepare(
             "SELECT lp.id, lp.filename, lp.title, lp.created_at, MIN(pr.price) AS offer_price
              FROM `landing_pages` lp
              LEFT JOIN `landing_page_configs` lpc
                ON (lpc.page_filename = lp.filename OR lpc.page_filename = CONCAT('landing/', lp.filename))
-             LEFT JOIN `checkout_profiles` cp ON cp.id = lpc.checkout_profile_id AND cp.tenant_id = 2
+             LEFT JOIN `checkout_profiles` cp ON cp.id = lpc.checkout_profile_id AND cp.tenant_id = ?
              LEFT JOIN `checkout_profile_products` cpp ON cpp.checkout_profile_id = cp.id
-             LEFT JOIN `products` pr ON pr.id = cpp.product_id AND pr.tenant_id = 2 AND pr.deleted_at IS NULL
-             WHERE lp.tenant_id = 2
+             LEFT JOIN `products` pr ON pr.id = cpp.product_id AND pr.tenant_id = ? AND pr.deleted_at IS NULL
+             WHERE lp.tenant_id = ?
              GROUP BY lp.id, lp.filename, lp.title, lp.created_at
              ORDER BY lp.id DESC"
         );
-        $stmt->execute();
+        $stmt->execute([$activeTenantId, $activeTenantId, $activeTenantId]);
     } else {
         $stmt = $pdo->prepare("SELECT id, filename, title, created_at FROM `landing_pages` WHERE `tenant_id` = ? ORDER BY `id` DESC");
         $stmt->execute([$activeTenantId]);
@@ -58,7 +58,7 @@ try {
 } catch (Throwable $_) {}
 
 if ($isMistyOffers) {
-    // Customer-facing cleanup for Misty Rani only: internal campaign/person
+    // Customer-facing cleanup for Misty Rani & Maya Moni: internal campaign/person
     // names are never shown, spelling is fixed, duplicates are hidden
     // (display only; landing pages, tracking and orders are untouched).
     $cleanOfferTitle = static function (string $title, string $filename): string {
@@ -72,6 +72,7 @@ if ($isMistyOffers) {
         if (str_contains($low, 'blanket')) return 'বেবি ব্ল্যাংকেট';
         if (str_contains($low, 'head guard')) return 'Head Guard নবজাতক বালিশ';
         if (str_contains($low, 'pellow') || str_contains($low, 'pillow')) return 'সরিষা বালিশ';
+        if (str_contains($low, 'waterproof') && (str_contains($low, 'bedsheet') || str_contains($low, 'bed sheet'))) return 'ওয়াটারপ্রুফ বেডশিট';
         if (str_contains($low, 'bed shit') || str_contains($low, 'bed sheet') || str_contains($low, 'bedsheet')) return 'বেডশিট';
         if (str_contains($low, 'intelligence') || str_contains($low, 'iqra') || str_contains($low, 'book')) return 'ইন্টেলিজেন্স বুক কম্বো';
         if (str_contains($low, 'gain master')) return 'Gain Master Protein';
@@ -79,7 +80,7 @@ if ($isMistyOffers) {
         if (str_contains($low, 'piles')) return 'Piles Care';
         if (str_contains($low, 'moslin') || str_contains($low, 'muslin')) return 'মসলিন কাপড়ের পণ্য';
         $t = str_ireplace(['Pellow','Merun','Bost','Bed Shit'], ['Pillow','Maroon','Boost','Bed Sheet'], $t);
-        $t = preg_replace('/\b(BIPRO|RANA|SHUVO|HURAYRA|HASIBUL|TIKTOK|AR FASHION|HEALTH)\b/i', '', $t);
+        $t = preg_replace('/\b(BIPRO|RANA|SHUVO|HURAYRA|HASIBUL|RABEYA|JANIS|MAYA MONI|MAYAMONI|TIKTOK|AR FASHION|HEALTH)\b/i', '', $t);
         $t = trim(preg_replace('/[-_\s]+/', ' ', (string)$t));
         return $t !== '' ? $t : 'স্পেশাল অফার';
     };
@@ -111,7 +112,7 @@ if ($isMistyOffers) {
                 ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪',
                  '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']) . ' পিস)';
         }
-        // Reliable price sources only, best first: linked tenant-2 product,
+        // Reliable price sources only, best first: linked same-tenant product,
         // a standalone price segment in the filename (…-1500.php), or a
         // currency-marked amount in the title. Never invent a price.
         $price = 0; $priceRank = 9;

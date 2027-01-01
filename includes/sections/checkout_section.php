@@ -140,6 +140,7 @@ if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT
         window.KB_CHECKOUT_CONFIG = {
             tenantId: <?php echo (int)($checkoutProfile['tenant_id'] ?? 1); ?>,
             isFreeDelivery: <?php echo $isFreeDelivery ? 'true' : 'false'; ?>,
+            requireExplicitSelection: <?php echo !empty($requireExplicitSelection) ? 'true' : 'false'; ?>,
             productSizeOptionsMap: <?php echo $productSizeOptionsJson ?: '{}'; ?>,
             selectedSizeValue: <?php echo json_encode($selectedSizeValue, JSON_UNESCAPED_UNICODE); ?>,
             initialProductName: <?php echo json_encode($initialProductName, JSON_UNESCAPED_UNICODE); ?>,

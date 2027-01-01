@@ -126,16 +126,42 @@ function baby_katha_resolve_landing_file(string $slug, string $landingDir): ?str
     return null;
 }
 
-$matchedFilename = baby_katha_resolve_landing_file($cleanSlug, $landingDir);
+// Tenant 5 employee-page aliases: keep attribution on the employee's own
+// page instead of fuzzy-redirecting to the generic Maya Moni landing.
+$mayaMoniAliases = [
+    'rabeya-mayamoni-pant-diaper' => 'RABEYA-PANT-DP.php',
+    'hasibul-mayamoni-pant-diaper' => 'HASIBUL-PANT-DP.php',
+];
+$matchedFilename = $mayaMoniAliases[strtolower($cleanSlug)] ?? baby_katha_resolve_landing_file($cleanSlug, $landingDir);
 
 if ($matchedFilename !== null) {
     // Multi-Tenant Strict Domain Ownership Boundary
     $activeHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+    $mayaMoniFailClosed = static function (): void {
+        http_response_code(404);
+        $custom404 = LANDER_ROOT_PATH . '/404.php';
+        if (is_file($custom404)) {
+            require $custom404;
+        } else {
+            echo '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>404</title></head><body style="text-align:center;padding:50px;font-family:sans-serif;"><h1>৪০৪ - পেজটি পাওয়া যায়নি</h1><p><a href="/" style="color:#047857;font-weight:bold;">হোমপেজে ফিরে যান</a></p></body></html>';
+        }
+        exit;
+    };
     try {
         $pdo = baby_katha_db();
         $stmtLp = $pdo->prepare("SELECT tenant_id FROM landing_pages WHERE filename = ? ORDER BY (tenant_id = ?) DESC, (tenant_id > 1) DESC LIMIT 1");
         $stmtLp->execute([$matchedFilename, $activeHostTenantId]);
         $pageTenantId = $stmtLp->fetchColumn();
+
+        // Tenant 5 host is fail-closed: no DB row, tenant 1/NULL row, or a
+        // row belonging to another tenant all 404. Preview/token parameters
+        // do not bypass isolation on this domain (super-admin session does).
+        if ($activeHostTenantId === 5) {
+            $isSuperAdmin5 = !empty($_SESSION['admin_user']) && (($_SESSION['admin_user']['role'] ?? '') === 'super_admin' || ($_SESSION['admin_user']['email'] ?? '') === 'aminurverifyfbid@gmail.com');
+            if (!$isSuperAdmin5 && ($pageTenantId === false || $pageTenantId === null || (int)$pageTenantId !== 5)) {
+                $mayaMoniFailClosed();
+            }
+        }
 
         if ($pageTenantId !== false && $pageTenantId !== null) {
             $pageTenantId = (int)$pageTenantId;
@@ -164,7 +190,14 @@ if ($matchedFilename !== null) {
                 exit;
             }
         }
-    } catch (Throwable $_) {}
+    } catch (Throwable $_) {
+        // DB failure on tenant 5 domain: fail closed, never serve a page
+        // whose ownership could not be verified.
+        if (($activeHostTenantId ?? 1) === 5) {
+            $isSuperAdmin5 = !empty($_SESSION['admin_user']) && (($_SESSION['admin_user']['role'] ?? '') === 'super_admin' || ($_SESSION['admin_user']['email'] ?? '') === 'aminurverifyfbid@gmail.com');
+            if (!$isSuperAdmin5) $mayaMoniFailClosed();
+        }
+    }
 
     $_GET['page'] = $matchedFilename;
     require __DIR__ . '/master_template.php';

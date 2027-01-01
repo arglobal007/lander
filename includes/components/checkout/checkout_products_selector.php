@@ -193,7 +193,7 @@ if ($hasTiers && !empty($premiumProducts) && !empty($regularProducts)) {
                 $sValue = trim((string)($sOpt['value'] ?? '')) ?: $sLabel;
                 if ($sLabel === '') continue;
                 $optionId = "size-option-dynamic-{$idx}";
-                $isChecked = ($selectedSizeValue !== '') ? ($selectedSizeValue === $sValue) : ($idx === 0);
+                $isChecked = ($selectedSizeValue !== '') ? ($selectedSizeValue === $sValue) : (empty($requireExplicitSelection) && $idx === 0);
             ?>
             <label class="flex items-center gap-2 text-base font-medium text-[var(--secondary-color)] cursor-pointer" for="<?php echo $optionId; ?>">
                 <input type="radio" id="<?php echo $optionId; ?>" name="size" value="<?php echo htmlspecialchars($sValue); ?>" class="h-4 w-4 text-[var(--primary-color)] border-gray-300 focus:ring-[var(--primary-color)]" <?php echo $isChecked ? 'checked' : ''; ?>>

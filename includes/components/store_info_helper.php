@@ -13,11 +13,15 @@ if (!function_exists('kintecay_store_info')) {
         if (!empty($tenant) && !empty($tenant['name']) && (int)($tenant['id'] ?? 1) > 1) {
             $tId = (int)$tenant['id'];
             $gen = function_exists('baby_katha_general_settings') ? baby_katha_general_settings($tId) : [];
+            // Tenant 5 display branding: customer-facing name is Maya Moni Shop
+            // (landing pages already use মায়ামনি শপ). DB tenant/company name is
+            // left untouched (Pathao/invoice may depend on it).
+            $isMayaMoni = $tId === 5;
             return [
                 'id'              => $tId,
-                'name'            => !empty($gen['site_name']) ? (string)$gen['site_name'] : (string)$tenant['name'],
-                'tagline'         => !empty($tenant['company_name']) ? (string)$tenant['company_name'] : 'অফিসিয়াল অনলাইন স্টোর',
-                'phone'           => !empty($gen['support_phone']) ? (string)$gen['support_phone'] : (!empty($tenant['phone']) && (string)$tenant['phone'] !== '01700000000' ? (string)$tenant['phone'] : ''),
+                'name'            => $isMayaMoni ? 'Maya Moni Shop' : (!empty($gen['site_name']) ? (string)$gen['site_name'] : (string)$tenant['name']),
+                'tagline'         => $isMayaMoni ? 'মায়ামনি শপ — বাচ্চাদের যত্নের পণ্য' : (!empty($tenant['company_name']) ? (string)$tenant['company_name'] : 'অফিসিয়াল অনলাইন স্টোর'),
+                'phone'           => !empty($gen['support_phone']) ? (string)$gen['support_phone'] : (!empty($tenant['phone']) && (string)$tenant['phone'] !== '01700000000' ? (string)$tenant['phone'] : ($isMayaMoni ? '01777239330' : '')),
                 'facebook'        => !empty($gen['facebook_url']) ? (string)$gen['facebook_url'] : '',
                 'currency'        => '৳',
                 'currency_symbol' => '৳',
