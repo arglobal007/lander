@@ -68,6 +68,35 @@ if (!function_exists('kintecay_create_order')) {
             }
         }
 
+        // Ayan Shop (tenant 6) canonical prices, enforced server-side
+        // for product page and cart alike: sorisa balish 690, DLG
+        // landing bundles 750/850/950 with free delivery.
+        $ayanFreeDelivery = false;
+        if ($currTenant === 6) {
+            $ayanPrices = [131 => 690.0, 240 => 750.0, 241 => 850.0, 242 => 950.0];
+            $ayanTitles = [
+                131 => 'সরিষা বালিশ (Head Guard Newborn Pillow)',
+                240 => 'ডাবল লিকেজ গার্ড বাটন ডায়াপার — ৩টি ডায়াপার + ৯টি প্যাড (ফ্রি ডেলিভারি)',
+                241 => 'ডাবল লিকেজ গার্ড বাটন ডায়াপার — ৪টি ডায়াপার + ১২টি প্যাড (ফ্রি ডেলিভারি)',
+                242 => 'ডাবল লিকেজ গার্ড বাটন ডায়াপার — ৫টি ডায়াপার + ১৫টি প্যাড (ফ্রি ডেলিভারি)',
+            ];
+            $ayanFreeDelivery = !empty($items);
+            foreach ($items as &$ayanItem) {
+                $ayanItemId = (int)($ayanItem['id'] ?? $ayanItem['product_id'] ?? 0);
+                if (isset($ayanPrices[$ayanItemId])) {
+                    $ayanItem['price'] = $ayanPrices[$ayanItemId];
+                    $ayanItem['title'] = $ayanTitles[$ayanItemId];
+                }
+                $ayanItemTitle = (string)($ayanItem['title'] ?? $ayanItem['name'] ?? '');
+                if (!in_array($ayanItemId, [240, 241, 242], true)
+                    && !str_contains($ayanItemTitle, 'ফ্রি ডেলিভারি')
+                    && stripos($ayanItemTitle, 'free delivery') === false) {
+                    $ayanFreeDelivery = false;
+                }
+            }
+            unset($ayanItem);
+        }
+
         $subtotal = 0.0;
         foreach ($items as $item) {
             $subtotal += ((float)($item['price'] ?? 0)) * max(1, (int)($item['quantity'] ?? 1));
@@ -84,7 +113,10 @@ if (!function_exists('kintecay_create_order')) {
             }
         }
         $shippingCharge = isset($customer['shipping_charge']) ? (float)$customer['shipping_charge'] : 0.0;
-        if ($shippingCharge <= 0 && $district !== '') {
+        if ($ayanFreeDelivery) {
+            // Ayan free-delivery bundle: never re-add a charge below.
+            $shippingCharge = 0.0;
+        } elseif ($shippingCharge <= 0 && $district !== '') {
             $shippingCharge = ($district === 'ঢাকা') ? 70.0 : 130.0;
         }
         // Tenant 3: an order where every product is titled "ফ্রি ডেলিভারি"

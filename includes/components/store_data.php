@@ -36,6 +36,7 @@ if (!function_exists('kintecay_format_product')) {
         // Ayan Shop (tenant 6) only: canonical compare price, correct
         // product images and spec text. Other tenants unchanged.
         $description = (string)($p['description'] ?? '');
+        $displayTitle = (string)($p['name'] ?? '');
         if ($prodTenantId === 6) {
             $ayanName = (string)($p['name'] ?? '');
             $ayanId = (int)($p['id'] ?? 0);
@@ -64,10 +65,33 @@ if (!function_exists('kintecay_format_product')) {
             if (array_key_exists($ayanId, $ayanImages)) {
                 $p['image_url'] = $ayanImages[$ayanId];
             }
+            // Canonical Ayan prices/names (user-confirmed 2027-01-01):
+            // sorisa balish (mustard pillow) is 690 everywhere, and the
+            // DLG diaper sells as the landing bundle (diaper + 3 pads
+            // each, free delivery) in the shop too. Display price here
+            // is also the server-side order price (product.php), and
+            // order_service.php enforces the same amounts for cart.
+            if ($ayanId === 131) {
+                $displayTitle = 'সরিষা বালিশ (Head Guard Newborn Pillow)';
+                $price = 690.0;
+                $regPrice = 1350.0;
+            }
+            $ayanDlgBundles = [
+                240 => [750.0, 1150.0, 'ডাবল লিকেজ গার্ড বাটন ডায়াপার — ৩টি ডায়াপার + ৯টি প্যাড (ফ্রি ডেলিভারি)'],
+                241 => [850.0, 1450.0, 'ডাবল লিকেজ গার্ড বাটন ডায়াপার — ৪টি ডায়াপার + ১২টি প্যাড (ফ্রি ডেলিভারি)'],
+                242 => [950.0, 1750.0, 'ডাবল লিকেজ গার্ড বাটন ডায়াপার — ৫টি ডায়াপার + ১৫টি প্যাড (ফ্রি ডেলিভারি)'],
+            ];
+            if (isset($ayanDlgBundles[$ayanId])) {
+                [$price, $regPrice, $displayTitle] = $ayanDlgBundles[$ayanId];
+            }
             // Spec text buyers need (was only inside images / landing).
             $ayanSpecs = '';
             if (str_contains($ayanName, 'প্যান্ট')) {
                 $ayanSpecs = '০–৩ বছরের বাচ্চার জন্য। সাইজ: S (০–৪ কেজি), M (৪–৮ কেজি), L (৮–১২ কেজি), XL (১২–১৬ কেজি), XXL (১৬+ কেজি)। ধুয়ে বারবার ব্যবহার করা যায়।';
+            } elseif (isset($ayanDlgBundles[$ayanId])) {
+                $ayanSpecs = 'প্রতি ডায়াপারের সঙ্গে ৩টি করে প্যাড। ০–৩ বছরের বাচ্চার জন্য, ফ্রি সাইজ (অ্যাডজাস্টেবল বাটন)। ধুয়ে বারবার ব্যবহার করা যায়। সারা বাংলাদেশে ফ্রি ডেলিভারি।';
+            } elseif ($ayanId === 131) {
+                $ayanSpecs = 'প্রাকৃতিক সরিষার দানা দিয়ে তৈরি সরিষা বালিশ, নবজাতকের মাথার শেপ ঠিক রাখতে সাহায্য করে।';
             } elseif (str_contains($ayanName, 'ডিএলজি') || str_contains($ayanName, 'বাটন')) {
                 $ayanSpecs = '০–৩ বছরের বাচ্চার জন্য, ফ্রি সাইজ (অ্যাডজাস্টেবল বাটন)। ধুয়ে বারবার ব্যবহার করা যায়।';
             } elseif (str_contains($ayanName, 'প্যাড')) {
@@ -98,7 +122,7 @@ if (!function_exists('kintecay_format_product')) {
             $imgUrl = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><rect width='600' height='600' fill='%23f1f5f9'/><text x='50%25' y='52%25' font-family='sans-serif' font-size='28' fill='%2394a3b8' text-anchor='middle'>ছবি নেই</text></svg>";
         }
         return [
-            'id' => (int)$p['id'], 'title' => $p['name'], 'slug' => $p['sku'] ?: 'item-' . $p['id'],
+            'id' => (int)$p['id'], 'title' => $displayTitle, 'slug' => $p['sku'] ?: 'item-' . $p['id'],
             'category' => $catVal, 'category_name' => $catVal, 'price' => $price, 'regular_price' => $regPrice,
             'discount' => $regPrice > $price ? (int)round((($regPrice - $price) / $regPrice) * 100) : ($isMisty ? 0 : 15),
             'stock_quantity' => $stockQty, 'is_out_of_stock' => ($stockQty <= 0),
@@ -130,6 +154,9 @@ if (!function_exists('kintecay_products')) {
 
                 $list = [];
                 foreach ($dbItems as $p) {
+                    // Ayan (tenant 6): 6pc DLG has no landing bundle/price
+                    // decision yet, so hide it from shop/home listings.
+                    if ($tenantId === 6 && (int)($p['id'] ?? 0) === 243) continue;
                     $item = kintecay_format_product($p);
                     if ($filterCategory === null || $filterCategory === 'all' || $item['category'] === $filterCategory || $item['category_name'] === $filterCategory) {
                         $list[] = $item;

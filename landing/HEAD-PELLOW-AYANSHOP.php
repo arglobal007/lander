@@ -13,7 +13,7 @@ $checkoutProfile = null;
 if ($profile_id) {
     $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ?"); $stmt->execute([$profile_id]); $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("SELECT p.name, p.price, p.image_url FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
+        $prod_stmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.image_url FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
         $prod_stmt->execute([$checkoutProfile['id']]); $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
@@ -24,6 +24,12 @@ if (!empty($checkoutProfile) && (int)($checkoutProfile['tenant_id'] ?? 0) === 6)
     $checkoutProfile['delivery_charge_inside'] = 70;
     $checkoutProfile['delivery_charge_outside'] = 130;
     $checkoutProfile['is_free_delivery'] = 0;
+    // This is the sorisa balish (mustard pillow), user-confirmed price
+    // 690 everywhere. Name it clearly in checkout; price unchanged.
+    if (!empty($checkoutProfile['products']) && count($checkoutProfile['products']) === 1) {
+        $checkoutProfile['products'][0]['name'] = 'সরিষা বালিশ (Head Guard Newborn Pillow)';
+        $checkoutProfile['products'][0]['price'] = 690;
+    }
 }
 
 $phoneDisplay = "01763-181123"; $phoneRaw = "+8801763181123"; $whatsappUrl = "https://wa.me/8801763181123";
@@ -42,7 +48,7 @@ $benefits = [
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🎁Fast Home Delivery পাচ্ছেন! 🎁 প্রাকৃতিক সরিষার দানা (mustard seeds) দিয়ে তৈরি Head Guard Newborn Pillow</title>
+  <title>সরিষা বালিশ — প্রাকৃতিক সরিষার দানা দিয়ে তৈরি Head Guard Newborn Pillow | Ayan Shop</title>
   <meta name="facebook-domain-verification" content="wx7schlkg4q5vvgi80uc5f62evwwjj" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
@@ -84,7 +90,7 @@ $benefits = [
           </div>
           <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 leading-tight">
             সোনামণির মাথা চ্যাপ্টা হয়ে যাওয়া নিয়ে চিন্তিত? <br class="hidden lg:block" />
-            <span class="text-green-600">প্রাকৃতিক সরিষা দানার পিলো</span> ব্যবহার করুন
+            <span class="text-green-600">প্রাকৃতিক সরিষা বালিশ</span> ব্যবহার করুন
           </h1>
           <div class="flex justify-center lg:justify-start mb-3">
             <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/media_20260206_020407_44f08d55.jpeg" alt="Guarantee Card" class="w-[45%] max-w-[160px] h-auto drop-shadow-md rounded-lg" loading="lazy" />
