@@ -173,8 +173,8 @@ html[data-inbox-chat="true"] #vipMobileBottomNav { display: none !important; }
             </div>
             <div>
                 <span class="text-gray-400 block text-[10px]">কুরিয়ার ট্রাস্ট স্কোর:</span>
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" id="panel-customer-trust">
-                    <i class="fa-solid fa-shield-check mr-1"></i> ভেরিফাইড বায়ার
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200" id="panel-customer-trust">
+                    <i class="fa-solid fa-circle-info mr-1"></i> নম্বর নেই
                 </span>
             </div>
         </div>
