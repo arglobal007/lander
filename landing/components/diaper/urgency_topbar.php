@@ -2,18 +2,20 @@
 /**
  * Diaper Landing: Dynamic Urgency Topbar Component
  * Features real-time countdown timer with localStorage persistence
+ * Ayan Shop (ayanbrand.com): no fake countdown; evergreen delivery text.
  */
+$__ayanTopbar = in_array(strtolower((string)($_SERVER['HTTP_HOST'] ?? '')), ['ayanbrand.com', 'www.ayanbrand.com'], true);
 ?>
 <div id="offerTopbar" class="sticky top-0 z-[9999] w-full bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-700 shadow-md">
   <div class="mx-auto flex max-w-4xl items-center justify-between gap-3 px-3 py-2 text-white">
     <div class="flex items-center gap-2">
       <span class="inline-block animate-pulse text-lg">🔥</span>
       <p class="text-sm sm:text-base font-extrabold tracking-wide font-anek">
-        অফার শেষ হতে বাকি:
+        <?= $__ayanTopbar ? 'সারা বাংলাদেশে ফ্রি হোম ডেলিভারি' : 'অফার শেষ হতে বাকি:' ?>
       </p>
     </div>
 
-    <div class="flex items-center gap-1.5 font-mono">
+    <?php if (!$__ayanTopbar): ?><div class="flex items-center gap-1.5 font-mono">
       <div class="rounded-lg bg-neutral-900/90 border border-white/20 px-2 py-0.5 text-center shadow">
         <div id="dd" class="text-base sm:text-lg font-black leading-tight text-yellow-400">০০</div>
         <div class="text-[9px] font-bold text-gray-300">DAY</div>
@@ -30,7 +32,7 @@
         <div id="ss" class="text-base sm:text-lg font-black leading-tight text-yellow-400 animate-pulse">০০</div>
         <div class="text-[9px] font-bold text-gray-300">SEC</div>
       </div>
-    </div>
+    </div><?php endif; ?>
   </div>
 </div>
 
@@ -44,7 +46,7 @@
   </div>
 </div>
 
-<script>
+<?php if (!$__ayanTopbar): ?><script>
 (function () {
   const OFFER_HOURS = 5;
   let endTime = localStorage.getItem("diaper_offer_timer");
@@ -72,4 +74,4 @@
   tick();
   setInterval(tick, 1000);
 })();
-</script>
+</script><?php endif; ?>

@@ -14,6 +14,7 @@ $gridTheme = $gridStoreInfo['theme_color'] ?? '#E11D48';
 $gridTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 require_once __DIR__ . '/../helpers/misty_image_helper.php';
 require_once __DIR__ . '/../helpers/jskids_image_helper.php';
+require_once __DIR__ . '/../helpers/ayan_image_helper.php';
 $featuredProducts = count($allProducts) > 6 ? array_slice($allProducts, 0, 12) : $allProducts;
 if (in_array($gridTenantId, [2, 3, 5, 6], true)) {
     // Avoid repeating the 4 flash-sale items above on the homepage.
@@ -58,14 +59,14 @@ if (in_array($gridTenantId, [2, 3, 5, 6], true)) {
           <div class="relative overflow-hidden rounded-xl bg-neutral-100 aspect-square">
             <a href="product.php?id=<?= htmlspecialchars((string)$product['id']) ?>" class="block h-full w-full">
               <img 
-                src="<?= htmlspecialchars($gridTenantId === 2 ? misty_img_url((string)$product['image'], 360) : ($gridTenantId === 3 ? jskids_img_url((string)$product['image'], 360) : (string)$product['image'])) ?>" <?php if ($gridTenantId === 2 || $gridTenantId === 3): $mistySrcset = $gridTenantId === 2 ? misty_img_srcset((string)$product['image'], [240, 360, 480]) : jskids_img_srcset((string)$product['image'], [240, 360, 480]); if ($mistySrcset !== ''): ?>srcset="<?= htmlspecialchars($mistySrcset) ?>"<?php endif; endif; ?> 
+                src="<?= htmlspecialchars($gridTenantId === 2 ? misty_img_url((string)$product['image'], 360) : ($gridTenantId === 3 ? jskids_img_url((string)$product['image'], 360) : ($gridTenantId === 6 ? ayan_img_url((string)$product['image'], 360) : (string)$product['image']))) ?>" <?php if (in_array($gridTenantId, [2, 3, 6], true)): $mistySrcset = $gridTenantId === 2 ? misty_img_srcset((string)$product['image'], [240, 360, 480]) : ($gridTenantId === 6 ? ayan_img_srcset((string)$product['image'], [240, 360, 480]) : jskids_img_srcset((string)$product['image'], [240, 360, 480])); if ($mistySrcset !== ''): ?>srcset="<?= htmlspecialchars($mistySrcset) ?>"<?php endif; endif; ?> 
                 alt="<?= htmlspecialchars($product['title']) ?>" 
                 width="300"
                 height="300"
                 class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 loading="lazy"
                 decoding="async"
-                <?php if ($gridTenantId === 2 || $gridTenantId === 3): ?>fetchpriority="low" sizes="(max-width: 639px) calc(50vw - 42px), (max-width: 767px) calc(33vw - 32px), (max-width: 1023px) calc(25vw - 32px), (max-width: 1279px) calc(20vw - 32px), 170px"<?php endif; ?>
+                <?php if (in_array($gridTenantId, [2, 3, 6], true)): ?>fetchpriority="low" sizes="(max-width: 639px) calc(50vw - 42px), (max-width: 767px) calc(33vw - 32px), (max-width: 1023px) calc(25vw - 32px), (max-width: 1279px) calc(20vw - 32px), 170px"<?php endif; ?>
                 itemprop="image"
               />
             </a>

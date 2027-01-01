@@ -14,12 +14,13 @@ $diaperReviews = [
 ];
 require_once __DIR__ . '/../../../includes/helpers/jskids_image_helper.php';
 $reviewsIsJskids = jskids_is_host();
+$reviewsIsAyan = in_array(strtolower((string)($_SERVER['HTTP_HOST'] ?? '')), ['ayanbrand.com', 'www.ayanbrand.com'], true);
 ?>
 <section class="py-12 bg-[#F0F4F8] border-b border-gray-200">
   <div class="max-w-6xl mx-auto px-4 sm:px-6">
     <div class="text-center mb-8">
       <span class="inline-block text-xs font-bold text-amber-700 bg-amber-100 px-3.5 py-1 rounded-full mb-1">
-        ⭐ ৪.৯/৫ স্টার রেটিং · হাজারো মায়েদের রিভিউ
+        <?= $reviewsIsAyan ? 'কাস্টমারদের মতামত' : '⭐ ৪.৯/৫ স্টার রেটিং · হাজারো মায়েদের রিভিউ' ?>
       </span>
       <h2 class="text-3xl sm:text-5xl font-extrabold text-gray-900 font-anek">
         আমাদের সম্মানিত কাস্টমারদের রিভিউ

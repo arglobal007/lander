@@ -1,14 +1,14 @@
 <?php
 declare(strict_types=1);
 
-/** Misty Rani (tenant 2) image variant generator.
+/** Tenant 2/3/6 image variant generator.
  *  Serves a resized WebP/JPEG of an allowlisted local image, caching it
  *  under storage/uploads/imgcache/ so later renders link the static file
  *  directly (30-day image cache). Any failure falls back to the
  *  original image bytes — never a broken image. Originals untouched. */
 
 $host = strtolower(explode(':', (string)($_SERVER['HTTP_HOST'] ?? ''))[0]);
-if (!in_array($host, ['mistyrani.store', 'www.mistyrani.store', 'jskidsmart.com', 'www.jskidsmart.com'], true)) {
+if (!in_array($host, ['mistyrani.store', 'www.mistyrani.store', 'jskidsmart.com', 'www.jskidsmart.com', 'ayanbrand.com', 'www.ayanbrand.com'], true)) {
     http_response_code(404); exit;
 }
 
@@ -19,7 +19,7 @@ if (!in_array($w, [240, 320, 360, 400, 480, 640, 768, 800, 960, 1024, 1200], tru
     http_response_code(404); exit;
 }
 $allowed = false;
-foreach (['storage/uploads/media/', 'storage/uploads/products/', 'assets/images/button_diaper/'] as $dir) {
+foreach (['storage/uploads/media/', 'storage/uploads/products/', 'assets/images/button_diaper/', 'uploads/'] as $dir) {
     if (str_starts_with($rel, $dir)) { $allowed = true; break; }
 }
 $abs = $allowed ? realpath($root . '/' . $rel) : false;

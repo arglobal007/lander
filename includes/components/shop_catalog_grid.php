@@ -10,6 +10,7 @@ declare(strict_types=1);
 $shopTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 require_once __DIR__ . '/../helpers/misty_image_helper.php';
 require_once __DIR__ . '/../helpers/jskids_image_helper.php';
+require_once __DIR__ . '/../helpers/ayan_image_helper.php';
 $shopImgIdx = 0;
 ?>
 <main class="mx-auto max-w-7xl px-4 lg:px-6 pt-2">
@@ -41,14 +42,14 @@ $shopImgIdx = 0;
 
             <a href="product.php?id=<?= htmlspecialchars((string)$product['id']) ?>" class="block h-full w-full">
               <img 
-                src="<?= htmlspecialchars($shopTenantId === 2 ? misty_img_url((string)$product['image'], 360) : ($shopTenantId === 3 ? jskids_img_url((string)$product['image'], 360) : (string)$product['image'])) ?>" <?php if ($shopTenantId === 2 || $shopTenantId === 3): $mistySrcset = $shopTenantId === 2 ? misty_img_srcset((string)$product['image'], [240, 360, 480]) : jskids_img_srcset((string)$product['image'], [240, 360, 480]); if ($mistySrcset !== ''): ?>srcset="<?= htmlspecialchars($mistySrcset) ?>"<?php endif; endif; ?> 
+                src="<?= htmlspecialchars($shopTenantId === 2 ? misty_img_url((string)$product['image'], 360) : ($shopTenantId === 3 ? jskids_img_url((string)$product['image'], 360) : ($shopTenantId === 6 ? ayan_img_url((string)$product['image'], 360) : (string)$product['image']))) ?>" <?php if (in_array($shopTenantId, [2, 3, 6], true)): $mistySrcset = $shopTenantId === 2 ? misty_img_srcset((string)$product['image'], [240, 360, 480]) : ($shopTenantId === 6 ? ayan_img_srcset((string)$product['image'], [240, 360, 480]) : jskids_img_srcset((string)$product['image'], [240, 360, 480])); if ($mistySrcset !== ''): ?>srcset="<?= htmlspecialchars($mistySrcset) ?>"<?php endif; endif; ?> 
                 alt="<?= htmlspecialchars($product['title']) ?>" 
                 width="300"
                 height="300"
                 class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                loading="<?= (($shopTenantId === 2 || $shopTenantId === 3) && $shopImgIdx < 2) ? 'eager' : 'lazy' ?>"
+                loading="<?= ((in_array($shopTenantId, [2, 3, 6], true)) && $shopImgIdx < 2) ? 'eager' : 'lazy' ?>"
                 decoding="async"
-                <?php if ($shopTenantId === 2 || $shopTenantId === 3): ?><?= $shopImgIdx === 0 ? 'fetchpriority="high" ' : ($shopImgIdx >= 2 ? 'fetchpriority="low" ' : '') ?>sizes="(max-width: 767px) calc(50vw - 22px), (max-width: 1023px) calc(33vw - 27px), 296px"<?php endif; ?>
+                <?php if (in_array($shopTenantId, [2, 3, 6], true)): ?><?= $shopImgIdx === 0 ? 'fetchpriority="high" ' : ($shopImgIdx >= 2 ? 'fetchpriority="low" ' : '') ?>sizes="(max-width: 767px) calc(50vw - 22px), (max-width: 1023px) calc(33vw - 27px), 296px"<?php endif; ?>
               />
               <?php $shopImgIdx++; ?>
             </a>

@@ -57,6 +57,9 @@ if (!function_exists('lander_t')) {
         if (lander_is_ayan_host()) {
             if ($key === 'all_products' || $key === 'all') return 'সব পণ্য';
             if ($key === 'view_all_products') return 'সব পণ্য দেখুন';
+            // Ayan homepage labels are Bangla-first (mobile audit 2027-01-01).
+            $ayanBn = ['categories_title'=>'ক্যাটাগরি সমূহ','on_sale'=>'অন সেল','ends_in'=>'সময় বাকি:','order_now'=>'অর্ডার নাও','order_now_btn'=>'এখনই অর্ডার করুন','order_btn'=>'অর্ডার করুন','see_more'=>'আরও দেখুন','view_all'=>'সব দেখুন'];
+            if (isset($ayanBn[$key])) return $ayanBn[$key];
         }
         return lander_current_lang() === 'bn' ? $bn : $en;
     }

@@ -24,7 +24,7 @@ $mainHeroImg = (!empty($assetBase) ? $assetBase : '') . '/storage/uploads/media/
     <div class="lg:hidden text-center space-y-2 mb-4">
       <div class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3.5 py-1 rounded-full shadow-2xs">
         <span class="text-amber-500 text-xs">⭐⭐⭐⭐⭐</span>
-        <span class="text-xs font-bold text-emerald-900 font-anek">৪.৯/৫ রেটিং · ৫,০০০+ মায়েদের পছন্দ</span>
+        <span class="text-xs font-bold text-emerald-900 font-anek"><?= $__ayanHost ? 'ক্যাশ অন ডেলিভারি · সারা দেশে হোম ডেলিভারি' : '৪.৯/৫ রেটিং · ৫,০০০+ মায়েদের পছন্দ' ?></span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 leading-tight font-anek">
         সোনামণির কোমল ত্বকে দিন <br />
@@ -42,7 +42,7 @@ $mainHeroImg = (!empty($assetBase) ? $assetBase : '') . '/storage/uploads/media/
 
           <div class="relative w-full h-full rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-white group">
             <a id="mainHeroLink" href="<?php echo htmlspecialchars($mainHeroImg); ?>" class="glightbox block w-full h-full cursor-zoom-in" data-gallery="diaper-hero">
-              <img id="mainHeroImage" src="<?php echo htmlspecialchars($mainHeroImg); ?>" alt="প্রিমিয়াম বেবি ডায়াপার" class="w-full h-full object-cover transition-opacity duration-200" />
+              <img id="mainHeroImage" src="<?php echo htmlspecialchars($mainHeroImg); ?>" alt="প্রিমিয়াম বেবি ডায়াপার" width="600" height="600" fetchpriority="high" decoding="async" class="w-full h-full object-cover transition-opacity duration-200" />
             </a>
             <div class="absolute top-3 left-3 bg-gradient-to-r from-emerald-600 to-green-600 text-white text-[11px] sm:text-xs font-extrabold px-3 py-1 rounded-full shadow-md">
               ✨ প্রিমিয়াম কোয়ালিটি
@@ -64,7 +64,7 @@ $mainHeroImg = (!empty($assetBase) ? $assetBase : '') . '/storage/uploads/media/
               $ring = ($idx === 0) ? 'ring-3 ring-green-600 scale-105 shadow-md' : 'ring-1 ring-gray-300 opacity-80 hover:opacity-100 hover:scale-105';
             ?>
             <button type="button" onclick="switchDiaperHero(this, '<?php echo htmlspecialchars($thumb); ?>')" class="diaper-thumb-btn w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden <?php echo $ring; ?> transition-all duration-200 bg-white shadow-2xs">
-              <img src="<?php echo htmlspecialchars($thumb); ?>" alt="<?php echo htmlspecialchars($v['name']); ?>" class="w-full h-full object-cover" />
+              <img src="<?php echo htmlspecialchars($thumb); ?>" alt="<?php echo htmlspecialchars($v['name']); ?>" width="96" height="96" loading="lazy" decoding="async" class="w-full h-full object-cover" />
             </button>
             <?php endforeach; ?>
           </div>
@@ -77,7 +77,7 @@ $mainHeroImg = (!empty($assetBase) ? $assetBase : '') . '/storage/uploads/media/
         <div class="hidden lg:block space-y-3">
           <div class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-4 py-1.5 rounded-full shadow-xs">
             <span class="text-amber-500 text-sm">⭐⭐⭐⭐⭐</span>
-            <span class="text-xs sm:text-sm font-bold text-emerald-900 font-anek">৪.৯/৫ রেটিং · ৫,০০০+ মায়েদের বিশ্বস্ত পছন্দ</span>
+            <span class="text-xs sm:text-sm font-bold text-emerald-900 font-anek"><?= $__ayanHost ? 'ক্যাশ অন ডেলিভারি · সারা দেশে হোম ডেলিভারি' : '৪.৯/৫ রেটিং · ৫,০০০+ মায়েদের বিশ্বস্ত পছন্দ' ?></span>
           </div>
 
           <h1 class="text-4xl lg:text-5xl font-extrabold text-gray-900 leading-tight font-anek">
