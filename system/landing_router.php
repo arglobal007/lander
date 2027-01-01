@@ -135,6 +135,13 @@ $mayaMoniAliases = [
 $matchedFilename = $mayaMoniAliases[strtolower($cleanSlug)] ?? baby_katha_resolve_landing_file($cleanSlug, $landingDir);
 
 if ($matchedFilename !== null) {
+    // Tenant 3 (JS Kids Mart) isolation runs before any DB lookup: its 26
+    // allowlisted landing files only serve on jskidsmart.com. bebshabd.com
+    // GET/HEAD 301s to jskidsmart.com, other hosts/methods 404, and
+    // ?preview=/?token= or a missing landing_pages row never bypass this.
+    require_once LANDER_ROOT_PATH . '/includes/helpers/tenant3_landing_guard.php';
+    tenant3_landing_guard_enforce($matchedFilename);
+
     // Multi-Tenant Strict Domain Ownership Boundary
     $activeHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
     $mayaMoniFailClosed = static function (): void {

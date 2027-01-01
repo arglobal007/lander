@@ -16,6 +16,9 @@ $footerTheme = $store['theme_color'] ?? '#E11D48';
 $footerPhone = trim((string)($store['phone'] ?? ''));
 if ($footerPhone === '01700000000') $footerPhone = '';
 $footerTenantId = (int)($store['id'] ?? 0);
+if ($footerTenantId === 3 && $footerPhone === '') $footerPhone = '01344054883';
+$footerPhoneAlt = trim((string)($store['phone_alt'] ?? ''));
+if ($footerTenantId === 3 && $footerPhoneAlt === '') $footerPhoneAlt = '01341004204';
 if ($footerTenantId === 2 && $footerPhone === '') $footerPhone = '01836291136';
 if ($footerTenantId === 5 && $footerPhone === '') $footerPhone = '01777239330';
 if ($footerTenantId === 6 && $footerPhone === '') $footerPhone = '01763181123';
@@ -65,9 +68,10 @@ footer a[href^="tel:"], footer a[href^="https://wa.me"] { min-height: 44px; }
       <ul class="space-y-1.5 text-xs text-neutral-600">
         <li><a href="/" data-i18n="about_us" class="hover:text-rose-600 transition-colors"><?= lander_t('about_us', 'About Us', 'আমাদের সম্পর্কে') ?></a></li>
         <?php if ($footerPhone !== ''): ?><li><a href="tel:<?= htmlspecialchars($footerPhone) ?>" class="hover:text-rose-600 transition-colors"><span data-i18n="customer_support"><?= lander_t('customer_support', 'Customer Support', 'কাস্টমার সাপোর্ট') ?></span>: <span class="font-semibold"><?= htmlspecialchars($footerPhone) ?></span></a></li><?php endif; ?>
+        <?php if ($footerPhoneAlt !== ''): ?><li><a href="tel:<?= htmlspecialchars($footerPhoneAlt) ?>" class="hover:text-rose-600 transition-colors"><span>কাস্টমার সাপোর্ট</span>: <span class="font-semibold"><?= htmlspecialchars($footerPhoneAlt) ?></span></a></li><?php endif; ?>
         <?php if ($footerFacebook !== ''): ?><li><a href="<?= htmlspecialchars($footerFacebook) ?>" target="_blank" rel="noopener" class="hover:text-rose-600 transition-colors">Facebook Page</a></li><?php endif; ?>
         <li><a href="track.php" data-i18n="track_order" class="hover:text-rose-600 transition-colors"><?= lander_t('track_order', 'Track Order', 'অর্ডার ট্র্যাক করুন') ?></a></li>
-        <?php if (!in_array($footerTenantId, [2, 5, 6], true)): ?><li><a href="/staff.php" class="hover:text-rose-600 transition-colors font-medium flex items-center gap-1.5 pt-0.5"><i class="fas fa-user-lock text-[11px] text-rose-500"></i> <span>স্টাফ পোর্টাল / লগইন</span></a></li><?php endif; ?>
+        <?php if (!in_array($footerTenantId, [2, 3, 5, 6], true)): ?><li><a href="/staff.php" class="hover:text-rose-600 transition-colors font-medium flex items-center gap-1.5 pt-0.5"><i class="fas fa-user-lock text-[11px] text-rose-500"></i> <span>স্টাফ পোর্টাল / লগইন</span></a></li><?php endif; ?>
       </ul>
     </div>
 
@@ -103,6 +107,12 @@ footer a[href^="tel:"], footer a[href^="https://wa.me"] { min-height: 44px; }
         <span><span data-i18n="hotline_btn"><?= lander_t('hotline_btn', 'Hotline', 'হটলাইন') ?></span>: <?= htmlspecialchars($footerPhone) ?></span>
       </a>
 
+      <?php if ($footerPhoneAlt !== ''): ?>
+      <a href="tel:<?= htmlspecialchars($footerPhoneAlt) ?>" class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 py-2 text-xs font-bold text-neutral-800 hover:border-rose-400 hover:text-rose-600 transition-colors">
+        <span>হটলাইন: <?= htmlspecialchars($footerPhoneAlt) ?></span>
+      </a>
+      <?php endif; ?>
+
       <a 
         href="https://wa.me/88<?= preg_replace('/\D+/', '', $footerPhone) ?>" 
         target="_blank" 
@@ -123,7 +133,7 @@ footer a[href^="tel:"], footer a[href^="https://wa.me"] { min-height: 44px; }
   <div class="border-t border-neutral-100 bg-neutral-50 py-3.5 text-xs text-neutral-500">
     <div class="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-2 px-4 text-center sm:text-left">
       <p>© <?= date('Y') ?> <?= htmlspecialchars($store['name']) ?>. <span data-i18n="all_rights_reserved"><?= lander_t('all_rights_reserved', 'All rights reserved.', 'সর্বস্বত্ব সংরক্ষিত।') ?></span></p>
-      <?php if (!in_array($footerTenantId, [2, 5, 6], true)): ?><a href="/staff.php" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-200/90 hover:bg-rose-50 hover:text-rose-600 text-neutral-700 transition font-bold text-[11px] shadow-2xs">
+      <?php if (!in_array($footerTenantId, [2, 3, 5, 6], true)): ?><a href="/staff.php" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-200/90 hover:bg-rose-50 hover:text-rose-600 text-neutral-700 transition font-bold text-[11px] shadow-2xs">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
         </svg>

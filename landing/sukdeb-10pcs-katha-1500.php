@@ -12,12 +12,62 @@ $supportWhatsApp = !empty($t3Settings['support_whatsapp']) ? $t3Settings['suppor
 $supportPhoneRaw = preg_replace('/[^0-9]/', '', $supportPhone);
 $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
 ?>
+<?php
+
+// JS Kids Mart (tenant 3) checkout profile: tenant-gated, fail-closed.
+$config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
+$config_stmt->execute([$current_page_filename]);
+$profile_id = $config_stmt->fetchColumn();
+$checkoutProfile = null;
+if ($profile_id) {
+    $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ? AND tenant_id = 3");
+    $stmt->execute([$profile_id]);
+    $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    if ($checkoutProfile) {
+        $prod_stmt = $pdo->prepare("SELECT p.id, p.tenant_id, p.name, p.price, p.image_url, p.size_options FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.tenant_id = 3 AND p.deleted_at IS NULL ORDER BY p.price ASC");
+        $prod_stmt->execute([$checkoutProfile['id']]);
+        $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+}
+?>
+<?php
+// JS Kids Mart (tenant 3): fail-closed gate. A profile/product from another
+// tenant must never render a checkout form here; show the call numbers instead.
+if (!empty($checkoutProfile) && (int)($checkoutProfile['tenant_id'] ?? 0) !== 3) { $checkoutProfile = null; }
+if (!empty($checkoutProfile['products'])) {
+    $checkoutProfile['products'] = array_values(array_filter($checkoutProfile['products'], static function ($p) { return !isset($p['tenant_id']) || (int)$p['tenant_id'] === 3; }));
+    if (empty($checkoutProfile['products'])) { $checkoutProfile = null; }
+}
+if (!empty($checkoutProfile)) {
+    $checkoutProfile['source_filename'] = $checkoutProfile['source_filename'] ?? $current_page_filename;
+    $checkoutProfile['page_filename'] = $checkoutProfile['page_filename'] ?? $current_page_filename;
+    if (!empty($checkoutProfile['products'])) {
+        // Smallest / advertised pack first, so it is the pre-selected default.
+        usort($checkoutProfile['products'], static function ($a, $b) { return (float)($a['price'] ?? 0) <=> (float)($b['price'] ?? 0); });
+    }
+}
+$t3CheckoutReady = !empty($checkoutProfile) && !empty($checkoutProfile['products']);
+$t3DeliveryInside = $t3CheckoutReady ? (int)round((float)($checkoutProfile['delivery_charge_inside'] ?? 0)) : 0;
+$t3DeliveryOutside = $t3CheckoutReady ? (int)round((float)($checkoutProfile['delivery_charge_outside'] ?? 0)) : 0;
+$t3FreeDelivery = $t3CheckoutReady && (!empty($checkoutProfile['is_free_delivery']) || ($t3DeliveryInside === 0 && $t3DeliveryOutside === 0));
+// Delivery wording always comes from the checkout profile, so page text and form charge match.
+$t3DeliveryText = !$t3CheckoutReady
+    ? 'ডেলিভারি চার্জ জানতে কল করুন 01344054883, 01341004204'
+    : ($t3FreeDelivery ? 'সারাদেশে সম্পূর্ণ ফ্রি ডেলিভারি' : 'ডেলিভারি চার্জ: ঢাকা ' . $t3DeliveryInside . '৳ | ঢাকার বাইরে ' . $t3DeliveryOutside . '৳');
+$t3DeliveryShort = !$t3CheckoutReady
+    ? 'ডেলিভারি চার্জ অর্ডার ফর্মে দেখুন'
+    : ($t3FreeDelivery ? 'ফ্রি ডেলিভারি' : 'ডেলিভারি ঢাকা ' . $t3DeliveryInside . '৳ | বাইরে ' . $t3DeliveryOutside . '৳');
+// JS Kids Mart hotlines are fixed: both numbers shown, WhatsApp on the first.
+if (isset($supportPhone)) { $supportPhone = '01344054883'; $supportPhoneRaw = '01344054883'; }
+if (isset($supportWhatsApp)) { $supportWhatsApp = '01344054883'; $supportWhatsAppRaw = '8801344054883'; }
+if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204'; }
+?>
 <!DOCTYPE html>
 <html lang="bn" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>১০ পিস বেবি নকশী কাঁথা (ক্যাপ টাওয়াল ফ্রী) মাত্র ১৫০০৳ | JS Kids Mart</title>
+  <title>১০ পিস বেবি নকশী কাঁথা (ক্যাপ টাওয়েল ফ্রী) মাত্র ১৫০০৳ | JS Kids Mart</title>
   
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
@@ -59,16 +109,7 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
   <div class="bg-[#16A34A] text-white py-2 px-4 sticky top-0 z-50 shadow-md">
     <div class="container mx-auto flex flex-col sm:flex-row items-center justify-center gap-3 md:gap-6">
         <div class="flex items-center gap-2 text-sm font-bold text-yellow-300">
-            <i class="fa-solid fa-fire animate-pulse"></i> স্পেশাল মেগা অফার — আর মাত্র কয়েক ঘণ্টা বাকি!
-        </div>
-        <div class="flex gap-2">
-            <div class="bg-black/30 px-2 py-1 rounded text-center min-w-[40px]"><span class="block font-black leading-none text-base">00</span><span class="text-[8px] uppercase font-bold">Day</span></div>
-            <span class="font-black text-xl">:</span>
-            <div class="bg-black/30 px-2 py-1 rounded text-center min-w-[40px]"><span class="block font-black leading-none text-base">04</span><span class="text-[8px] uppercase font-bold">Hrs</span></div>
-            <span class="font-black text-xl">:</span>
-            <div class="bg-black/30 px-2 py-1 rounded text-center min-w-[40px]"><span class="block font-black leading-none text-base">30</span><span class="text-[8px] uppercase font-bold">Min</span></div>
-            <span class="font-black text-xl">:</span>
-            <div class="bg-black/30 px-2 py-1 rounded text-center min-w-[40px]"><span class="block font-black leading-none text-base">15</span><span class="text-[8px] uppercase font-bold">Sec</span></div>
+            <i class="fa-solid fa-fire animate-pulse"></i> স্পেশাল মেগা অফার চলছে!
         </div>
     </div>
   </div>
@@ -82,7 +123,7 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
                     <div class="inline-block bg-[#FFFBEB] text-[#D97706] font-bold px-4 py-1.5 rounded-full text-xs mb-3 border border-[#FEF3C7]">
                         <i class="fa-solid fa-gift mr-1"></i> ১০ পিস মেগা কম্বো কালেকশন
                     </div>
-                    <h1 class="text-3xl md:text-4xl font-black text-gray-900 mb-2 leading-tight">১০ পিস বেবি নকশী কাঁথা <br><span class="text-[#16A34A]">+ ১টি ক্যাপ টাওয়াল ফ্রী!</span></h1>
+                    <h1 class="text-3xl md:text-4xl font-black text-gray-900 mb-2 leading-tight">১০ পিস বেবি নকশী কাঁথা <br><span class="text-[#16A34A]">+ ১টি ক্যাপ টাওয়েল ফ্রী!</span></h1>
                     <p class="text-gray-500 font-medium mb-5">০ থেকে ২ বছর বয়সী সোনামণির সম্পূর্ণ আরাম ও সুরক্ষায়</p>
                     <div class="bg-gray-50 border border-gray-100 p-5 rounded-xl mb-6 text-center">
                         <p class="text-gray-400 font-medium text-sm line-through">রেগুলার মূল্য ২,২০০ টাকা</p>
@@ -126,19 +167,24 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
   <div id="checkout" class="w-full bg-[#F9FAFB] pb-20">
       <?php
       require_once __DIR__ . '/../includes/landing_checkout_helper.php';
-      baby_katha_render_landing_checkout(__FILE__);
+      if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
+        if (function_exists('baby_katha_detect_landing_theme_colors')) { $theme_colors = baby_katha_detect_landing_theme_colors(__FILE__); }
+        require __DIR__ . '/../includes/sections/checkout_section.php';
+      } else {
+        echo '<div style="text-align:center;padding:32px 16px;font-weight:700;">দুঃখিত, এই মুহূর্তে অনলাইন অর্ডার ফর্মটি পাওয়া যাচ্ছে না। অর্ডার করতে কল করুন: 01344054883, 01341004204</div>';
+      }
       ?>
   </div>
 
   <!-- WhatsApp Floating Button -->
-  <a href="https://wa.me/+88<?= htmlspecialchars($supportWhatsAppRaw); ?>" target="_blank" class="fixed bottom-6 right-6 bg-[#25D366] text-white px-5 py-3 rounded-full shadow-lg font-bold flex items-center gap-2 hover:bg-[#128C7E] transition-colors z-50" aria-label="WhatsApp Chat">
+  <a href="https://wa.me/8801344054883" target="_blank" class="fixed bottom-6 right-6 bg-[#25D366] text-white px-5 py-3 rounded-full shadow-lg font-bold flex items-center gap-2 hover:bg-[#128C7E] transition-colors z-50" aria-label="WhatsApp Chat">
       <i class="fa-brands fa-whatsapp text-xl"></i> চ্যাট করুন
   </a>
 
   <!-- Sticky Bottom CTA for Mobile -->
   <div id="sticky-bar" class="fixed bottom-0 left-0 w-full bg-white shadow-[0_-5px_15px_rgba(0,0,0,0.1)] z-40 px-4 py-3 md:hidden flex items-center justify-between transition-transform duration-300 translate-y-full border-t border-gray-200">
       <div class="flex flex-col">
-          <span class="text-[10px] text-gray-500 font-bold">১০ পিস কাথা + টাওয়াল ফ্রি</span>
+          <span class="text-[10px] text-gray-500 font-bold">১০ পিস কাঁথা + টাওয়েল ফ্রি</span>
           <div class="flex items-center gap-1">
               <span class="text-xl font-black text-[#16A34A] leading-none">১৫০০৳</span>
               <span class="text-[10px] text-gray-400 font-medium">(+ডেলিভারি)</span>
@@ -173,5 +219,6 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
   window.dispatchEvent(new Event('scroll'));
 </script>
 
+<footer style="text-align:center;padding:20px 16px 96px;font-size:14px;font-weight:700;">© JS Kids Mart — হটলাইন: <a href="tel:01344054883">01344054883</a>, <a href="tel:01341004204">01341004204</a></footer>
 </body>
 </html>

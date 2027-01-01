@@ -10,7 +10,13 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/i18n_helper.php';
 
 $waStore = function_exists('kintecay_store_info') ? kintecay_store_info() : [];
-$rawWaPhone = !empty($waStore['phone']) ? (string)$waStore['phone'] : '01836291136';
+$waTenantId = (int)($waStore['id'] ?? 0);
+$waHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+$rawWaPhone = !empty($waStore['support_whatsapp']) ? (string)$waStore['support_whatsapp']
+    : (!empty($waStore['phone']) ? (string)$waStore['phone']
+    // Tenant-aware fallback: JS Kids Mart (tenant 3) never falls back to
+    // the Misty Rani number; other tenants keep the previous fallback.
+    : (($waTenantId === 3 || $waHost === 'jskidsmart.com' || $waHost === 'www.jskidsmart.com') ? '01344054883' : '01836291136'));
 $cleanWaDigits = preg_replace('/\D+/', '', $rawWaPhone);
 if (str_starts_with($cleanWaDigits, '0')) {
     $cleanWaDigits = '88' . $cleanWaDigits;

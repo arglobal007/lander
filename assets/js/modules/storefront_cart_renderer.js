@@ -62,6 +62,13 @@
             }
             const cInput = document.getElementById('checkout-coupon-code'); if (cInput) cInput.value = hasDiscount ? appliedCoupon.code : '';
             const dInput = document.getElementById('checkout-discount-amount'); if (dInput) dInput.value = hasDiscount ? appliedCoupon.discount : '0';
+            const deliveryEl = document.getElementById('cart-delivery-value');
+            if (deliveryEl) {
+                // JS Kids Mart only (element is tenant-3-only): delivery is
+                // ৳0 when every cart product is a "ফ্রি ডেলিভারি" product.
+                const allFree = cart.length > 0 && cart.every(i => String(i.title || '').includes('ফ্রি ডেলিভারি') || /free delivery/i.test(String(i.title || '')));
+                deliveryEl.textContent = allFree ? 'ডেলিভারি চার্জ ৳০ (ফ্রি ডেলিভারি)' : 'ডেলিভারি চার্জ অর্ডারের সময় যোগ হবে';
+            }
             if (subtotalEl) subtotalEl.textContent = `৳${totalPrice.toLocaleString()}`;
             if (totalEl) totalEl.textContent = `৳${finalPrice.toLocaleString()}`;
 

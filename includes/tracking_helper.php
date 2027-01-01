@@ -8,6 +8,8 @@ declare(strict_types=1);
  * @param string $page_filename The filename of the landing page
  * @param string $position 'head' or 'body'
  */
+require_once __DIR__ . '/helpers/tenant3_landing_guard.php';
+
 function render_tracking_codes(PDO $pdo, string $page_filename, string $position = 'head') {
     // 1. Auto-load TenantResolverService if needed and get active tenant
     $root = defined('LANDER_ROOT_PATH') ? LANDER_ROOT_PATH : dirname(__DIR__);
@@ -19,9 +21,18 @@ function render_tracking_codes(PDO $pdo, string $page_filename, string $position
     }
     $tenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
 
+    // Tenant-3 landing pages only ever use the tenant-3 landing_pages row
+    // and tenant-3 tracking profiles; no priority fallback to other rows.
+    $isTenant3Landing = is_tenant3_landing_filename($page_filename);
+
     // Strict tenant landing page lookup with smart merchant priority on master host
-    $stmt = $pdo->prepare("SELECT tracking_profile_id, tracking_profile_ids, disable_tracking, tenant_id FROM landing_pages WHERE filename = ? ORDER BY (tenant_id = ?) DESC, (tenant_id > 1) DESC LIMIT 1");
-    $stmt->execute([$page_filename, $tenantId]);
+    if ($isTenant3Landing) {
+        $stmt = $pdo->prepare("SELECT tracking_profile_id, tracking_profile_ids, disable_tracking, tenant_id FROM landing_pages WHERE filename = ? AND tenant_id = 3 LIMIT 1");
+        $stmt->execute([$page_filename]);
+    } else {
+        $stmt = $pdo->prepare("SELECT tracking_profile_id, tracking_profile_ids, disable_tracking, tenant_id FROM landing_pages WHERE filename = ? ORDER BY (tenant_id = ?) DESC, (tenant_id > 1) DESC LIMIT 1");
+        $stmt->execute([$page_filename, $tenantId]);
+    }
     $page = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$page || !empty($page['disable_tracking'])) {
@@ -45,6 +56,10 @@ function render_tracking_codes(PDO $pdo, string $page_filename, string $position
 
         $profTenantId = (int)($profileRow['tenant_id'] ?? 1);
         $pageTenantId = (int)($page['tenant_id'] ?? 1);
+        if ($isTenant3Landing && $profTenantId !== 3) {
+            error_log("[TrackingSecurity] Blocked non-tenant-3 profile {$pId} (Tenant {$profTenantId}) on tenant-3 landing {$page_filename}");
+            continue;
+        }
         if ($tenantId > 1 && $profTenantId !== $tenantId && $profTenantId !== $pageTenantId) {
             error_log("[TrackingSecurity] Blocked unauthorized profile {$pId} (Tenant {$profTenantId}) on active Tenant {$tenantId}");
             continue;
@@ -119,7 +134,8 @@ s.parentNode.insertBefore(t,s)}(window, document,'script',
         $convIds = [];
         foreach ($activeConfigs as $cfg) {
             $cId = !empty($cfg['google']['data']['conversion_id']) ? trim((string)$cfg['google']['data']['conversion_id']) : '';
-            if ($cId === '' && !empty($cfg['google']['enabled'])) {
+            // No hardcoded Google Ads fallback on tenant-3 landing pages.
+            if ($cId === '' && !empty($cfg['google']['enabled']) && !$isTenant3Landing) {
                 $cId = 'AW-18180353805';
             }
             if ($cId !== '' && !in_array($cId, $convIds, true)) {

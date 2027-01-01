@@ -34,75 +34,83 @@ $profile_stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE tenant_id =
 $profile_stmt->execute([$profileSlug]);
 $checkoutProfile = $profile_stmt->fetch(PDO::FETCH_ASSOC);
 
-if (!$checkoutProfile) {
-    try {
-        $insProf = $pdo->prepare("INSERT INTO checkout_profiles (tenant_id, slug, profile_name, delivery_type, free_delivery_message, delivery_charge_inside, delivery_charge_outside, is_free_delivery, allow_notes) 
-                                  VALUES (3, ?, 'JS Kids Mart ডাবল লিকেজ গার্ড বাটন ডায়াপার অফার (ফ্রি ডেলিভারি)', 'free', 'সারা বাংলাদেশে ফ্রি ডেলিভারি', 0.00, 0.00, 1, 1)");
-        $insProf->execute([$profileSlug]);
-        $newProfId = (int)$pdo->lastInsertId();
-        $checkoutProfile = [
-            'id' => $newProfId,
-            'tenant_id' => 3,
-            'slug' => $profileSlug,
-            'profile_name' => 'JS Kids Mart ডাবল লিকেজ গার্ড বাটন ডায়াপার অফার (ফ্রি ডেলিভারি)',
-            'delivery_type' => 'free',
-            'free_delivery_message' => 'সারা বাংলাদেশে ফ্রি ডেলিভারি',
-            'delivery_charge_inside' => 0.00,
-            'delivery_charge_outside' => 0.00,
-            'is_free_delivery' => 1
-        ];
-    } catch (\Throwable $e) {}
-}
+// No page-load INSERT: if the tenant 3 profile is missing, checkout fails closed below.
 
-// 3. Hydrate 3 Double Leakage Guard Packages (1 Diaper : 3 Pads) Largest-First for Tenant 3
+// 3. Hydrate 3 Double Leakage Guard Packages (1 Diaper : 3 Pads) Smallest-First for Tenant 3
 $packages = [
     ['name' => '৫ ডায়পার + ১৫ প্যাড (ফ্রি ডেলিভারি)', 'price' => 950, 'compare_price' => 1750, 'img' => $assetBase . '/assets/images/button_diaper/bundle_5doubleguard_15pads.jpg'],
     ['name' => '৪ ডায়পার + ১২ প্যাড (ফ্রি ডেলিভারি)', 'price' => 850, 'compare_price' => 1450, 'img' => $assetBase . '/assets/images/button_diaper/bundle_4doubleguard_12pads.jpg'],
     ['name' => '৩ ডায়পার + ৯ প্যাড (ফ্রি ডেলিভারি)', 'price' => 750, 'compare_price' => 1150, 'img' => $assetBase . '/assets/images/button_diaper/bundle_3doubleguard_9pads.jpg'],
 ];
+$packages = array_reverse($packages); // smallest advertised pack first = pre-selected default
 
 $resolvedProducts = [];
+$t3MissingPackage = false;
 foreach ($packages as $pkg) {
-    $pStmt = $pdo->prepare("SELECT id, name, price, image_url, size_options FROM products WHERE tenant_id = 3 AND name = ? AND deleted_at IS NULL LIMIT 1");
+    $pStmt = $pdo->prepare("SELECT id, tenant_id, name, price, image_url, size_options FROM products WHERE tenant_id = 3 AND name = ? AND deleted_at IS NULL LIMIT 1");
     $pStmt->execute([$pkg['name']]);
     $prodRow = $pStmt->fetch(PDO::FETCH_ASSOC);
     if (!$prodRow) {
-        try {
-            $insP = $pdo->prepare("INSERT INTO products (tenant_id, name, price, image_url, size_options, sku, stock_quantity, status) VALUES (3, ?, ?, ?, 'ফ্রি সাইজ (০–৩ বছর বাটনে ছোট-বড়)', ?, 999, 'Published')");
-            $sku = 'JSK-BD-DLG-' . substr(md5($pkg['name']), 0, 6);
-            $insP->execute([$pkg['name'], $pkg['price'], $pkg['img'], $sku]);
-            $newId = (int)$pdo->lastInsertId();
-            $prodRow = ['id' => $newId, 'name' => $pkg['name'], 'price' => $pkg['price'], 'image_url' => $pkg['img'], 'size_options' => 'ফ্রি সাইজ (০–৩ বছর বাটনে ছোট-বড়)'];
-        } catch (\Throwable $e) {
-            $prodRow = ['id' => 99311 + count($resolvedProducts), 'name' => $pkg['name'], 'price' => $pkg['price'], 'image_url' => $pkg['img'], 'size_options' => 'ফ্রি সাইজ'];
-        }
+        // No page-load INSERT and no fake product ID: fail closed.
+        $t3MissingPackage = true;
+        continue;
     }
     $prodRow['compare_price'] = $pkg['compare_price'];
-    if (!empty($checkoutProfile['id']) && !empty($prodRow['id'])) {
-        try {
-            $cppCheck = $pdo->prepare("SELECT id FROM checkout_profile_products WHERE checkout_profile_id = ? AND product_id = ? LIMIT 1");
-            $cppCheck->execute([$checkoutProfile['id'], $prodRow['id']]);
-            if (!$cppCheck->fetchColumn()) {
-                $pdo->prepare("INSERT INTO checkout_profile_products (checkout_profile_id, product_id) VALUES (?, ?)")->execute([$checkoutProfile['id'], $prodRow['id']]);
-            }
-        } catch (\Throwable $e) {}
-    }
+    $prodRow['name'] = str_replace(['ডায়পার', 'ডায়পার'], 'ডায়াপার', (string)$prodRow['name']); // display spelling; DB lookup name unchanged
     $resolvedProducts[] = $prodRow;
 }
-$checkoutProfile['products'] = $resolvedProducts;
-$checkoutProfile['source_filename'] = $current_page_filename;
-$checkoutProfile['page_filename'] = $current_page_filename;
+if (!empty($checkoutProfile) && !$t3MissingPackage && count($resolvedProducts) === count($packages)) {
+    $checkoutProfile['products'] = $resolvedProducts;
+} else {
+    $checkoutProfile = null; // fail-closed: call-number message instead of the form
+}
+if (!empty($checkoutProfile)) {
+    $checkoutProfile['source_filename'] = $current_page_filename;
+    $checkoutProfile['page_filename'] = $current_page_filename;
+}
 
 $t3Settings = function_exists('baby_katha_general_settings') ? baby_katha_general_settings(3) : [];
 $supportPhone = !empty($t3Settings['support_phone']) ? $t3Settings['support_phone'] : '01344-054883';
 $supportPhoneRaw = preg_replace('/[^0-9]/', '', $supportPhone);
+?>
+<?php
+// JS Kids Mart (tenant 3): fail-closed gate. A profile/product from another
+// tenant must never render a checkout form here; show the call numbers instead.
+if (!empty($checkoutProfile) && (int)($checkoutProfile['tenant_id'] ?? 0) !== 3) { $checkoutProfile = null; }
+if (!empty($checkoutProfile['products'])) {
+    $checkoutProfile['products'] = array_values(array_filter($checkoutProfile['products'], static function ($p) { return !isset($p['tenant_id']) || (int)$p['tenant_id'] === 3; }));
+    if (empty($checkoutProfile['products'])) { $checkoutProfile = null; }
+}
+if (!empty($checkoutProfile)) {
+    $checkoutProfile['source_filename'] = $checkoutProfile['source_filename'] ?? $current_page_filename;
+    $checkoutProfile['page_filename'] = $checkoutProfile['page_filename'] ?? $current_page_filename;
+    if (!empty($checkoutProfile['products'])) {
+        // Smallest / advertised pack first, so it is the pre-selected default.
+        usort($checkoutProfile['products'], static function ($a, $b) { return (float)($a['price'] ?? 0) <=> (float)($b['price'] ?? 0); });
+    }
+}
+$t3CheckoutReady = !empty($checkoutProfile) && !empty($checkoutProfile['products']);
+$t3DeliveryInside = $t3CheckoutReady ? (int)round((float)($checkoutProfile['delivery_charge_inside'] ?? 0)) : 0;
+$t3DeliveryOutside = $t3CheckoutReady ? (int)round((float)($checkoutProfile['delivery_charge_outside'] ?? 0)) : 0;
+$t3FreeDelivery = $t3CheckoutReady && (!empty($checkoutProfile['is_free_delivery']) || ($t3DeliveryInside === 0 && $t3DeliveryOutside === 0));
+// Delivery wording always comes from the checkout profile, so page text and form charge match.
+$t3DeliveryText = !$t3CheckoutReady
+    ? 'ডেলিভারি চার্জ জানতে কল করুন 01344054883, 01341004204'
+    : ($t3FreeDelivery ? 'সারাদেশে সম্পূর্ণ ফ্রি ডেলিভারি' : 'ডেলিভারি চার্জ: ঢাকা ' . $t3DeliveryInside . '৳ | ঢাকার বাইরে ' . $t3DeliveryOutside . '৳');
+$t3DeliveryShort = !$t3CheckoutReady
+    ? 'ডেলিভারি চার্জ অর্ডার ফর্মে দেখুন'
+    : ($t3FreeDelivery ? 'ফ্রি ডেলিভারি' : 'ডেলিভারি ঢাকা ' . $t3DeliveryInside . '৳ | বাইরে ' . $t3DeliveryOutside . '৳');
+// JS Kids Mart hotlines are fixed: both numbers shown, WhatsApp on the first.
+if (isset($supportPhone)) { $supportPhone = '01344054883'; $supportPhoneRaw = '01344054883'; }
+if (isset($supportWhatsApp)) { $supportWhatsApp = '01344054883'; $supportWhatsAppRaw = '8801344054883'; }
+if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204'; }
 ?>
 <!DOCTYPE html>
 <html lang="bn" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>👑 ডাবল লিকেজ গার্ড ওয়াশেবল বাটন ডায়াপার (ফ্রি ডেলিভারি) - JS Kids Mart</title>
+  <title>👑 ডাবল লিকেজ গার্ড ওয়াশেবল বাটন ডায়াপার (<?= htmlspecialchars($t3DeliveryShort) ?>) - JS Kids Mart</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" />
   <meta name="page-build-time" content="<?php echo (string)(filemtime(__FILE__) ?: time()); ?>" data-page-slug="jskidsmart-double-leakage-diaper" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
@@ -143,14 +151,14 @@ $supportPhoneRaw = preg_replace('/[^0-9]/', '', $supportPhone);
         <i class="fa-solid fa-lock text-purple-600"></i> ১০০% নিরাপদ চেকআউট
       </div>
       <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-2">অর্ডার কনফার্ম করতে নিচের ফর্মটি পূরণ করুন</h2>
-      <p class="text-xs sm:text-sm text-purple-900 mt-1 font-bold">🚚 সারা বাংলাদেশে ক্যাশ অন ডেলিভারি সম্পূর্ণ ফ্রি! প্রতি ডায়াপারে পাচ্ছেন ৩টি করে সুপার থিক প্যাড।</p>
+      <p class="text-xs sm:text-sm text-purple-900 mt-1 font-bold">🚚 সারা বাংলাদেশে ক্যাশ অন ডেলিভারি — <?= htmlspecialchars($t3DeliveryText) ?>! প্রতি ডায়াপারে পাচ্ছেন ৩টি করে সুপার থিক প্যাড।</p>
     </div>
     <?php 
     if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) { 
         $hideQuantityControls = true; 
         require __DIR__ . '/../includes/sections/checkout_section.php'; 
     } else { 
-        echo '<div class="max-w-2xl mx-auto my-6 text-center p-6 bg-red-100 text-red-800 rounded-xl font-bold">চেকআউট ফর্ম লোড হচ্ছে না। অনুগ্রহ করে পেইজটি রিফ্রেশ করুন।</div>'; 
+        echo '<div class="max-w-2xl mx-auto my-6 text-center p-6 bg-red-100 text-red-800 rounded-xl font-bold">দুঃখিত, এই মুহূর্তে অনলাইন অর্ডার ফর্মটি পাওয়া যাচ্ছে না। অর্ডার করতে কল করুন: 01344054883, 01341004204</div>'; 
     } 
     ?>
   </div>
@@ -182,5 +190,6 @@ $supportPhoneRaw = preg_replace('/[^0-9]/', '', $supportPhone);
     }
   </script>
   <script src="<?php echo $assetBase; ?>/assets/js/instant_live_sync.js?v=<?php echo (string)(@filemtime(__DIR__ . '/../assets/js/instant_live_sync.js') ?: time()); ?>" defer></script>
+<footer style="text-align:center;padding:20px 16px 96px;font-size:14px;font-weight:700;">© JS Kids Mart — হটলাইন: <a href="tel:01344054883">01344054883</a>, <a href="tel:01341004204">01341004204</a></footer>
 </body>
 </html>

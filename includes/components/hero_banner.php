@@ -19,14 +19,36 @@ $headline = !empty($heroStoreInfo['banner_headline'])
     ? (string)$heroStoreInfo['banner_headline'] 
     : lander_t('headline', 'A New Dimension of Tradition.', 'ঐতিহ্যের নতুন রূপ।');
 $heroTenantId = (int)($heroStoreInfo['id'] ?? 0);
-$heroIsMisty = in_array($heroTenantId, [2, 5], true);
+$heroIsMisty = in_array($heroTenantId, [2, 3, 5], true);
 if ($heroIsMisty) {
     $headline = 'ধোয়া যায় এমন কাপড়ের ডায়পার ও নকশী কাঁথা';
     $heroTagline = 'বাচ্চার জন্য আরামদায়ক ওয়াশেবল ডায়পার, নকশী কাঁথা ও বেবি আইটেম। সারা দেশে ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা দিন।';
 }
+if ($heroTenantId === 3) {
+    $headline = 'বাচ্চাদের ডায়াপার, নকশী কাঁথা ও সরিষা বালিশ';
+    $heroTagline = 'JS Kids Mart — ধোয়া যায় এমন কাপড়ের ডায়পার, নরম নকশী কাঁথা ও সরিষা বালিশ। সারা দেশে ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা দিন।';
+}
 $heroImg = !empty($heroStoreInfo['banner_image'])
     ? (string)$heroStoreInfo['banner_image']
     : 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=2000&auto=format&fit=crop&q=85';
+if ($heroTenantId === 3 && function_exists('kintecay_products')) {
+    // JS Kids Mart: use its own baby-product photo instead of the generic
+    // sofa stock hero (first real কাঁথা/ডায়াপার product image wins).
+    try {
+        $heroFallbackImg = '';
+        foreach (kintecay_products() as $heroProd) {
+            $heroProdImg = trim((string)($heroProd['image'] ?? ''));
+            if ($heroProdImg === '' || str_starts_with($heroProdImg, 'data:')) continue;
+            if ($heroFallbackImg === '') $heroFallbackImg = $heroProdImg;
+            $heroProdTitle = (string)($heroProd['title'] ?? '');
+            if (str_contains($heroProdTitle, 'কাঁথা') || str_contains($heroProdTitle, 'ডায়পার') || str_contains($heroProdTitle, 'ডায়াপার')) {
+                $heroFallbackImg = $heroProdImg;
+                break;
+            }
+        }
+        if ($heroFallbackImg !== '') $heroImg = $heroFallbackImg;
+    } catch (Throwable $e) {}
+}
 if ($heroTenantId === 5) {
     // Maya Moni's own diaper-pack photo (same image as its landing page),
     // replacing the generic sofa stock hero.

@@ -9,6 +9,27 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/../../system/bootstrap.php';
+require_once __DIR__ . '/tenant3_landing_guard.php';
+
+// Tenant 3 (JS Kids Mart): detect from any filename signal available at
+// checkout render time (master_template, landing file, or request).
+$tenant3FilenameCandidates = [
+    $current_page_filename ?? null,
+    $landingPageFilename ?? null,
+    $GLOBALS['baby_katha_current_page_filename'] ?? null,
+    $_GET['page'] ?? null,
+    $checkoutProfile['page_filename'] ?? null,
+    $checkoutProfile['source_filename'] ?? null,
+    basename((string)($_SERVER['SCRIPT_FILENAME'] ?? '')),
+    basename((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH)),
+];
+$isTenant3Checkout = false;
+foreach ($tenant3FilenameCandidates as $tenant3Candidate) {
+    if (is_string($tenant3Candidate) && is_tenant3_landing_filename($tenant3Candidate)) {
+        $isTenant3Checkout = true;
+        break;
+    }
+}
 
 // Zero-stale-cache invariant: guarantees landing page checkout never freezes on old client variants
 if (!headers_sent() && php_sapi_name() !== 'cli') {
@@ -86,8 +107,14 @@ if (!isset($checkoutProfile) || empty($checkoutProfile) || empty($checkoutProfil
     require_once __DIR__ . '/../services/universal_checkout_resolver_service.php';
     $callerFile = !empty($current_page_filename) ? $current_page_filename : basename($_SERVER['SCRIPT_FILENAME'] ?? 'index.php');
     $resolvedPayload = UniversalCheckoutResolverService::resolve(baby_katha_db(), $callerFile);
-    if (!empty($resolvedPayload['profile']) && !empty($resolvedPayload['products'])) {
+    if (!empty($resolvedPayload['profile']) && !empty($resolvedPayload['products'])
+        && (!$isTenant3Checkout || (int)($resolvedPayload['profile']['tenant_id'] ?? 0) === 3)) {
         $checkoutProfile = $resolvedPayload['profile'];
+    } elseif ($isTenant3Checkout) {
+        // Tenant-3 self-heal is fail-closed: never substitute another
+        // tenant's profile/products; show the shop's numbers instead.
+        echo tenant3_checkout_unavailable_html();
+        return;
     } else {
         echo '<div class="text-center p-10 bg-red-100 text-red-700 rounded-lg">Error: Checkout configuration is missing.</div>';
         return;
@@ -98,6 +125,28 @@ $pdo = baby_katha_db();
 baby_katha_initialize_orders_table($pdo);
 baby_katha_products_ensure_size_options_column($pdo);
 
+if ($isTenant3Checkout) {
+    // Verify the profile itself belongs to tenant 3 (landing files may
+    // build $checkoutProfile inline with a hardcoded profile id). A
+    // profile with no id is verified through its products below.
+    $tenant3ProfileTenantId = isset($checkoutProfile['tenant_id']) ? (int)$checkoutProfile['tenant_id'] : null;
+    if ($tenant3ProfileTenantId === null && !empty($checkoutProfile['id'])) {
+        try {
+            $tenant3ProfileStmt = $pdo->prepare('SELECT tenant_id FROM checkout_profiles WHERE id = ? LIMIT 1');
+            $tenant3ProfileStmt->execute([(int)$checkoutProfile['id']]);
+            $tenant3FetchedTenant = $tenant3ProfileStmt->fetchColumn();
+            $tenant3ProfileTenantId = $tenant3FetchedTenant === false ? 0 : (int)$tenant3FetchedTenant;
+        } catch (Throwable) {
+            $tenant3ProfileTenantId = 0;
+        }
+    }
+    if ($tenant3ProfileTenantId !== null && $tenant3ProfileTenantId !== 3) {
+        echo tenant3_checkout_unavailable_html();
+        return;
+    }
+    $checkoutProfile['tenant_id'] = 3;
+}
+
 if (empty($_SESSION['csrf_token'])) $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 $csrfToken = $_SESSION['csrf_token'];
 
@@ -107,6 +156,7 @@ foreach ($checkoutProfile['products'] as $product) {
     if (!isset($product['id']) && !isset($product['product_id'])) { $needsHydration = true; break; }
     if (!array_key_exists('size_options', $product)) { $needsHydration = true; break; }
     if ($checkoutHostTenantId === 5 && !array_key_exists('tenant_id', $product)) { $needsHydration = true; break; }
+    if ($isTenant3Checkout && !array_key_exists('tenant_id', $product)) { $needsHydration = true; break; }
 }
 if ($needsHydration && isset($checkoutProfile['id'])) {
     $stmt = $pdo->prepare('SELECT p.id, p.tenant_id, p.name, p.price, p.image_url, p.size_options FROM products p INNER JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL ORDER BY p.price ASC');
@@ -115,11 +165,44 @@ if ($needsHydration && isset($checkoutProfile['id'])) {
     if (!empty($hydratedProducts)) $checkoutProfile['products'] = $hydratedProducts;
 }
 
+if ($isTenant3Checkout) {
+    // Resolve any still-unknown product tenants from the DB so inline
+    // profiles without tenant_id cannot smuggle another tenant's product.
+    $tenant3UnknownIds = [];
+    foreach ($checkoutProfile['products'] as $product) {
+        $pid = (int)($product['id'] ?? $product['product_id'] ?? 0);
+        if ($pid > 0 && !isset($product['tenant_id'])) $tenant3UnknownIds[] = $pid;
+    }
+    if ($tenant3UnknownIds !== []) {
+        $tenant3TenantById = [];
+        try {
+            $tenant3Placeholders = implode(',', array_fill(0, count($tenant3UnknownIds), '?'));
+            $tenant3ProdStmt = $pdo->prepare("SELECT id, tenant_id FROM products WHERE id IN ({$tenant3Placeholders}) AND deleted_at IS NULL");
+            $tenant3ProdStmt->execute($tenant3UnknownIds);
+            foreach ($tenant3ProdStmt->fetchAll(PDO::FETCH_ASSOC) as $tenant3Row) {
+                $tenant3TenantById[(int)$tenant3Row['id']] = (int)$tenant3Row['tenant_id'];
+            }
+        } catch (Throwable) {}
+        foreach ($checkoutProfile['products'] as &$product) {
+            $pid = (int)($product['id'] ?? $product['product_id'] ?? 0);
+            if ($pid > 0 && !isset($product['tenant_id'])) {
+                // Unknown/deleted product: mark non-tenant-3 so it drops out.
+                $product['tenant_id'] = $tenant3TenantById[$pid] ?? 0;
+            }
+        }
+        unset($product);
+    }
+}
+
 $productsById = [];
 foreach ($checkoutProfile['products'] as $product) {
     // Tenant 5 checkout never sells another tenant's product, even if a
     // checkout profile was misconfigured with cross-tenant products.
     if ($checkoutHostTenantId === 5 && isset($product['tenant_id']) && (int)$product['tenant_id'] !== 5) {
+        continue;
+    }
+    // Tenant 3 checkout likewise only sells tenant-3 products.
+    if ($isTenant3Checkout && isset($product['tenant_id']) && (int)$product['tenant_id'] !== 3) {
         continue;
     }
     $productId = (int)($product['id'] ?? $product['product_id'] ?? 0);
@@ -146,9 +229,25 @@ unset($productData);
 
 $productKeyOrder = array_keys($checkoutProfile['products']);
 $defaultProductId = !empty($productKeyOrder) ? (int)$productKeyOrder[0] : 0;
+if ($isTenant3Checkout && !empty($checkoutProfile['products'])) {
+    // Tenant 3 default selection is always the smallest/advertised pack
+    // (lowest price), never a pre-selected upsell pack.
+    $tenant3CheapestId = $defaultProductId;
+    $tenant3CheapestPrice = null;
+    foreach ($checkoutProfile['products'] as $tenant3Pid => $tenant3Product) {
+        $tenant3Price = (float)($tenant3Product['price'] ?? 0.0);
+        if ($tenant3CheapestPrice === null || $tenant3Price < $tenant3CheapestPrice) {
+            $tenant3CheapestPrice = $tenant3Price;
+            $tenant3CheapestId = (int)$tenant3Pid;
+        }
+    }
+    $defaultProductId = $tenant3CheapestId;
+}
 if (empty($checkoutProfile['products'])) {
     error_log('Checkout render aborted: unable to resolve product IDs for checkout profile ID ' . ($checkoutProfile['id'] ?? 'unknown'));
-    echo '<div class="text-center p-10 bg-red-100 text-red-700 rounded-lg">Error: Checkout products are misconfigured. Please contact support.</div>';
+    echo $isTenant3Checkout
+        ? tenant3_checkout_unavailable_html()
+        : '<div class="text-center p-10 bg-red-100 text-red-700 rounded-lg">Error: Checkout products are misconfigured. Please contact support.</div>';
     return;
 }
 

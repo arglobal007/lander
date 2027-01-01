@@ -15,16 +15,48 @@ $profile_id = $config_stmt->fetchColumn();
 
 $checkoutProfile = null;
 if ($profile_id) {
-    $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ?");
+    $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ? AND tenant_id = 3");
     $stmt->execute([$profile_id]);
     $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("SELECT p.name, p.price, p.image_url FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
+        $prod_stmt = $pdo->prepare("SELECT p.id, p.tenant_id, p.name, p.price, p.image_url, p.size_options FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.tenant_id = 3 AND p.deleted_at IS NULL ORDER BY p.price ASC");
         $prod_stmt->execute([$checkoutProfile['id']]);
         $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
+?>
+<?php
+// JS Kids Mart (tenant 3): fail-closed gate. A profile/product from another
+// tenant must never render a checkout form here; show the call numbers instead.
+if (!empty($checkoutProfile) && (int)($checkoutProfile['tenant_id'] ?? 0) !== 3) { $checkoutProfile = null; }
+if (!empty($checkoutProfile['products'])) {
+    $checkoutProfile['products'] = array_values(array_filter($checkoutProfile['products'], static function ($p) { return !isset($p['tenant_id']) || (int)$p['tenant_id'] === 3; }));
+    if (empty($checkoutProfile['products'])) { $checkoutProfile = null; }
+}
+if (!empty($checkoutProfile)) {
+    $checkoutProfile['source_filename'] = $checkoutProfile['source_filename'] ?? $current_page_filename;
+    $checkoutProfile['page_filename'] = $checkoutProfile['page_filename'] ?? $current_page_filename;
+    if (!empty($checkoutProfile['products'])) {
+        // Smallest / advertised pack first, so it is the pre-selected default.
+        usort($checkoutProfile['products'], static function ($a, $b) { return (float)($a['price'] ?? 0) <=> (float)($b['price'] ?? 0); });
+    }
+}
+$t3CheckoutReady = !empty($checkoutProfile) && !empty($checkoutProfile['products']);
+$t3DeliveryInside = $t3CheckoutReady ? (int)round((float)($checkoutProfile['delivery_charge_inside'] ?? 0)) : 0;
+$t3DeliveryOutside = $t3CheckoutReady ? (int)round((float)($checkoutProfile['delivery_charge_outside'] ?? 0)) : 0;
+$t3FreeDelivery = $t3CheckoutReady && (!empty($checkoutProfile['is_free_delivery']) || ($t3DeliveryInside === 0 && $t3DeliveryOutside === 0));
+// Delivery wording always comes from the checkout profile, so page text and form charge match.
+$t3DeliveryText = !$t3CheckoutReady
+    ? 'ডেলিভারি চার্জ জানতে কল করুন 01344054883, 01341004204'
+    : ($t3FreeDelivery ? 'সারাদেশে সম্পূর্ণ ফ্রি ডেলিভারি' : 'ডেলিভারি চার্জ: ঢাকা ' . $t3DeliveryInside . '৳ | ঢাকার বাইরে ' . $t3DeliveryOutside . '৳');
+$t3DeliveryShort = !$t3CheckoutReady
+    ? 'ডেলিভারি চার্জ অর্ডার ফর্মে দেখুন'
+    : ($t3FreeDelivery ? 'ফ্রি ডেলিভারি' : 'ডেলিভারি ঢাকা ' . $t3DeliveryInside . '৳ | বাইরে ' . $t3DeliveryOutside . '৳');
+// JS Kids Mart hotlines are fixed: both numbers shown, WhatsApp on the first.
+if (isset($supportPhone)) { $supportPhone = '01344054883'; $supportPhoneRaw = '01344054883'; }
+if (isset($supportWhatsApp)) { $supportWhatsApp = '01344054883'; $supportWhatsAppRaw = '8801344054883'; }
+if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204'; }
 ?>
 <!DOCTYPE html>
 <html lang="bn">
@@ -71,47 +103,9 @@ if ($profile_id) {
 <body class="text-base-text overflow-x-hidden">
   <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
   
-  <div id="offerTopbar" class="sticky top-0 z-[9999] w-full bg-gradient-to-r from-green-600 via-green-500 to-green-600 shadow-md">
-  <div class="mx-auto flex max-w-md items-center justify-between gap-3 px-3 py-2">
-    <p class="text-[18px] font-extrabold leading-snug text-white">
-      🔥 অফার শেষ হতে সময় বাকি
-    </p>
-
-    <div class="flex items-center gap-1.5"><div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="dd" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">DAY</div></div><div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="hh" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">HRS</div></div><div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="mm" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">MIN</div></div><div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="ss" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">SEC</div></div></div>
+<div class="sticky top-0 z-[9999] w-full bg-gradient-to-r from-green-600 via-green-500 to-green-600 shadow-md">
+    <p style="text-align:center;padding:10px 16px;font-size:17px;font-weight:800;color:#fff;">JS Kids Mart — সারাদেশে ক্যাশ অন ডেলিভারি</p>
   </div>
-</div>
-
-<script>
-(function () {
-  const OFFER_HOURS = 6;
-  let endTime = localStorage.getItem("offer_end_time");
-  if (!endTime) {
-    endTime = Date.now() + OFFER_HOURS * 60 * 60 * 1000;
-    localStorage.setItem("offer_end_time", endTime);
-  }
-
-  function tick() {
-    const now = Date.now();
-    let diff = endTime - now;
-    if (diff <= 0) {
-      diff = 0;
-      localStorage.removeItem("offer_end_time");
-    }
-    const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-    const m = Math.floor((diff / (1000 * 60)) % 60);
-    const s = Math.floor((diff / 1000) % 60);
-
-    document.getElementById("dd").innerText = String(d).padStart(2, "0");
-    document.getElementById("hh").innerText = String(h).padStart(2, "0");
-    document.getElementById("mm").innerText = String(m).padStart(2, "0");
-    document.getElementById("ss").innerText = String(s).padStart(2, "0");
-  }
-
-  tick();
-  setInterval(tick, 1000);
-})();
-</script>
 
 <header class="relative overflow-hidden bg-[#fefcf7]">
   <div class="absolute top-0 right-0 -mt-20 -mr-20 w-80 h-80 bg-green-100 rounded-full blur-3xl opacity-50 animate-pulse"></div>
@@ -143,13 +137,13 @@ if ($profile_id) {
         
         <ul class="space-y-3 text-lg text-gray-600">
             <li class="flex items-center gap-3 justify-center lg:justify-start">
-                <i class="fa-solid fa-check-circle text-green-500 text-xl"></i> বাচ্চার মাথার সুন্দর গোল শেপ করে
+                <i class="fa-solid fa-check-circle text-green-500 text-xl"></i> বাচ্চার মাথার নিচে নরম সাপোর্ট দেয়
             </li>
             <li class="flex items-center gap-3 justify-center lg:justify-start">
-                <i class="fa-solid fa-check-circle text-green-500 text-xl"></i> ঘাম শুষে নেয় ও শান্ত ঘুম নিশ্চিত করে
+                <i class="fa-solid fa-check-circle text-green-500 text-xl"></i> ঘাম শুষে নিতে ও আরামদায়ক ঘুমে সাহায্য করতে পারে
             </li>
             <li class="flex items-center gap-3 justify-center lg:justify-start">
-                <i class="fa-solid fa-check-circle text-green-500 text-xl"></i> ১০০% কেমিক্যাল মুক্ত ও নিরাপদ
+                <i class="fa-solid fa-check-circle text-green-500 text-xl"></i> নরম ও আরামদায়ক ফেব্রিক
             </li>
         </ul>
 
@@ -170,8 +164,14 @@ if ($profile_id) {
 <div id="checkout" class="py-12 bg-white">
 <?php
 require_once __DIR__ . '/../includes/landing_checkout_helper.php';
-baby_katha_render_landing_checkout(__FILE__);
+if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
+        if (function_exists('baby_katha_detect_landing_theme_colors')) { $theme_colors = baby_katha_detect_landing_theme_colors(__FILE__); }
+        require __DIR__ . '/../includes/sections/checkout_section.php';
+      } else {
+        echo '<div style="text-align:center;padding:32px 16px;font-weight:700;">দুঃখিত, এই মুহূর্তে অনলাইন অর্ডার ফর্মটি পাওয়া যাচ্ছে না। অর্ডার করতে কল করুন: 01344054883, 01341004204</div>';
+      }
 ?>
 </div>
+<footer style="text-align:center;padding:20px 16px 96px;font-size:14px;font-weight:700;">© JS Kids Mart — হটলাইন: <a href="tel:01344054883">01344054883</a>, <a href="tel:01341004204">01341004204</a></footer>
 </body>
 </html>

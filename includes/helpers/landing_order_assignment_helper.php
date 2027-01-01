@@ -8,6 +8,9 @@ declare(strict_types=1);
  *
  * @version 2.0.0
  */
+
+require_once __DIR__ . '/tenant3_landing_guard.php';
+
 class LandingOrderAssignmentHelper
 {
     /**
@@ -47,8 +50,30 @@ class LandingOrderAssignmentHelper
             } catch (Throwable) {}
         }
 
-        // 2. Second Priority: Filename Matching against Registered Landing Pages
+        // 1.5. Tenant-3 allowlist: the 26 JS Kids Mart landing filenames
+        // always assign to tenant 3 on the master host or jskidsmart.com,
+        // whatever a landing_pages row or checkout profile claims. On
+        // another merchant's domain the host tenant above still wins, so a
+        // spoofed source_filename cannot pull an order across tenants.
         $cleanFilename = trim($sourceFilename);
+        $isTenant3Allowlisted = is_tenant3_landing_filename($cleanFilename)
+            && ($activeHostTenantId === 1 || $activeHostTenantId === 3);
+        if ($isTenant3Allowlisted) {
+            $tenantId = 3;
+            if ($resolvedLandingPageId !== null && $resolvedLandingPageId > 0) {
+                try {
+                    $lpTenantStmt = $pdo->prepare("SELECT tenant_id FROM landing_pages WHERE id = ? LIMIT 1");
+                    $lpTenantStmt->execute([$resolvedLandingPageId]);
+                    if ((int)$lpTenantStmt->fetchColumn() !== 3) {
+                        $resolvedLandingPageId = null;
+                    }
+                } catch (Throwable) {
+                    $resolvedLandingPageId = null;
+                }
+            }
+        }
+
+        // 2. Second Priority: Filename Matching against Registered Landing Pages
         if ($tenantId <= 1 && $cleanFilename !== '') {
             try {
                 // Check if filename belongs to a dedicated tenant (> 1)
@@ -130,13 +155,17 @@ class LandingOrderAssignmentHelper
             } catch (Throwable) {}
         }
 
-        // 7. Sukdeb specific assignment strictly partitioned by tenant for landing pages
+        // 7. Sukdeb specific assignment strictly partitioned by tenant for landing pages.
+        // No hardcoded employee fallback: when no tenant-3 sukdeb employee
+        // exists, step 8 tries the tenant-3 owner/staff, and the order
+        // stays unassigned (null) rather than going to another tenant's
+        // employee.
         if ($assignedEmployeeId === null && $tenantId === 3 && $cleanFilename !== '') {
             try {
                 $sukdebT3Stmt = $pdo->prepare("SELECT id FROM employees WHERE tenant_id = 3 AND is_active = 1 AND (email LIKE '%sukdeb%' OR name LIKE '%sukdeb%') ORDER BY (role_id = 1) DESC, id ASC LIMIT 1");
                 $sukdebT3Stmt->execute();
                 $sId = (int)$sukdebT3Stmt->fetchColumn();
-                $assignedEmployeeId = $sId > 0 ? $sId : 55;
+                $assignedEmployeeId = $sId > 0 ? $sId : null;
             } catch (Throwable) {}
         }
 

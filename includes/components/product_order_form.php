@@ -20,10 +20,12 @@ if ($__orderFormTenantId === 2 || $__orderFormHost === 'mistyrani.store' || $__o
     $deliveryInside = 60;
     $deliveryOutside = 110;
 }
-// Ayan Shop (tenant 6 / ayanbrand.com): products titled "ফ্রি ডেলিভারি"
-// must charge 0 delivery in the shop too, matching the landing pages.
+// Ayan Shop (tenant 6) & JS Kids Mart (tenant 3): products titled
+// "ফ্রি ডেলিভারি" must charge 0 delivery in the shop too, matching the
+// landing pages. (Order-processor enforcement is handled separately.)
 $__orderFormTitle = (string)($product['title'] ?? '');
-if (($__orderFormTenantId === 6 || $__orderFormHost === 'ayanbrand.com' || $__orderFormHost === 'www.ayanbrand.com')
+if (($__orderFormTenantId === 6 || $__orderFormHost === 'ayanbrand.com' || $__orderFormHost === 'www.ayanbrand.com'
+        || $__orderFormTenantId === 3 || $__orderFormHost === 'jskidsmart.com' || $__orderFormHost === 'www.jskidsmart.com')
     && (str_contains($__orderFormTitle, 'ফ্রি ডেলিভারি') || stripos($__orderFormTitle, 'free delivery') !== false)) {
     $deliveryInside = 0;
     $deliveryOutside = 0;
@@ -31,7 +33,9 @@ if (($__orderFormTenantId === 6 || $__orderFormHost === 'ayanbrand.com' || $__or
 $baseProductPrice = (float)($product['price'] ?? 0);
 
 if (!empty($isOutOfStock)) {
-    $storePhone = !empty($store['phone']) ? (string)$store['phone'] : '01836291136';
+    $__isJsKidsForm = $__orderFormTenantId === 3 || $__orderFormHost === 'jskidsmart.com' || $__orderFormHost === 'www.jskidsmart.com';
+    $storePhone = !empty($store['phone']) ? (string)$store['phone'] : ($__isJsKidsForm ? '01344054883' : '01836291136');
+    $storePhoneAlt = !empty($store['phone_alt']) ? (string)$store['phone_alt'] : ($__isJsKidsForm ? '01341004204' : '');
     $cleanPhone = preg_replace('/[^0-9+]/', '', $storePhone);
     ?>
     <div id="order-section" class="rounded-3xl border-2 border-amber-400/50 bg-gradient-to-br from-amber-50/80 via-orange-50/40 to-white p-6 sm:p-7 shadow-sm mt-4 text-center space-y-4">
@@ -43,6 +47,7 @@ if (!empty($isOutOfStock)) {
         </div>
         <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
             <a href="tel:<?= htmlspecialchars($cleanPhone) ?>" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-black text-sm shadow-md transition flex items-center justify-center gap-2"><i class="fa-solid fa-phone"></i><span><?= lander_t('call_directly', 'Call Directly:', 'সরাসরি কল করুন:') ?> <?= htmlspecialchars($storePhone) ?></span></a>
+            <?php if ($storePhoneAlt !== ''): ?><a href="tel:<?= htmlspecialchars(preg_replace('/[^0-9+]/', '', $storePhoneAlt)) ?>" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white border-2 border-amber-600 text-amber-700 hover:bg-amber-50 active:scale-95 font-black text-sm transition flex items-center justify-center gap-2"><i class="fa-solid fa-phone"></i><span><?= htmlspecialchars($storePhoneAlt) ?></span></a><?php endif; ?>
             <a href="/" class="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-white border border-neutral-300 hover:bg-neutral-50 active:scale-95 text-neutral-800 font-bold text-xs transition flex items-center justify-center gap-1.5"><span><?= lander_t('view_other_products', 'View other products', 'অন্যান্য পণ্য দেখুন') ?> →</span></a>
         </div>
     </div>

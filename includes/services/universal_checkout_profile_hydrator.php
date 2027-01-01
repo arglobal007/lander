@@ -15,6 +15,19 @@ class UniversalCheckoutProfileHydrator
      */
     public static function fetchOrSelfHealProfile(PDO $pdo, int $tenantId, ?int $preferredProfileId): ?array
     {
+        // Tenant 3 is fail-closed: only the configured profile, and only
+        // when it belongs to tenant 3. No substitute tenant-3 profile and
+        // never another tenant's profile.
+        if ($tenantId === 3) {
+            if ($preferredProfileId === null || $preferredProfileId <= 0) {
+                return null;
+            }
+            $stmt = $pdo->prepare("SELECT * FROM `checkout_profiles` WHERE `id` = ? AND `tenant_id` = 3 LIMIT 1");
+            $stmt->execute([$preferredProfileId]);
+            $profile = $stmt->fetch(PDO::FETCH_ASSOC);
+            return $profile ?: null;
+        }
+
         // 1. Try preferred profile
         if ($preferredProfileId !== null && $preferredProfileId > 0) {
             $stmt = $pdo->prepare("SELECT * FROM `checkout_profiles` WHERE `id` = ? LIMIT 1");
@@ -42,16 +55,23 @@ class UniversalCheckoutProfileHydrator
     public static function hydrateProducts(PDO $pdo, int $profileId, int $tenantId): array
     {
         // 1. Query products explicitly attached to this profile
-        $stmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.image_url, p.size_options, p.stock_quantity
+        $stmt = $pdo->prepare("SELECT p.id, p.tenant_id, p.name, p.price, p.image_url, p.size_options, p.stock_quantity
             FROM `products` p
             JOIN `checkout_profile_products` cpp ON p.id = cpp.product_id
-            WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL
+            WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL"
+            . ($tenantId === 3 ? " AND p.tenant_id = 3" : "") . "
             ORDER BY p.price ASC");
         $stmt->execute([$profileId]);
         $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         if (!empty($products)) {
             return $products;
+        }
+
+        // Tenant 3 is fail-closed: no substitute products when the
+        // configured profile has no tenant-3 products attached.
+        if ($tenantId === 3) {
+            return [];
         }
 
         // 2. Self-Healing Fallback: Fetch active products for this tenant

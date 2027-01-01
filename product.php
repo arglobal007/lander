@@ -58,11 +58,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'discount_amount' => (float)($_POST['discount_amount'] ?? 0),
             'note'            => $_POST['customer_note'] ?? '',
         ];
-        // Ayan Shop (tenant 6 / ayanbrand.com): never charge delivery on
-        // "ফ্রি ডেলিভারি" products, whatever the client posted.
+        // Ayan Shop (tenant 6) & JS Kids Mart (tenant 3): never charge
+        // delivery on "ফ্রি ডেলিভারি" products, whatever the client posted.
         $__prodTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 0;
         $__prodHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
-        if (($__prodTenantId === 6 || $__prodHost === 'ayanbrand.com' || $__prodHost === 'www.ayanbrand.com')
+        if (($__prodTenantId === 6 || $__prodHost === 'ayanbrand.com' || $__prodHost === 'www.ayanbrand.com'
+                || $__prodTenantId === 3 || $__prodHost === 'jskidsmart.com' || $__prodHost === 'www.jskidsmart.com')
             && (str_contains((string)$product['title'], 'ফ্রি ডেলিভারি') || stripos((string)$product['title'], 'free delivery') !== false)) {
             $customer['shipping_charge'] = 0.0;
         }

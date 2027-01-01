@@ -7,12 +7,29 @@ declare(strict_types=1);
  * Strictly Rule 3 Compliant (< 90 lines safe buffer)
  */
 
+require_once __DIR__ . '/../../includes/helpers/tenant3_landing_guard.php';
+
+if (!function_exists('baby_katha_google_ads_is_tenant3_context')) {
+    /**
+     * Tenant-3 landing pages / jskidsmart.com never use the hardcoded
+     * Google Ads fallback below; only their own configured IDs render.
+     */
+    function baby_katha_google_ads_is_tenant3_context(): bool
+    {
+        return is_jskidsmart_host()
+            || is_tenant3_landing_filename((string)($_GET['page'] ?? ''))
+            || is_tenant3_landing_filename(basename((string)($_SERVER['SCRIPT_NAME'] ?? '')))
+            || is_tenant3_landing_filename((string)($GLOBALS['baby_katha_current_page_filename'] ?? ''));
+    }
+}
+
 if (!function_exists('baby_katha_google_ads_conversion_id')) {
     function baby_katha_google_ads_conversion_id(): string
     {
         $cfg = function_exists('baby_katha_tracking_config') ? baby_katha_tracking_config() : [];
         $id = trim((string)($cfg['ads_conv_id'] ?? (defined('ADS_CONV_ID') ? ADS_CONV_ID : '')));
-        return $id !== '' ? $id : 'AW-18180353805';
+        if ($id !== '') return $id;
+        return baby_katha_google_ads_is_tenant3_context() ? '' : 'AW-18180353805';
     }
 }
 
@@ -21,7 +38,8 @@ if (!function_exists('baby_katha_google_ads_conversion_label')) {
     {
         $cfg = function_exists('baby_katha_tracking_config') ? baby_katha_tracking_config() : [];
         $label = trim((string)($cfg['ads_conv_label'] ?? (defined('ADS_CONV_LABEL') ? ADS_CONV_LABEL : '')));
-        return $label !== '' ? $label : 'AW-18180353805/E9WhCO_4pbEcXlIsiFlD';
+        if ($label !== '') return $label;
+        return baby_katha_google_ads_is_tenant3_context() ? '' : 'AW-18180353805/E9WhCO_4pbEcXlIsiFlD';
     }
 }
 

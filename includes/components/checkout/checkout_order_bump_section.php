@@ -18,28 +18,60 @@ if (!$isKathaLandingPage) {
     return;
 }
 
-$bumpProducts = [
-    [
-        'id' => 76,
-        'name' => 'প্রাকৃতিক সরিষার দানা বেবি হেড গার্ড বালিশ',
+// Bump catalogue: marketing copy only. Name, price and image always come
+// from the DB row, and only when that product belongs to tenant 3 — so the
+// displayed price is exactly the price the order processor charges.
+$bumpCatalogue = [
+    76 => [
         'benefit' => 'খাঁটি সরিষার দানা—বাচ্চার নরম মাথার নিখুঁত গোল শেপ তৈরি করে',
         'badge' => 'সেরা অফার',
         'badge_class' => 'bg-emerald-500 text-white',
-        'price' => 690,
         'compare_price' => 890,
         'image' => '/storage/uploads/media/media_20260925_190420_20347db4.jpeg',
     ],
-    [
-        'id' => 230,
-        'name' => '২ পিস প্রিমিয়াম বেবি ব্ল্যাঙ্কেট (উইন্টার অফার)',
+    230 => [
         'benefit' => 'সুপার সফট ফ্লিস ফেব্রিক—শীতে সোনামণিকে দেবে পরম উষ্ণ আরাম',
         'badge' => 'উইন্টার স্পেশাল',
         'badge_class' => 'bg-amber-500 text-white',
-        'price' => 650,
         'compare_price' => 950,
         'image' => '/storage/uploads/media/baby_blanket_banner_650.jpg',
     ],
 ];
+
+$bumpProducts = [];
+try {
+    $bumpPdo = (isset($pdo) && $pdo instanceof PDO) ? $pdo : baby_katha_db();
+    $bumpIds = array_keys($bumpCatalogue);
+    $bumpPlaceholders = implode(',', array_fill(0, count($bumpIds), '?'));
+    $bumpStmt = $bumpPdo->prepare("SELECT id, name, price, image_url FROM products WHERE id IN ({$bumpPlaceholders}) AND tenant_id = 3 AND deleted_at IS NULL");
+    $bumpStmt->execute($bumpIds);
+    $bumpDbRows = [];
+    foreach ($bumpStmt->fetchAll(PDO::FETCH_ASSOC) as $bumpRow) {
+        $bumpDbRows[(int)$bumpRow['id']] = $bumpRow;
+    }
+    foreach ($bumpCatalogue as $bumpId => $bumpMeta) {
+        if (!isset($bumpDbRows[$bumpId])) {
+            continue; // Not a tenant-3 product: never offer it.
+        }
+        $bumpDbRow = $bumpDbRows[$bumpId];
+        $bumpProducts[] = [
+            'id' => $bumpId,
+            'name' => (string)$bumpDbRow['name'],
+            'benefit' => $bumpMeta['benefit'],
+            'badge' => $bumpMeta['badge'],
+            'badge_class' => $bumpMeta['badge_class'],
+            'price' => (float)$bumpDbRow['price'],
+            'compare_price' => (float)$bumpMeta['compare_price'],
+            'image' => !empty($bumpDbRow['image_url']) ? (string)$bumpDbRow['image_url'] : $bumpMeta['image'],
+        ];
+    }
+} catch (Throwable) {
+    $bumpProducts = [];
+}
+
+if ($bumpProducts === []) {
+    return;
+}
 ?>
 
 <!-- Order Bump / Cross-Sell Add-On Box (High-Converting FAANG Visual Edition) -->
@@ -89,8 +121,10 @@ $bumpProducts = [
                     <span class="text-[9.5px] font-black px-2 py-0.5 rounded-full <?php echo $bump['badge_class']; ?> shadow-2xs">
                         <?php echo htmlspecialchars($bump['badge']); ?>
                     </span>
+                    <?php if ($saveAmount > 0): ?>
                     <span class="text-[11px] text-gray-400 line-through font-semibold">৳<?php echo number_format($bump['compare_price']); ?></span>
                     <span class="text-[9.5px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded">সাশ্রয় ৳<?php echo number_format($saveAmount); ?></span>
+                    <?php endif; ?>
                 </div>
                 <h5 class="text-xs sm:text-sm font-extrabold text-gray-900 leading-snug">
                     <?php echo htmlspecialchars($bump['name']); ?>

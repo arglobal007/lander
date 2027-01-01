@@ -17,11 +17,17 @@ if (!function_exists('kintecay_store_info')) {
             // (landing pages already use মায়ামনি শপ). DB tenant/company name is
             // left untouched (Pathao/invoice may depend on it).
             $isMayaMoni = $tId === 5;
+            // Tenant 3 (JS Kids Mart / jskidsmart.com): both hotline numbers
+            // stay live (user decision) — primary + WhatsApp 01344054883,
+            // alternate 01341004204. Display override only, DB untouched.
+            $isJsKids = $tId === 3;
             return [
                 'id'              => $tId,
-                'name'            => $isMayaMoni ? 'Maya Moni Shop' : (!empty($gen['site_name']) ? (string)$gen['site_name'] : (string)$tenant['name']),
-                'tagline'         => $isMayaMoni ? 'মায়ামনি শপ — বাচ্চাদের যত্নের পণ্য' : (!empty($tenant['company_name']) ? (string)$tenant['company_name'] : 'অফিসিয়াল অনলাইন স্টোর'),
-                'phone'           => !empty($gen['support_phone']) ? (string)$gen['support_phone'] : (!empty($tenant['phone']) && (string)$tenant['phone'] !== '01700000000' ? (string)$tenant['phone'] : ($isMayaMoni ? '01777239330' : '')),
+                'name'            => $isJsKids ? 'JS Kids Mart' : ($isMayaMoni ? 'Maya Moni Shop' : (!empty($gen['site_name']) ? (string)$gen['site_name'] : (string)$tenant['name'])),
+                'tagline'         => $isJsKids ? 'বাচ্চাদের যত্নের পণ্য — ডায়াপার, নকশী কাঁথা ও সরিষা বালিশ' : ($isMayaMoni ? 'মায়ামনি শপ — বাচ্চাদের যত্নের পণ্য' : (!empty($tenant['company_name']) ? (string)$tenant['company_name'] : 'অফিসিয়াল অনলাইন স্টোর')),
+                'phone'           => $isJsKids ? '01344054883' : (!empty($gen['support_phone']) ? (string)$gen['support_phone'] : (!empty($tenant['phone']) && (string)$tenant['phone'] !== '01700000000' ? (string)$tenant['phone'] : ($isMayaMoni ? '01777239330' : ''))),
+                'phone_alt'       => $isJsKids ? '01341004204' : '',
+                'support_whatsapp' => $isJsKids ? '01344054883' : (!empty($gen['support_whatsapp']) ? (string)$gen['support_whatsapp'] : ''),
                 'facebook'        => !empty($gen['facebook_url']) ? (string)$gen['facebook_url'] : '',
                 'currency'        => '৳',
                 'currency_symbol' => '৳',
@@ -44,6 +50,8 @@ if (!function_exists('kintecay_store_info')) {
             'name'            => $rawSite1,
             'tagline'         => 'খাঁটি ও প্রাকৃতিক পণ্য এবং প্রিমিয়াম লাইফস্টাইল সামগ্রী',
             'phone'           => !empty($gen1['support_phone']) ? (string)$gen1['support_phone'] : '01783764675',
+            'phone_alt'       => '',
+            'support_whatsapp' => !empty($gen1['support_whatsapp']) ? (string)$gen1['support_whatsapp'] : '',
             'facebook'        => !empty($gen1['facebook_url']) ? (string)$gen1['facebook_url'] : '',
             'currency'        => '৳',
             'currency_symbol' => '৳',
@@ -60,6 +68,19 @@ if (!function_exists('kintecay_categories')) {
     function kintecay_categories(): array
     {
         $tenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
+
+        if ($tenantId === 3) {
+            // JS Kids Mart: DB category column only carries ডায়াপার, so the
+            // customer-facing categories come from the product-title mapping
+            // in kintecay_format_product() (ids must match its values).
+            return [
+                ['id' => 'all', 'name' => 'সকল পণ্য', 'icon' => 'package-search'],
+                ['id' => 'ডায়াপার', 'name' => 'ডায়াপার', 'icon' => 'shopping-basket'],
+                ['id' => 'নকশী কাঁথা', 'name' => 'নকশী কাঁথা', 'icon' => 'shirt'],
+                ['id' => 'সরিষা বালিশ', 'name' => 'সরিষা বালিশ', 'icon' => 'baby'],
+                ['id' => 'বেবি ব্ল্যাংকেট', 'name' => 'বেবি ব্ল্যাংকেট', 'icon' => 'baby'],
+            ];
+        }
 
         if ($tenantId > 1) {
             try {

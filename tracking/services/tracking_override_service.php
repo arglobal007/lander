@@ -13,6 +13,7 @@ require_once __DIR__ . '/../../includes/db.php';
 require_once __DIR__ . '/../../includes/services/landing_repository_service.php';
 require_once __DIR__ . '/tracking_profile_parser.php';
 require_once __DIR__ . '/tracking_config_builder.php';
+require_once __DIR__ . '/../../includes/helpers/tenant3_landing_guard.php';
 
 if (!function_exists('baby_katha_tracking_override_storage')) {
     function baby_katha_tracking_override_storage(?array $new = null): array
@@ -36,12 +37,17 @@ if (!function_exists('baby_katha_get_tracking_overrides_by_profile_id')) {
     /**
      * Resolve tracking overrides given a profile ID via parser helper.
      */
-    function baby_katha_get_tracking_overrides_by_profile_id(int $profileId): array
+    function baby_katha_get_tracking_overrides_by_profile_id(int $profileId, ?int $requiredTenantId = null): array
     {
         try {
             $pdo = baby_katha_db();
-            $stmt = $pdo->prepare("SELECT platform_config FROM tracking_profiles WHERE id = ?");
-            $stmt->execute([$profileId]);
+            if ($requiredTenantId !== null && $requiredTenantId > 0) {
+                $stmt = $pdo->prepare("SELECT platform_config FROM tracking_profiles WHERE id = ? AND tenant_id = ?");
+                $stmt->execute([$profileId, $requiredTenantId]);
+            } else {
+                $stmt = $pdo->prepare("SELECT platform_config FROM tracking_profiles WHERE id = ?");
+                $stmt->execute([$profileId]);
+            }
             $configJson = $stmt->fetchColumn();
 
             if (!$configJson) {
@@ -74,12 +80,14 @@ if (!function_exists('baby_katha_resolve_overrides_for_page')) {
      */
     function baby_katha_resolve_overrides_for_page(string $filename, ?int $tenantId = null): array
     {
+        // Tenant-3 landing pages always resolve tracking as tenant 3.
+        $isTenant3Landing = is_tenant3_landing_filename($filename);
         try {
             $pdo = baby_katha_db();
             if ($tenantId === null && function_exists('baby_katha_current_tenant_id')) {
                 $tenantId = baby_katha_current_tenant_id();
             }
-            $tId = (int)($tenantId ?? 1);
+            $tId = $isTenant3Landing ? 3 : (int)($tenantId ?? 1);
             
             $stmt = $pdo->prepare("SELECT tracking_profile_id, disable_tracking FROM landing_pages WHERE filename = ? AND tenant_id = ? LIMIT 1");
             $stmt->execute([$filename, $tId]);
@@ -106,7 +114,7 @@ if (!function_exists('baby_katha_resolve_overrides_for_page')) {
             }
 
             $profileId = $page['tracking_profile_id'];
-            return $profileId ? baby_katha_get_tracking_overrides_by_profile_id((int)$profileId) : [];
+            return $profileId ? baby_katha_get_tracking_overrides_by_profile_id((int)$profileId, $isTenant3Landing ? 3 : null) : [];
         } catch (\Throwable $e) {
             return [];
         }
@@ -126,9 +134,18 @@ if (!function_exists('baby_katha_tracking_override')) {
 
         $tenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
         $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
-        
+        if (is_tenant3_landing_filename(basename($scriptName))
+            || is_tenant3_landing_filename((string)($_GET['page'] ?? ''))) {
+            $tenantId = 3;
+        }
+
         if (strpos($scriptName, '/landing/') !== false) {
             $pageOverrides = baby_katha_resolve_overrides_for_page(basename($scriptName), $tenantId);
+            if (!empty($pageOverrides)) {
+                return $pageOverrides;
+            }
+        } elseif ($tenantId === 3 && is_tenant3_landing_filename((string)($_GET['page'] ?? ''))) {
+            $pageOverrides = baby_katha_resolve_overrides_for_page(basename((string)$_GET['page']), 3);
             if (!empty($pageOverrides)) {
                 return $pageOverrides;
             }
@@ -141,9 +158,23 @@ if (!function_exists('baby_katha_tracking_override')) {
                 $stmt->execute([$tenantId]);
                 $tProfileId = (int)$stmt->fetchColumn();
                 if ($tProfileId > 0) {
-                    return baby_katha_get_tracking_overrides_by_profile_id($tProfileId);
+                    return baby_katha_get_tracking_overrides_by_profile_id($tProfileId, $tenantId === 3 ? 3 : null);
                 }
             } catch (\Throwable $e) {}
+        }
+
+        if ($tenantId === 3) {
+            // No tenant-3 tracking profile: blank every credential so the
+            // global (tenant-1) config can never leak onto tenant-3 pages.
+            return [
+                'pixel_id' => '',
+                'pixel_access_token' => '',
+                'gtm_id' => '',
+                'analytics_measurement_id' => '',
+                'ads_conv_id' => '',
+                'ads_conv_label' => '',
+                'tiktok_pixel_id' => '',
+            ];
         }
 
         return [];

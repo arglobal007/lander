@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/landing_order_assignment_helper.php';
 require_once __DIR__ . '/landing_order_post_processor.php';
 require_once __DIR__ . '/landing_order_validator.php';
+require_once __DIR__ . '/tenant3_landing_guard.php';
 
 /**
  * Landing Order Processor: Enterprise Checkout Submission & Anti-Fraud Engine
@@ -52,14 +53,23 @@ class LandingOrderProcessor
                 }
             }
 
-            // Hydrate checked Order Bumps / Cross-sell Addons
+            // Tenant-3 context: allowlisted landing filename, tenant-3
+            // checkout profile, or the jskidsmart.com host.
+            $isTenant3Order = is_tenant3_landing_filename($oldInput['source_filename'] ?? '')
+                || (int)($checkoutProfile['tenant_id'] ?? 0) === 3
+                || is_jskidsmart_host();
+
+            // Hydrate checked Order Bumps / Cross-sell Addons. Tenant-3
+            // orders only charge tenant-3 bump products, at the DB price
+            // (the bump section displays that same DB price).
             $submittedBumps = isset($_POST['order_bumps']) && is_array($_POST['order_bumps'])
                 ? array_values(array_filter(array_map('intval', $_POST['order_bumps'])))
                 : [];
             $bumpProducts = [];
             if (!empty($submittedBumps)) {
                 $bumpPlaceholders = implode(',', array_fill(0, count($submittedBumps), '?'));
-                $bStmt = $pdo->prepare("SELECT id, name, price, image_url FROM products WHERE id IN ($bumpPlaceholders) AND deleted_at IS NULL");
+                $bumpTenantClause = $isTenant3Order ? ' AND tenant_id = 3' : '';
+                $bStmt = $pdo->prepare("SELECT id, tenant_id, name, price, image_url FROM products WHERE id IN ($bumpPlaceholders) AND deleted_at IS NULL{$bumpTenantClause}");
                 $bStmt->execute($submittedBumps);
                 $bumpProducts = $bStmt->fetchAll(PDO::FETCH_ASSOC);
                 foreach ($bumpProducts as $bp) {
@@ -77,6 +87,19 @@ class LandingOrderProcessor
                 $errors['package'] = 'নির্বাচিত প্যাকেজ পাওয়া যায়নি। আবার চেষ্টা করুন।';
             } else {
                 $shippingCharge = (float)($deliveryOptions[$oldInput['shipping_option']]['charge'] ?? 0);
+                // Tenant 3: when every ordered product is titled
+                // "ফ্রি ডেলিভারি", delivery is forced to ৳0 whatever the
+                // checkout profile charges.
+                if ($isTenant3Order && $orderItems !== []) {
+                    $allFreeDelivery = true;
+                    foreach ($orderItems as $orderItem) {
+                        if (!tenant3_product_name_is_free_delivery($orderItem['name'] ?? '')) {
+                            $allFreeDelivery = false;
+                            break;
+                        }
+                    }
+                    if ($allFreeDelivery) $shippingCharge = 0.0;
+                }
                 $total = $subtotal + $shippingCharge;
                 $sourceLandingPageId = null;
                 $root = defined('LANDER_ROOT_PATH') ? LANDER_ROOT_PATH : dirname(__DIR__, 2);

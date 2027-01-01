@@ -14,11 +14,11 @@ $profile_id = $config_stmt->fetchColumn() ?: 44;
 
 $checkoutProfile = null;
 if ($profile_id) {
-    $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ?");
+    $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ? AND tenant_id = 3");
     $stmt->execute([$profile_id]);
     $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.image_url, p.size_options FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
+        $prod_stmt = $pdo->prepare("SELECT p.id, p.tenant_id, p.name, p.price, p.image_url, p.size_options FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.tenant_id = 3 AND p.deleted_at IS NULL ORDER BY p.price ASC");
         $prod_stmt->execute([$checkoutProfile['id']]);
         $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -37,9 +37,41 @@ $reviewImages = [
 ];
 
 $benefits = [
-    'প্রাকৃতিক সরিষার দানা · মাথার শেপ ঠিক রাখতে সাহায্য করে', 'ফ্ল্যাট হেড হওয়া রোধে কার্যকর (Head Shape Correction)', '১০০% নরম ও স্কিন–ফ্রেন্ডলি কটন ফেব্রিক · র‍্যাশ ফ্রি',
-    'ঘাম শোষণ করে শিশুকে রাখে ঠান্ডা ও আরামদায়ক', 'ম্যানুয়ালি তৈরি হওয়ায় কোয়ালিটি ও কমফোর্ট নিশ্চিত', 'অগ্রিম টাকা নয় · ক্যাশ অন ডেলিভারি '
+    'প্রাকৃতিক সরিষার দানা · মাথার শেপ ঠিক রাখতে সাহায্য করে', 'মাথার নিচে নরম সাপোর্ট দেয়', 'নরম কটন ফেব্রিক',
+    'ঘাম শোষণ করে শিশুকে রাখে ঠান্ডা ও আরামদায়ক', 'যত্নে তৈরি, নরম ও আরামদায়ক', 'অগ্রিম টাকা নয় · ক্যাশ অন ডেলিভারি '
 ];
+?>
+<?php
+// JS Kids Mart (tenant 3): fail-closed gate. A profile/product from another
+// tenant must never render a checkout form here; show the call numbers instead.
+if (!empty($checkoutProfile) && (int)($checkoutProfile['tenant_id'] ?? 0) !== 3) { $checkoutProfile = null; }
+if (!empty($checkoutProfile['products'])) {
+    $checkoutProfile['products'] = array_values(array_filter($checkoutProfile['products'], static function ($p) { return !isset($p['tenant_id']) || (int)$p['tenant_id'] === 3; }));
+    if (empty($checkoutProfile['products'])) { $checkoutProfile = null; }
+}
+if (!empty($checkoutProfile)) {
+    $checkoutProfile['source_filename'] = $checkoutProfile['source_filename'] ?? $current_page_filename;
+    $checkoutProfile['page_filename'] = $checkoutProfile['page_filename'] ?? $current_page_filename;
+    if (!empty($checkoutProfile['products'])) {
+        // Smallest / advertised pack first, so it is the pre-selected default.
+        usort($checkoutProfile['products'], static function ($a, $b) { return (float)($a['price'] ?? 0) <=> (float)($b['price'] ?? 0); });
+    }
+}
+$t3CheckoutReady = !empty($checkoutProfile) && !empty($checkoutProfile['products']);
+$t3DeliveryInside = $t3CheckoutReady ? (int)round((float)($checkoutProfile['delivery_charge_inside'] ?? 0)) : 0;
+$t3DeliveryOutside = $t3CheckoutReady ? (int)round((float)($checkoutProfile['delivery_charge_outside'] ?? 0)) : 0;
+$t3FreeDelivery = $t3CheckoutReady && (!empty($checkoutProfile['is_free_delivery']) || ($t3DeliveryInside === 0 && $t3DeliveryOutside === 0));
+// Delivery wording always comes from the checkout profile, so page text and form charge match.
+$t3DeliveryText = !$t3CheckoutReady
+    ? 'ডেলিভারি চার্জ জানতে কল করুন 01344054883, 01341004204'
+    : ($t3FreeDelivery ? 'সারাদেশে সম্পূর্ণ ফ্রি ডেলিভারি' : 'ডেলিভারি চার্জ: ঢাকা ' . $t3DeliveryInside . '৳ | ঢাকার বাইরে ' . $t3DeliveryOutside . '৳');
+$t3DeliveryShort = !$t3CheckoutReady
+    ? 'ডেলিভারি চার্জ অর্ডার ফর্মে দেখুন'
+    : ($t3FreeDelivery ? 'ফ্রি ডেলিভারি' : 'ডেলিভারি ঢাকা ' . $t3DeliveryInside . '৳ | বাইরে ' . $t3DeliveryOutside . '৳');
+// JS Kids Mart hotlines are fixed: both numbers shown, WhatsApp on the first.
+if (isset($supportPhone)) { $supportPhone = '01344054883'; $supportPhoneRaw = '01344054883'; }
+if (isset($supportWhatsApp)) { $supportWhatsApp = '01344054883'; $supportWhatsAppRaw = '8801344054883'; }
+if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204'; }
 ?>
 <!DOCTYPE html>
 <html lang="bn" class="scroll-smooth">
@@ -60,14 +92,8 @@ $benefits = [
 <body class="text-base-text overflow-x-hidden">
   <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
 
-  <!-- Sticky Offer Countdown Bar -->
-  <div id="offerTopbar" class="sticky top-0 z-[9999] w-full bg-gradient-to-r from-green-600 via-green-500 to-green-600 shadow-md">
-    <div class="mx-auto flex max-w-md items-center justify-between gap-3 px-3 py-2">
-      <p class="text-[18px] font-extrabold leading-snug text-white">🔥 অফার শেষ হতে সময় বাকি</p>
-      <div class="flex items-center gap-1.5">
-        <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="dd" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">DAY</div></div> <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="hh" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">HRS</div></div> <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="mm" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">MIN</div></div> <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="ss" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">SEC</div></div>
-      </div>
-    </div>
+  <div class="sticky top-0 z-[9999] w-full bg-gradient-to-r from-green-600 via-green-500 to-green-600 shadow-md">
+    <p style="text-align:center;padding:10px 16px;font-size:17px;font-weight:800;color:#fff;">JS Kids Mart — সারাদেশে ক্যাশ অন ডেলিভারি</p>
   </div>
 
   <!-- Hero Section -->
@@ -86,7 +112,7 @@ $benefits = [
             <span class="text-green-600">প্রাকৃতিক সরিষা দানার পিলো</span> ব্যবহার করুন
           </h1>
           <div class="flex justify-center lg:justify-start mb-3"><img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/media_20260206_020407_44f08d55.jpeg" alt="Guarantee Card" class="w-[45%] max-w-[160px] h-auto drop-shadow-md rounded-lg" loading="lazy" /></div>
-          <ul class="space-y-3 text-lg text-gray-600"><li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> বাচ্চার মাথার সুন্দর গোল শেপ করে</li><li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> ঘাম শুষে নেয় ও শান্ত ঘুম নিশ্চিত করে</li><li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> ১০০% কেমিক্যাল মুক্ত ও নিরাপদ</li></ul>
+          <ul class="space-y-3 text-lg text-gray-600"><li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> বাচ্চার মাথার নিচে নরম সাপোর্ট দেয়</li><li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> ঘাম শুষে নিতে ও আরামদায়ক ঘুমে সাহায্য করতে পারে</li><li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> নরম ও আরামদায়ক ফেব্রিক</li></ul>
           <div class="bg-white border-2 border-green-50 rounded-xl p-5 shadow-sm inline-block w-full lg:w-auto">
               <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4"><div class="text-center sm:text-left"><span class="text-gray-400 line-through text-lg block">১৩৫০ টাকা</span><span class="text-3xl font-extrabold text-gray-900">৬৯০টাকা</span></div><div class="h-10 w-px bg-gray-200 hidden sm:block"></div><div class="text-center sm:text-left"><p class="text-green-700 font-bold text-sm">✅ ক্যাশ অন ডেলিভারি সুবিধা । পন্য হাতে পেয়ে টাকা পরিশোধ করবেন </p></div></div>
           </div>
@@ -141,7 +167,7 @@ $benefits = [
       <p class="text-sm text-gray-500 font-extrabold">সারা দেশে ক্যাশ অন ডেলিভারি · অগ্রিম লাগবে না</p>
     </div>
     <div id="checkout" class="mt-12 scroll-mt-20">
-      <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])): require __DIR__ . '/../includes/sections/checkout_section.php'; else: echo '<div class="max-w-6xl mx-auto my-10 text-center p-10 bg-amber-100 text-amber-800 border border-amber-200 rounded-lg"><h2 class="text-2xl font-extrabold">Checkout Not Available</h2><p class="mt-2">A checkout profile has not been assigned to this landing page yet.</p></div>'; endif; ?>
+      <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])): require __DIR__ . '/../includes/sections/checkout_section.php'; else: echo '<div class="max-w-6xl mx-auto my-10 text-center p-10 bg-amber-100 text-amber-800 border border-amber-200 rounded-lg"><h2 class="text-2xl font-extrabold">অর্ডার করতে কল করুন</h2><p class="mt-2">দুঃখিত, এই মুহূর্তে অনলাইন অর্ডার ফর্মটি পাওয়া যাচ্ছে না। অর্ডার করতে কল করুন: 01344054883, 01341004204</p></div>'; endif; ?>
     </div>
   </section>
 
@@ -152,15 +178,6 @@ $benefits = [
 
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script><script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
   <script>
-    (function () {
-      let et = localStorage.getItem("offer_end_time") || (Date.now() + 6 * 3600000); localStorage.setItem("offer_end_time", et);
-      function tick() {
-        let diff = Math.max(0, et - Date.now()); if (!diff) localStorage.removeItem("offer_end_time");
-        const parts = [Math.floor(diff / 86400000), Math.floor((diff / 3600000) % 24), Math.floor((diff / 60000) % 60), Math.floor((diff / 1000) % 60)];
-        ['dd', 'hh', 'mm', 'ss'].forEach((id, i) => { const el = document.getElementById(id); if (el) el.innerText = String(parts[i]).padStart(2, "0"); });
-      }
-      tick(); setInterval(tick, 1000);
-    })();
     document.addEventListener('DOMContentLoaded', () => {
       const pb = document.getElementById("playButton");
       if (pb) pb.addEventListener("click", function () { this.parentElement.innerHTML = `<iframe class="w-full h-full rounded-3xl" src="https://www.youtube.com/embed/p5mj7wrJZ3Y?autoplay=1&mute=0&controls=1&playsinline=1&modestbranding=1&rel=0" title="Customer review video" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`; });
@@ -186,6 +203,7 @@ $benefits = [
     });
     });
   </script>
+<footer style="text-align:center;padding:20px 16px 96px;font-size:14px;font-weight:700;">© JS Kids Mart — হটলাইন: <a href="tel:01344054883">01344054883</a>, <a href="tel:01341004204">01341004204</a></footer>
 </body>
 </html>
 <?php ob_end_flush(); ?>

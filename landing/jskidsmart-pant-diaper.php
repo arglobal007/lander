@@ -24,15 +24,15 @@ if (!$profile_id) {
 
 $checkoutProfile = null;
 if ($profile_id) {
-    $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ?");
+    $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ? AND tenant_id = 3");
     $stmt->execute([$profile_id]);
     $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($checkoutProfile) {
         $prod_stmt = $pdo->prepare("
-            SELECT p.id, p.name, p.price, p.image_url, p.size_options 
+            SELECT p.id, p.tenant_id, p.name, p.price, p.image_url, p.size_options 
             FROM products p 
             JOIN checkout_profile_products cpp ON p.id = cpp.product_id 
-            WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL
+            WHERE cpp.checkout_profile_id = ? AND p.tenant_id = 3 AND p.deleted_at IS NULL
         ");
         $prod_stmt->execute([$checkoutProfile['id']]);
         $fetched = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -47,7 +47,7 @@ if ($profile_id) {
                 $others[] = $fp;
             }
         }
-        usort($pants, fn($a, $b) => (float)($b['price'] ?? 0) <=> (float)($a['price'] ?? 0));
+        usort($pants, fn($a, $b) => (float)($a['price'] ?? 0) <=> (float)($b['price'] ?? 0)); // smallest advertised pack is the default
         $checkoutProfile['products'] = array_merge($pants, $others, $skirt);
     }
 }
@@ -71,6 +71,34 @@ if (!empty($checkoutProfile['products'])) {
     }
 }
 ?>
+<?php
+// JS Kids Mart (tenant 3): fail-closed gate. A profile/product from another
+// tenant must never render a checkout form here; show the call numbers instead.
+if (!empty($checkoutProfile) && (int)($checkoutProfile['tenant_id'] ?? 0) !== 3) { $checkoutProfile = null; }
+if (!empty($checkoutProfile['products'])) {
+    $checkoutProfile['products'] = array_values(array_filter($checkoutProfile['products'], static function ($p) { return !isset($p['tenant_id']) || (int)$p['tenant_id'] === 3; }));
+    if (empty($checkoutProfile['products'])) { $checkoutProfile = null; }
+}
+if (!empty($checkoutProfile)) {
+    $checkoutProfile['source_filename'] = $checkoutProfile['source_filename'] ?? $current_page_filename;
+    $checkoutProfile['page_filename'] = $checkoutProfile['page_filename'] ?? $current_page_filename;
+}
+$t3CheckoutReady = !empty($checkoutProfile) && !empty($checkoutProfile['products']);
+$t3DeliveryInside = $t3CheckoutReady ? (int)round((float)($checkoutProfile['delivery_charge_inside'] ?? 0)) : 0;
+$t3DeliveryOutside = $t3CheckoutReady ? (int)round((float)($checkoutProfile['delivery_charge_outside'] ?? 0)) : 0;
+$t3FreeDelivery = $t3CheckoutReady && (!empty($checkoutProfile['is_free_delivery']) || ($t3DeliveryInside === 0 && $t3DeliveryOutside === 0));
+// Delivery wording always comes from the checkout profile, so page text and form charge match.
+$t3DeliveryText = !$t3CheckoutReady
+    ? 'ডেলিভারি চার্জ জানতে কল করুন 01344054883, 01341004204'
+    : ($t3FreeDelivery ? 'সারাদেশে সম্পূর্ণ ফ্রি ডেলিভারি' : 'ডেলিভারি চার্জ: ঢাকা ' . $t3DeliveryInside . '৳ | ঢাকার বাইরে ' . $t3DeliveryOutside . '৳');
+$t3DeliveryShort = !$t3CheckoutReady
+    ? 'ডেলিভারি চার্জ অর্ডার ফর্মে দেখুন'
+    : ($t3FreeDelivery ? 'ফ্রি ডেলিভারি' : 'ডেলিভারি ঢাকা ' . $t3DeliveryInside . '৳ | বাইরে ' . $t3DeliveryOutside . '৳');
+// JS Kids Mart hotlines are fixed: both numbers shown, WhatsApp on the first.
+if (isset($supportPhone)) { $supportPhone = '01344054883'; $supportPhoneRaw = '01344054883'; }
+if (isset($supportWhatsApp)) { $supportWhatsApp = '01344054883'; $supportWhatsAppRaw = '8801344054883'; }
+if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204'; }
+?>
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -92,7 +120,7 @@ if (!empty($checkoutProfile['products'])) {
   <!-- Top Notice Bar -->
   <div class="w-full bg-green-600 text-white text-sm sm:text-base py-2.5 px-4 text-center">
     <div class="max-w-6xl mx-auto flex items-center justify-center gap-4 sm:gap-6 flex-wrap font-semibold">
-      <span class="inline-flex items-center gap-2"><i class="fa-solid fa-truck-fast"></i> ফ্রি হোম ডেলিভারি</span>
+      <span class="inline-flex items-center gap-2"><i class="fa-solid fa-truck-fast"></i> <?= htmlspecialchars($t3DeliveryShort) ?></span>
       <span class="hidden sm:inline">|</span>
       <span class="inline-flex items-center gap-2"><i class="fa-solid fa-shield-heart"></i> ১০০% র‍্যাশ-ফ্রি সুরক্ষা</span>
       <span class="hidden sm:inline">|</span>
@@ -108,7 +136,7 @@ if (!empty($checkoutProfile['products'])) {
       </div>
 
       <h1 class="text-4xl sm:text-6xl font-extrabold text-gray-900 leading-tight">
-        ৩ পিস মাত্র <span class="text-green-600 animate-pulse">৪৯৯ টাকা</span> · <span class="text-green-600 font-bold">ফ্রি ডেলিভারি</span>
+        ৩ পিস মাত্র <span class="text-green-600 animate-pulse">৪৯৯ টাকা</span> · <span class="text-green-600 font-bold"><?= htmlspecialchars($t3DeliveryShort) ?></span>
       </h1>
 
       <div class="space-y-2">
@@ -155,7 +183,7 @@ if (!empty($checkoutProfile['products'])) {
 
   <!-- CHECKOUT SECTION -->
   <div id="checkout" class="py-6">
-    <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) { $hideQuantityControls = true; require __DIR__ . '/../includes/sections/checkout_section.php'; } else { echo '<div class="max-w-4xl mx-auto my-10 text-center p-8 bg-amber-100 text-amber-800 rounded-2xl font-semibold">চেকআউট ফর্ম লোড হচ্ছে না। দয়া করে অ্যাডমিন প্যানেল থেকে প্রোফাইল অ্যাসাইন করুন।</div>'; } ?>
+    <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) { $hideQuantityControls = true; require __DIR__ . '/../includes/sections/checkout_section.php'; } else { echo '<div class="max-w-4xl mx-auto my-10 text-center p-8 bg-amber-100 text-amber-800 rounded-2xl font-semibold">দুঃখিত, এই মুহূর্তে অনলাইন অর্ডার ফর্মটি পাওয়া যাচ্ছে না। অর্ডার করতে কল করুন: 01344054883, 01341004204</div>'; } ?>
   </div>
 
   <!-- STICKY BOTTOM BAR (Mobile Only) -->
@@ -194,4 +222,5 @@ if (!empty($checkoutProfile['products'])) {
       });
     }
   </script>
+<footer style="text-align:center;padding:20px 16px 96px;font-size:14px;font-weight:700;">© JS Kids Mart — হটলাইন: <a href="tel:01344054883">01344054883</a>, <a href="tel:01341004204">01341004204</a></footer>
 </body></html>

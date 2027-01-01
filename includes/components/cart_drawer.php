@@ -9,6 +9,9 @@ require_once dirname(__DIR__) . '/i18n_helper.php';
 
 $drawerStoreInfo = function_exists('kintecay_store_info') ? kintecay_store_info() : [];
 $drawerStoreName = $drawerStoreInfo['name'] ?? 'Online Shop';
+$drawerTenantId = (int)($drawerStoreInfo['id'] ?? 0);
+$drawerHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+$drawerIsJsKids = $drawerTenantId === 3 || $drawerHost === 'jskidsmart.com' || $drawerHost === 'www.jskidsmart.com';
 ?>
 <!-- Cart Drawer Backdrop -->
 <div id="cart-drawer-overlay" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden transition-opacity"></div>
@@ -73,6 +76,7 @@ $drawerStoreName = $drawerStoreInfo['name'] ?? 'Online Shop';
       <div class="flex justify-between text-neutral-600">
         <span data-i18n="delivery_charge"><?= lander_t('delivery_charge', 'Delivery Charge', 'ডেলিভারি চার্জ') ?></span>
         <span class="text-emerald-600 font-bold" data-i18n="cash_on_delivery"><?= lander_t('cash_on_delivery', 'Cash on Delivery', 'ক্যাশ অন ডেলিভারি') ?></span>
+        <?php if ($drawerIsJsKids): ?><span id="cart-delivery-value" class="text-emerald-600 font-bold"></span><?php endif; ?>
       </div>
       <div id="cart-discount-row" class="flex justify-between text-emerald-600 hidden">
         <span><span data-i18n="coupon_discount"><?= lander_t('coupon_discount', 'Coupon Discount', 'কুপন ছাড়') ?></span> (<span id="cart-discount-code"></span>)</span>
@@ -162,7 +166,11 @@ $drawerStoreName = $drawerStoreInfo['name'] ?? 'Online Shop';
       </button>
 
       <?php
-      $waSupportPhone = !empty($drawerStoreInfo['support_whatsapp']) ? preg_replace('/\D+/', '', (string)$drawerStoreInfo['support_whatsapp']) : '01836291136';
+      // Tenant-aware: JS Kids Mart never falls back to the Misty Rani
+      // number; other tenants keep the previous fallback.
+      $waSupportPhone = !empty($drawerStoreInfo['support_whatsapp']) ? preg_replace('/\D+/', '', (string)$drawerStoreInfo['support_whatsapp'])
+          : (!empty($drawerStoreInfo['phone']) ? preg_replace('/\D+/', '', (string)$drawerStoreInfo['phone'])
+          : ($drawerIsJsKids ? '01344054883' : '01836291136'));
       if (!str_starts_with($waSupportPhone, '88')) {
           $waSupportPhone = '88' . ltrim($waSupportPhone, '0');
       }

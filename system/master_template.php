@@ -47,6 +47,13 @@ if (!is_file($landingPath) || !is_readable($landingPath)) {
     exit;
 }
 
+// Tenant 3 (JS Kids Mart) isolation, same guard as landing_router.php, so
+// direct master_template access cannot serve its 26 allowlisted landing
+// files off jskidsmart.com (bebshabd.com GET/HEAD 301s there, everything
+// else 404s; ?preview=/?token= do not bypass).
+require_once LANDER_ROOT_PATH . '/includes/helpers/tenant3_landing_guard.php';
+$isTenant3Landing = tenant3_landing_guard_enforce($safeFilename);
+
 // Multi-Tenant Strict Domain Ownership Boundary
 $activeHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 $mayaMoniFailClosed = static function (): void {
@@ -113,7 +120,14 @@ try {
     $profileId = $configStmt->fetchColumn();
 
     if ($profileId) {
-        $profileStmt = $pdo->prepare('SELECT * FROM checkout_profiles WHERE id = ? LIMIT 1');
+        // Tenant-3 landing pages only ever use a tenant-3 checkout profile
+        // with tenant-3 products; a misconfigured cross-tenant profile
+        // leaves $checkoutProfile null so checkout fails closed downstream
+        // instead of selling another tenant's product/price/delivery.
+        $profileSql = 'SELECT * FROM checkout_profiles WHERE id = ?'
+            . ($isTenant3Landing ? ' AND tenant_id = 3' : '')
+            . ' LIMIT 1';
+        $profileStmt = $pdo->prepare($profileSql);
         $profileStmt->execute([$profileId]);
         $profile = $profileStmt->fetch(PDO::FETCH_ASSOC);
 
@@ -122,6 +136,7 @@ try {
                 'SELECT p.* FROM products p
                  INNER JOIN checkout_profile_products cpp ON p.id = cpp.product_id
                  WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL'
+                . ($isTenant3Landing ? ' AND p.tenant_id = 3' : '')
             );
             $productsStmt->execute([$profileId]);
             $profile['products'] = $productsStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];

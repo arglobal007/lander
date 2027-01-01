@@ -14,6 +14,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/tenant_resolver_service.php';
 require_once __DIR__ . '/tenant_service.php';
 require_once __DIR__ . '/universal_checkout_profile_hydrator.php';
+require_once __DIR__ . '/../helpers/tenant3_landing_guard.php';
 
 class UniversalCheckoutResolverService
 {
@@ -89,6 +90,13 @@ class UniversalCheckoutResolverService
      */
     private static function resolveActiveTenant(PDO $pdo, string $filename, ?int $explicitTenantId): array
     {
+        // Tenant-3 allowlisted landing pages always resolve to tenant 3,
+        // whatever a landing_pages/config row or the host suggests.
+        if (is_tenant3_landing_filename($filename)) {
+            $t = TenantService::getTenantById($pdo, 3);
+            return $t ?: ['id' => 3];
+        }
+
         if ($explicitTenantId !== null && $explicitTenantId > 0) {
             $t = TenantService::getTenantById($pdo, $explicitTenantId);
             if ($t) return $t;

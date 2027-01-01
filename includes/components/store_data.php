@@ -15,9 +15,9 @@ if (!function_exists('kintecay_format_product')) {
     {
         $price = (float)$p['price'];
         $prodTenantId = (int)($p['tenant_id'] ?? 0);
-        $isMisty = in_array($prodTenantId, [2, 5], true);
+        $isMisty = in_array($prodTenantId, [2, 3, 5], true);
         $regPrice = !empty($p['buying_price']) && (float)$p['buying_price'] > 0 ? round($price * 1.35) : round($price * 1.25);
-        // Tenants 2 (Misty Rani) & 5 (Maya Moni): no invented regular
+        // Tenants 2 (Misty Rani), 3 (JS Kids Mart) & 5 (Maya Moni): no invented regular
         // price/discount/rating. Only an explicit DB regular_price above
         // the sale price is shown.
         if ($isMisty) {
@@ -82,6 +82,16 @@ if (!function_exists('kintecay_format_product')) {
             }
         }
         $catVal = !empty($p['category']) ? (string)$p['category'] : 'বাচ্চাদের পণ্য';
+        if ($prodTenantId === 3) {
+            // JS Kids Mart: DB category only says ডায়াপার; derive the real
+            // category from the product title so কাঁথা/বালিশ/blanket show up
+            // (ids match kintecay_categories() for tenant 3).
+            $t3Title = mb_strtolower((string)($p['name'] ?? ''), 'UTF-8');
+            if (str_contains($t3Title, 'কাঁথা') || str_contains($t3Title, 'কাথা') || str_contains($t3Title, 'katha')) $catVal = 'নকশী কাঁথা';
+            elseif (str_contains($t3Title, 'ব্ল্যাংকেট') || str_contains($t3Title, 'ব্ল্যাঙ্কেট') || str_contains($t3Title, 'blanket') || str_contains($t3Title, 'কম্বল')) $catVal = 'বেবি ব্ল্যাংকেট';
+            elseif (str_contains($t3Title, 'বালিশ') || str_contains($t3Title, 'pillow') || str_contains($t3Title, 'pellow') || str_contains($t3Title, 'balis')) $catVal = 'সরিষা বালিশ';
+            elseif (str_contains($t3Title, 'ডায়পার') || str_contains($t3Title, 'ডায়াপার') || str_contains($t3Title, 'diaper')) $catVal = 'ডায়াপার';
+        }
         $stockQty = (int)($p['stock_quantity'] ?? 0);
         $imgUrl = trim((string)($p['image_url'] ?? ''));
         if ($imgUrl === '' || str_contains($imgUrl, 'photo-1594824813588-e25f826372d8')) {

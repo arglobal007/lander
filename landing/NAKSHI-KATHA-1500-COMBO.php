@@ -13,12 +13,12 @@ $profile_id = $config_stmt->fetchColumn();
 
 $checkoutProfile = null;
 if ($profile_id) {
-    $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ?");
+    $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ? AND tenant_id = 3");
     $stmt->execute([$profile_id]);
     $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.image_url FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
+        $prod_stmt = $pdo->prepare("SELECT p.id, p.tenant_id, p.name, p.price, p.image_url, p.size_options FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.tenant_id = 3 AND p.deleted_at IS NULL ORDER BY p.price ASC");
         $prod_stmt->execute([$checkoutProfile['id']]);
         $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
         $checkoutProfile['source_filename'] = $current_page_filename;
@@ -40,12 +40,44 @@ $reviewImages = [
     'media_20260928_023954_2f7c3084.jpeg'
 ];
 ?>
+<?php
+// JS Kids Mart (tenant 3): fail-closed gate. A profile/product from another
+// tenant must never render a checkout form here; show the call numbers instead.
+if (!empty($checkoutProfile) && (int)($checkoutProfile['tenant_id'] ?? 0) !== 3) { $checkoutProfile = null; }
+if (!empty($checkoutProfile['products'])) {
+    $checkoutProfile['products'] = array_values(array_filter($checkoutProfile['products'], static function ($p) { return !isset($p['tenant_id']) || (int)$p['tenant_id'] === 3; }));
+    if (empty($checkoutProfile['products'])) { $checkoutProfile = null; }
+}
+if (!empty($checkoutProfile)) {
+    $checkoutProfile['source_filename'] = $checkoutProfile['source_filename'] ?? $current_page_filename;
+    $checkoutProfile['page_filename'] = $checkoutProfile['page_filename'] ?? $current_page_filename;
+    if (!empty($checkoutProfile['products'])) {
+        // Smallest / advertised pack first, so it is the pre-selected default.
+        usort($checkoutProfile['products'], static function ($a, $b) { return (float)($a['price'] ?? 0) <=> (float)($b['price'] ?? 0); });
+    }
+}
+$t3CheckoutReady = !empty($checkoutProfile) && !empty($checkoutProfile['products']);
+$t3DeliveryInside = $t3CheckoutReady ? (int)round((float)($checkoutProfile['delivery_charge_inside'] ?? 0)) : 0;
+$t3DeliveryOutside = $t3CheckoutReady ? (int)round((float)($checkoutProfile['delivery_charge_outside'] ?? 0)) : 0;
+$t3FreeDelivery = $t3CheckoutReady && (!empty($checkoutProfile['is_free_delivery']) || ($t3DeliveryInside === 0 && $t3DeliveryOutside === 0));
+// Delivery wording always comes from the checkout profile, so page text and form charge match.
+$t3DeliveryText = !$t3CheckoutReady
+    ? 'ডেলিভারি চার্জ জানতে কল করুন 01344054883, 01341004204'
+    : ($t3FreeDelivery ? 'সারাদেশে সম্পূর্ণ ফ্রি ডেলিভারি' : 'ডেলিভারি চার্জ: ঢাকা ' . $t3DeliveryInside . '৳ | ঢাকার বাইরে ' . $t3DeliveryOutside . '৳');
+$t3DeliveryShort = !$t3CheckoutReady
+    ? 'ডেলিভারি চার্জ অর্ডার ফর্মে দেখুন'
+    : ($t3FreeDelivery ? 'ফ্রি ডেলিভারি' : 'ডেলিভারি ঢাকা ' . $t3DeliveryInside . '৳ | বাইরে ' . $t3DeliveryOutside . '৳');
+// JS Kids Mart hotlines are fixed: both numbers shown, WhatsApp on the first.
+if (isset($supportPhone)) { $supportPhone = '01344054883'; $supportPhoneRaw = '01344054883'; }
+if (isset($supportWhatsApp)) { $supportWhatsApp = '01344054883'; $supportWhatsAppRaw = '8801344054883'; }
+if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204'; }
+?>
 <!DOCTYPE html>
 <html lang="bn" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>১০ পিস প্রিমিয়াম সুতি কাঁথা কম্বো - ফ্রী ডেলিভারি!</title>
+  <title>১০ পিস প্রিমিয়াম সুতি কাঁথা কম্বো - <?= htmlspecialchars($t3DeliveryShort) ?>!</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
   <link rel="stylesheet" href="/assets/css/tailwind.prod.css"><script>window.tailwind = window.tailwind || { config: {} };</script>
@@ -69,7 +101,7 @@ $reviewImages = [
   <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
 
   <!-- Top Alert Bar -->
-  <div class="bg-brandDark text-white text-center py-3 px-4 text-sm font-bold z-50 shadow-md sticky top-0"><span class="flex items-center justify-center gap-2 tracking-widest"><i class="fa-solid fa-gift text-yellow-300 animate-pulse"></i> ধামাকা অফার: ১০ পিসের প্যাকেজে সম্পূর্ণ ফ্রী হোম ডেলিভারি!</span></div>
+  <div class="bg-brandDark text-white text-center py-3 px-4 text-sm font-bold z-50 shadow-md sticky top-0"><span class="flex items-center justify-center gap-2 tracking-widest"><i class="fa-solid fa-gift text-yellow-300 animate-pulse"></i> ধামাকা অফার: ১০ পিসের প্যাকেজে <?= htmlspecialchars($t3DeliveryText) ?>!</span></div>
 
   <!-- SECTION 1: HERO -->
   <section class="pt-8 pb-16 bg-white relative">
@@ -92,7 +124,7 @@ $reviewImages = [
               <p class="text-slate-400 line-through text-lg font-bold mb-1">রেগুলার মূল্য: ২৫০০৳</p>
               <div class="text-5xl font-black text-brand mb-2">১৫০০৳</div>
               <p class="text-sm font-bold text-slate-500 uppercase tracking-widest flex justify-center items-center gap-2">
-                  <i class="fa-solid fa-truck"></i> ফ্রী হোম ডেলিভারি
+                  <i class="fa-solid fa-truck"></i> <?= htmlspecialchars($t3DeliveryShort) ?>
               </p>
           </div>
           <a href="#checkout" class="btn-cta inline-flex items-center justify-center gap-3 w-full sm:w-auto text-white text-xl md:text-2xl font-black px-12 py-5 rounded-full">
@@ -139,10 +171,10 @@ $reviewImages = [
             <div class="absolute top-0 right-0 w-80 h-80 bg-brandLight/40 rounded-full blur-3xl -z-10 transform translate-x-1/3 -translate-y-1/3"></div>
             <div class="text-center mb-8">
                 <div class="bg-brand text-white px-8 py-3 rounded-full text-base md:text-lg font-black inline-flex items-center justify-center gap-3 shadow-lg">
-                    <i class="fa-solid fa-gift text-xl text-yellow-300 animate-pulse"></i> স্পেশাল মেগা অফার: সারাদেশে সম্পূর্ণ ফ্রী হোম ডেলিভারি!
+                    <i class="fa-solid fa-gift text-xl text-yellow-300 animate-pulse"></i> স্পেশাল মেগা অফার: <?= htmlspecialchars($t3DeliveryText) ?>!
                 </div>
             </div>
-            <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])): require __DIR__ . '/../includes/sections/checkout_section.php'; else: echo '<div class="text-center p-8 bg-red-50 text-red-600 rounded-2xl font-black border border-red-100 text-xl">সিস্টেম এরর: চেকআউট প্রোফাইল পাওয়া যায়নি।</div>'; endif; ?>
+            <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])): require __DIR__ . '/../includes/sections/checkout_section.php'; else: echo '<div class="text-center p-8 bg-red-50 text-red-600 rounded-2xl font-black border border-red-100 text-xl">দুঃখিত, এই মুহূর্তে অনলাইন অর্ডার ফর্মটি পাওয়া যাচ্ছে না। অর্ডার করতে কল করুন: 01344054883, 01341004204</div>'; endif; ?>
           </div>
           <div class="mt-16 text-center">
               <p class="text-slate-500 font-bold mb-4 uppercase tracking-widest text-sm">যেকোনো প্রয়োজনে সরাসরি কল করুন</p>
@@ -153,7 +185,7 @@ $reviewImages = [
 
   <!-- Mobile Sticky Bottom Bar -->
   <div class="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 p-3 md:hidden flex items-center justify-between z-[100] shadow-[0_-10px_20px_rgba(0,0,0,0.05)] pb-safe">
-      <div class="pl-2"><div class="text-[11px] font-black text-brand uppercase tracking-widest">ফ্রী ডেলিভারি</div><div class="text-2xl font-black text-dark leading-none mt-0.5">১৫০০৳</div></div>
+      <div class="pl-2"><div class="text-[11px] font-black text-brand uppercase tracking-widest"><?= htmlspecialchars($t3DeliveryShort) ?></div><div class="text-2xl font-black text-dark leading-none mt-0.5">১৫০০৳</div></div>
       <a href="#checkout" class="btn-cta text-white px-8 py-3.5 rounded-xl font-black text-sm shadow-md flex items-center gap-2">অর্ডার করুন <i class="fa-solid fa-arrow-right"></i></a>
   </div>
 
@@ -162,9 +194,10 @@ $reviewImages = [
       <div class="container mx-auto px-6">
           <h2 class="text-xl md:text-2xl font-black mb-6 text-dark">সোনামণির জন্য সেরা জিনিসটাই বেছে নিন! 🥰</h2>
           <div class="flex flex-wrap items-center justify-center gap-4 mb-8"><span class="bg-white px-5 py-2.5 rounded-xl font-bold text-dark border border-slate-200 shadow-sm flex items-center gap-2"><i class="fa-solid fa-money-bill-wave text-brand"></i> ক্যাশ অন ডেলিভারি</span> <span class="bg-white px-5 py-2.5 rounded-xl font-bold text-dark border border-slate-200 shadow-sm flex items-center gap-2"><i class="fa-solid fa-shield-halved text-brand"></i> ১০০% নিরাপদ শপিং</span></div>
-          <p class="font-bold pt-6 border-t border-slate-200 max-w-md mx-auto text-slate-400">© <?= date('Y') ?> Premium Baby Collection - All Rights Reserved.</p>
+          <p class="font-bold pt-6 border-t border-slate-200 max-w-md mx-auto text-slate-400">© <?= date('Y') ?> JS Kids Mart - All Rights Reserved.</p>
       </div>
-  </footer>
+  <p style="text-align:center;padding:8px 16px;font-size:14px;font-weight:700;">© JS Kids Mart — হটলাইন: <a href="tel:01344054883">01344054883</a>, <a href="tel:01341004204">01341004204</a></p>
+</footer>
 
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script><script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>

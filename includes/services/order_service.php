@@ -9,6 +9,8 @@ declare(strict_types=1);
  * Rule 3 Compliant: Strict 200-300 lines limit (< 240 lines safe buffer)
  */
 
+require_once __DIR__ . '/../helpers/tenant3_landing_guard.php';
+
 if (!function_exists('kintecay_create_order')) {
     function kintecay_create_order(array $customer, array $items, string $source = 'storefront'): array
     {
@@ -33,6 +35,9 @@ if (!function_exists('kintecay_create_order')) {
 
         $pdoStk = function_exists('baby_katha_db') ? baby_katha_db() : null;
         $currTenant = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+        // Tenant 3 (JS Kids Mart): track whether every product in the
+        // order is titled "ফ্রি ডেলিভারি" (DB name is authoritative).
+        $tenant3AllFreeDelivery = $currTenant === 3 && $items !== [];
         if ($pdoStk instanceof PDO) {
             foreach ($items as $chkItem) {
                 $cId = (int)($chkItem['id'] ?? $chkItem['product_id'] ?? 0);
@@ -46,6 +51,19 @@ if (!function_exists('kintecay_create_order')) {
                     if ((int)($prodRow['stock_quantity'] ?? 0) <= 0) {
                         return ['success' => false, 'error' => 'দুঃখিত! "' . $prodRow['name'] . '" পণ্যটি বর্তমানে স্টক আউট (Out of Stock)।'];
                     }
+                    if ($tenant3AllFreeDelivery && !tenant3_product_name_is_free_delivery($prodRow['name'] ?? '')) {
+                        $tenant3AllFreeDelivery = false;
+                    }
+                } elseif ($tenant3AllFreeDelivery
+                    && !tenant3_product_name_is_free_delivery($chkItem['title'] ?? $chkItem['name'] ?? '')) {
+                    $tenant3AllFreeDelivery = false;
+                }
+            }
+        } elseif ($tenant3AllFreeDelivery) {
+            foreach ($items as $chkItem) {
+                if (!tenant3_product_name_is_free_delivery($chkItem['title'] ?? $chkItem['name'] ?? '')) {
+                    $tenant3AllFreeDelivery = false;
+                    break;
                 }
             }
         }
@@ -68,6 +86,12 @@ if (!function_exists('kintecay_create_order')) {
         $shippingCharge = isset($customer['shipping_charge']) ? (float)$customer['shipping_charge'] : 0.0;
         if ($shippingCharge <= 0 && $district !== '') {
             $shippingCharge = ($district === 'ঢাকা') ? 70.0 : 130.0;
+        }
+        // Tenant 3: an order where every product is titled "ফ্রি ডেলিভারি"
+        // never pays delivery — forced after the district re-add above so
+        // a posted 0 cannot be turned back into 70/130.
+        if ($tenant3AllFreeDelivery) {
+            $shippingCharge = 0.0;
         }
 
         $discountAmount = 0.0;

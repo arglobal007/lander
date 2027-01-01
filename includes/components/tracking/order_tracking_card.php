@@ -8,6 +8,15 @@ declare(strict_types=1);
  * @var array $ord
  */
 
+$trackStore = function_exists('kintecay_store_info') ? kintecay_store_info() : [];
+$trackTenantId = (int)($trackStore['id'] ?? 0);
+$trackHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+$trackIsJsKids = $trackTenantId === 3 || $trackHost === 'jskidsmart.com' || $trackHost === 'www.jskidsmart.com';
+// Tenant-aware helpline (was hardcoded to the Misty Rani number for every
+// shop). Tenant 2 keeps its own number via store info / fallback.
+$trackPhone = !empty($trackStore['phone']) ? (string)$trackStore['phone'] : ($trackIsJsKids ? '01344054883' : '01836291136');
+$trackPhoneAlt = !empty($trackStore['phone_alt']) ? (string)$trackStore['phone_alt'] : ($trackIsJsKids ? '01341004204' : '');
+
 $statusGuide = $ord['status_guide'] ?? [
     'badge' => 'bg-blue-100 text-blue-900 border-blue-300',
     'icon' => 'fa-solid fa-box-open',
@@ -153,9 +162,14 @@ $statusGuide = $ord['status_guide'] ?? [
                             <i class="fa-solid fa-file-invoice"></i> <span>ক্যাশ মেমো</span>
                         </a>
                     <?php endif; ?>
-                    <a href="tel:01836291136" class="flex-1 md:flex-none px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition flex items-center justify-center gap-1.5 border border-slate-300 shadow-2xs">
-                        <i class="fa-solid fa-phone text-rose-600 text-xs"></i> <span>হেল্পলাইন</span>
+                    <a href="tel:<?= htmlspecialchars(preg_replace('/[^0-9+]/', '', $trackPhone)) ?>" class="flex-1 md:flex-none px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition flex items-center justify-center gap-1.5 border border-slate-300 shadow-2xs">
+                        <i class="fa-solid fa-phone text-rose-600 text-xs"></i> <span>হেল্পলাইন <?= htmlspecialchars($trackPhone) ?></span>
                     </a>
+                    <?php if ($trackPhoneAlt !== ''): ?>
+                    <a href="tel:<?= htmlspecialchars(preg_replace('/[^0-9+]/', '', $trackPhoneAlt)) ?>" class="flex-1 md:flex-none px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition flex items-center justify-center gap-1.5 border border-slate-300 shadow-2xs">
+                        <i class="fa-solid fa-phone text-rose-600 text-xs"></i> <span><?= htmlspecialchars($trackPhoneAlt) ?></span>
+                    </a>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

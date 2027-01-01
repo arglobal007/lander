@@ -9,8 +9,9 @@ require_once dirname(__DIR__) . '/i18n_helper.php';
 
 $categories = kintecay_categories();
 $catTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
-if ($catTenantId === 2) {
+if (in_array($catTenantId, [2, 3], true)) {
     $catMap = ['baby items'=>'বাচ্চাদের পণ্য','baby diapers'=>'ডায়পার','baby diaper'=>'ডায়পার','প্যান্ট ডায়পার'=>'প্যান্ট ডায়পার','বাটন ডায়পার'=>'বাটন ডায়পার','diapers'=>'ডায়পার'];
+    if ($catTenantId === 3) $catMap += ['ডায়াপার'=>'ডায়পার','katha'=>'নকশী কাঁথা','কাঁথা'=>'নকশী কাঁথা','pillow'=>'সরিষা বালিশ','pellow'=>'সরিষা বালিশ','বালিশ'=>'সরিষা বালিশ','blanket'=>'বেবি ব্ল্যাংকেট','ব্ল্যাংকেট'=>'বেবি ব্ল্যাংকেট'];
     $seenCat = []; $cleanCats = [];
     foreach ($categories as $cat) {
         $display = $catMap[mb_strtolower(trim((string)$cat['name']), 'UTF-8')] ?? (string)$cat['name'];

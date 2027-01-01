@@ -31,8 +31,8 @@ if (!function_exists('img_url')) {
       <div class="container mx-auto px-6 relative z-10">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-12 reveal">
               <div class="bg-white/5 p-10 rounded-[40px] border border-white/10 backdrop-blur-md"><div class="text-primary text-5xl mb-6"><i class="fa-solid fa-wind"></i></div><h4 class="text-2xl font-black mb-4">ব্রিদেবল মেশ</h4><p class="text-slate-400">পিছনের অংশে উন্নত মেশ কাপড় দেওয়া হয়েছে যা বাতাস চলাচলে সাহায্য করে, ফলে বাচ্চা ঘেমে যায় না।</p></div>
-              <div class="bg-white/5 p-10 rounded-[40px] border border-white/10 backdrop-blur-md"><div class="text-accent text-5xl mb-6"><i class="fa-solid fa-shield-heart"></i></div><h4 class="text-2xl font-black mb-4">মাথার শেপ সুরক্ষা</h4><p class="text-slate-400">মাঝখানে বিশেষ গর্ত থাকায় বাচ্চার মাথা চ্যাপ্টা হয় না এবং ঘাড়ের হাড় সুরক্ষিত থাকে।</p></div>
-              <div class="bg-white/5 p-10 rounded-[40px] border border-white/10 backdrop-blur-md"><div class="text-highlight text-5xl mb-6"><i class="fa-solid fa-leaf"></i></div><h4 class="text-2xl font-black mb-4">অর্গানিক কটন</h4><p class="text-slate-400">১০০% অর্গানিক কটন ও প্রিমিয়াম পার্ল কটন দিয়ে তৈরি, যা বাচ্চার ত্বকের জন্য পুরোপুরি নিরাপদ।</p></div>
+              <div class="bg-white/5 p-10 rounded-[40px] border border-white/10 backdrop-blur-md"><div class="text-accent text-5xl mb-6"><i class="fa-solid fa-shield-heart"></i></div><h4 class="text-2xl font-black mb-4">মাথার নিচে নরম সাপোর্ট</h4><p class="text-slate-400">মাঝখানে বিশেষ গর্ত থাকায় বাচ্চার মাথা ও ঘাড়ের নিচে আরামদায়ক সাপোর্ট পায়।</p></div>
+              <div class="bg-white/5 p-10 rounded-[40px] border border-white/10 backdrop-blur-md"><div class="text-highlight text-5xl mb-6"><i class="fa-solid fa-leaf"></i></div><h4 class="text-2xl font-black mb-4">অর্গানিক কটন</h4><p class="text-slate-400">১০০% অর্গানিক কটন ও প্রিমিয়াম পার্ল কটন দিয়ে তৈরি, যা বাচ্চার ত্বকের জন্য আরামদায়ক।</p></div>
           </div>
       </div>
   </section>

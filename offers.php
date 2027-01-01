@@ -31,11 +31,11 @@ $storeName = $store['name'] ?? 'Online Shop';
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 
 $landingPages = [];
-$isMistyOffers = in_array($activeTenantId, [2, 5], true);
+$isMistyOffers = in_array($activeTenantId, [2, 3, 5], true);
 try {
     $pdo = baby_katha_db();
     if ($isMistyOffers) {
-        // Tenants 2 & 5: attach the cheapest linked product price (same-tenant
+        // Tenants 2, 3 & 5: attach the cheapest linked product price (same-tenant
         // checkout profile + same-tenant product) so every offer shows a price.
         $stmt = $pdo->prepare(
             "SELECT lp.id, lp.filename, lp.title, lp.created_at, MIN(pr.price) AS offer_price
@@ -69,10 +69,11 @@ if ($activeTenantId === 6) {
 }
 
 if ($isMistyOffers) {
-    // Customer-facing cleanup for Misty Rani & Maya Moni: internal campaign/person
+    // Customer-facing cleanup for Misty Rani, JS Kids Mart & Maya Moni: internal campaign/person
     // names are never shown, spelling is fixed, duplicates are hidden
     // (display only; landing pages, tracking and orders are untouched).
-    $cleanOfferTitle = static function (string $title, string $filename): string {
+    $isJsKidsOffers = $activeTenantId === 3;
+    $cleanOfferTitle = static function (string $title, string $filename) use ($isJsKidsOffers): string {
         $t = trim($title);
         $low = mb_strtolower($t . ' ' . $filename, 'UTF-8');
         if (str_contains($low, 'button-diaper') || str_contains($low, 'button diaper')) return 'বাটন ডায়পার (ধোয়া যায়, আবার ব্যবহারযোগ্য)';
@@ -82,7 +83,7 @@ if ($isMistyOffers) {
         if (str_contains($low, 'katha') || str_contains($low, 'কাঁথা')) return 'বেবি নকশী কাঁথা কম্বো';
         if (str_contains($low, 'blanket')) return 'বেবি ব্ল্যাংকেট';
         if (str_contains($low, 'head guard')) return 'Head Guard নবজাতক বালিশ';
-        if (str_contains($low, 'pellow') || str_contains($low, 'pillow')) return 'সরিষা বালিশ';
+        if (str_contains($low, 'pellow') || str_contains($low, 'pillow') || str_contains($low, 'balis') || str_contains($low, 'বালিশ')) return 'সরিষা বালিশ';
         if (str_contains($low, 'waterproof') && (str_contains($low, 'bedsheet') || str_contains($low, 'bed sheet'))) return 'ওয়াটারপ্রুফ বেডশিট';
         if (str_contains($low, 'bed shit') || str_contains($low, 'bed sheet') || str_contains($low, 'bedsheet')) return 'বেডশিট';
         if (str_contains($low, 'intelligence') || str_contains($low, 'iqra') || str_contains($low, 'book')) return 'ইন্টেলিজেন্স বুক কম্বো';
@@ -90,6 +91,10 @@ if ($isMistyOffers) {
         if (str_contains($low, 'hair')) return 'হেয়ার অয়েল';
         if (str_contains($low, 'piles')) return 'Piles Care';
         if (str_contains($low, 'moslin') || str_contains($low, 'muslin')) return 'মসলিন কাপড়ের পণ্য';
+        // JS Kids Mart: internal campaign names (SUKDEB/ARIYAN/COPY/ROUTER/
+        // DOBLE/PELLOW…) are never shown; no keyword match means the
+        // neutral label, not the raw internal title.
+        if ($isJsKidsOffers) return 'স্পেশাল অফার';
         $t = str_ireplace(['Pellow','Merun','Bost','Bed Shit'], ['Pillow','Maroon','Boost','Bed Sheet'], $t);
         $t = preg_replace('/\b(BIPRO|RANA|SHUVO|HURAYRA|HASIBUL|RABEYA|JANIS|MAYA MONI|MAYAMONI|TIKTOK|AR FASHION|HEALTH)\b/i', '', $t);
         $t = trim(preg_replace('/[-_\s]+/', ' ', (string)$t));
@@ -155,9 +160,17 @@ if ($isMistyOffers) {
         // Keep the cheapest card (its link and price match); on a tie prefer
         // the most reliable price source. A priceless duplicate of the same
         // product is thus replaced by its priced sibling, never shown blank.
-        usort($priced, static fn(array $a, array $b): int =>
-            [(float)$a['display_price'], (int)$a['_price_rank']]
-            <=> [(float)$b['display_price'], (int)$b['_price_rank']]);
+        // JS Kids Mart: a "copy" file never wins over the original file.
+        if ($isJsKidsOffers) {
+            $isCopyFile = static fn(array $c): int => str_contains(mb_strtolower((string)($c['filename'] ?? ''), 'UTF-8'), 'copy') ? 1 : 0;
+            usort($priced, static fn(array $a, array $b): int =>
+                [$isCopyFile($a), (float)$a['display_price'], (int)$a['_price_rank']]
+                <=> [$isCopyFile($b), (float)$b['display_price'], (int)$b['_price_rank']]);
+        } else {
+            usort($priced, static fn(array $a, array $b): int =>
+                [(float)$a['display_price'], (int)$a['_price_rank']]
+                <=> [(float)$b['display_price'], (int)$b['_price_rank']]);
+        }
         $best = $priced[0];
         unset($best['_price_rank']);
         $cleanPages[] = $best;
