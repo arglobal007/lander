@@ -51,7 +51,7 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
     
     <!-- Premium Double Guard Super Highlight Badge -->
     <div class="inline-flex items-center gap-2 dlg-hero-badge text-white text-xs sm:text-sm font-black px-5 py-2 rounded-full shadow-lg border border-purple-400/40 animate-pulse" style="background: linear-gradient(135deg, #6b21a8, #4338ca) !important; color: #ffffff !important;">
-      <i class="fa-solid fa-shield-halved text-yellow-300 text-base"></i> স্পেশাল 3D ডাবল লিকেজ গার্ড — সাইড দিয়ে প্রস্রাব লিক করার কোনো সুযোগ নেই!
+      <i class="fa-solid fa-shield-halved text-yellow-300 text-base"></i> <?= $__ayanHost ? 'স্পেশাল 3D ডাবল লিকেজ গার্ড — সাইড লিকেজ কমাতে সাহায্য করে' : 'স্পেশাল 3D ডাবল লিকেজ গার্ড — সাইড দিয়ে প্রস্রাব লিক করার কোনো সুযোগ নেই!' ?>
     </div>
 
     <h1 class="text-3xl sm:text-5xl font-black text-gray-950 leading-tight">

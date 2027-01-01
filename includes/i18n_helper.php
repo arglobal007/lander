@@ -22,6 +22,16 @@ if (!function_exists('lander_current_lang')) {
     }
 }
 
+if (!function_exists('lander_is_ayan_host')) {
+    /** Ayan Shop (tenant 6) storefront host check. */
+    function lander_is_ayan_host(): bool
+    {
+        $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+        $host = preg_replace('/:\d+$/', '', $host) ?? $host;
+        return in_array($host, ['ayanbrand.com', 'www.ayanbrand.com'], true);
+    }
+}
+
 if (!function_exists('lander_t')) {
     /**
      * Bilingual text selector.
@@ -29,6 +39,12 @@ if (!function_exists('lander_t')) {
      */
     function lander_t(string $key, string $en, string $bn): string
     {
+        // Ayan Shop: category vocabulary is always Bangla, even when the
+        // storefront language toggle is on English.
+        if (lander_is_ayan_host()) {
+            if ($key === 'all_products' || $key === 'all') return 'সব পণ্য';
+            if ($key === 'view_all_products') return 'সব পণ্য দেখুন';
+        }
         return lander_current_lang() === 'bn' ? $bn : $en;
     }
 }
@@ -49,6 +65,23 @@ if (!function_exists('lander_translate_category')) {
      */
     function lander_translate_category(string $catName): string
     {
+        if (lander_is_ayan_host()) {
+            // Ayan Shop (tenant 6): one Bangla category vocabulary on
+            // nav, filter, breadcrumb and cards, whatever the source
+            // label or language toggle says.
+            static $ayanCategoryMap = [
+                'Diapers' => 'ডায়াপার', 'Diaper' => 'ডায়াপার',
+                'ডায়াপার' => 'ডায়াপার', 'ডায়পার' => 'ডায়াপার', 'ডায়পার' => 'ডায়াপার',
+                'Handmade Katha' => 'নকশী কাঁথা', 'Handmade Nakshi Katha' => 'নকশী কাঁথা',
+                'Baby Nakshi Katha' => 'নকশী কাঁথা', 'বেবি নকশিকাঁথা' => 'নকশী কাঁথা',
+                'Baby Items' => 'বাচ্চাদের পণ্য', 'Baby Item' => 'বাচ্চাদের পণ্য',
+                'All Products' => 'সব পণ্য', 'All' => 'সব পণ্য',
+                'সকল পণ্য' => 'সব পণ্য', 'সব প্রোডাক্ট' => 'সব পণ্য', 'সব' => 'সব পণ্য',
+                'Baby Pillows' => 'সরিষা বালিশ', 'বেবি পিলো' => 'সরিষা বালিশ',
+            ];
+            $trimmedAyan = trim($catName);
+            return $ayanCategoryMap[$trimmedAyan] ?? $trimmedAyan;
+        }
         if (lander_current_lang() === 'bn') {
             return $catName;
         }
@@ -87,6 +120,9 @@ if (!function_exists('lander_translate_badge')) {
     {
         if ($badge === null || trim($badge) === '') {
             return '';
+        }
+        if (lander_is_ayan_host()) {
+            return trim($badge);
         }
         if (lander_current_lang() === 'bn') {
             return $badge;

@@ -22,7 +22,7 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
         ৩D ডাবল লিকেজ গার্ডের <span class="dlg-gradient-title font-extrabold" style="color: #6b21a8; background: linear-gradient(135deg, #6b21a8, #db2777); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">বিশেষ প্রযুক্তি</span>
       </h2>
       <p class="text-xs sm:text-sm text-gray-600 font-medium">
-        বাচ্চা কাত হয়ে বা পাশ ফিরে শুলেও প্রস্রাব ড্রপ লিক হতে পারে না
+        <?= $__ayanHost ? 'বাচ্চা কাত হয়ে বা পাশ ফিরে শুলেও সাইড লিকেজ কমাতে সাহায্য করে' : 'বাচ্চা কাত হয়ে বা পাশ ফিরে শুলেও প্রস্রাব ড্রপ লিক হতে পারে না' ?>
       </p>
     </div>
 
@@ -39,7 +39,7 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
           দুই পাশে খাড়া ইলাস্টিক ওয়াল (Gussets)
         </h3>
         <p class="text-xs sm:text-sm text-purple-200 leading-relaxed font-medium">
-          সাধারণ ডায়াপারে বাচ্চা পাশ ফিরলে সাইড দিয়ে প্রস্রাব লিক হওয়ার সম্ভাবনা থাকে। কিন্তু আমাদের ডাবল লিকেজ গার্ডে ডায়াপারের ভেতরে আলাদা খাড়া ৩D ইলাস্টিক ওয়াল থাকায় ড্রপ লিক হওয়ার কোনো সুযোগ নেই!
+          <?= $__ayanHost ? 'সাধারণ ডায়াপারে বাচ্চা পাশ ফিরলে সাইড দিয়ে প্রস্রাব লিক হওয়ার সম্ভাবনা থাকে। ডাবল লিকেজ গার্ডে ডায়াপারের ভেতরে আলাদা খাড়া ৩D ইলাস্টিক ওয়াল থাকায় সাইড লিকেজ অনেকটাই কমাতে সাহায্য করে।' : 'সাধারণ ডায়াপারে বাচ্চা পাশ ফিরলে সাইড দিয়ে প্রস্রাব লিক হওয়ার সম্ভাবনা থাকে। কিন্তু আমাদের ডাবল লিকেজ গার্ডে ডায়াপারের ভেতরে আলাদা খাড়া ৩D ইলাস্টিক ওয়াল থাকায় ড্রপ লিক হওয়ার কোনো সুযোগ নেই!' ?>
         </p>
         <div class="grid grid-cols-2 gap-2.5 pt-1 text-xs font-bold">
           <div class="bg-purple-800/80 p-2.5 rounded-xl border border-purple-600 flex items-center gap-2">
@@ -121,7 +121,7 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
           <ul class="space-y-2.5 text-xs text-gray-800 pt-1 font-semibold">
             <li class="flex items-start gap-2">
               <i class="fa-solid fa-shield-halved text-purple-600 mt-0.5 shrink-0"></i>
-              <span><strong>দ্বিগুণ ৩ডি ব্যারিয়ার:</strong> ভেতরে ডাবল ইলাস্টিক ওয়াল থাকায় জিরো সাইড লিক!</span>
+              <span><strong>দ্বিগুণ ৩ডি ব্যারিয়ার:</strong> <?= $__ayanHost ? 'ভেতরে ডাবল ইলাস্টিক ওয়াল সাইড লিকেজ কমাতে সাহায্য করে।' : 'ভেতরে ডাবল ইলাস্টিক ওয়াল থাকায় জিরো সাইড লিক!' ?></span>
             </li>
             <li class="flex items-start gap-2">
               <i class="fa-solid fa-layer-group text-purple-600 mt-0.5 shrink-0"></i>

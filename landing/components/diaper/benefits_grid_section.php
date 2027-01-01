@@ -3,9 +3,10 @@
  * Diaper Landing: 6-Benefit Cards Grid Component
  * Matches high-trust 3D benefits cards with checkmark icons
  */
+$__ayanHost = in_array(strtolower((string)($_SERVER['HTTP_HOST'] ?? '')), ['ayanbrand.com', 'www.ayanbrand.com'], true);
 $benefitsList = [
     '১০০% নরম ও স্কিন-ফ্রেন্ডলি সুতি ফেব্রিক · র‍্যাশ ফ্রি',
-    'ট্রিপল ওয়াটারপ্রুফ ব্যারিয়ার · ০% লিক গ্যারান্টি',
+    $__ayanHost ? 'ট্রিপল ওয়াটারপ্রুফ ব্যারিয়ার · লিকেজ কমাতে সাহায্য করে' : 'ট্রিপল ওয়াটারপ্রুফ ব্যারিয়ার · ০% লিক গ্যারান্টি',
     'সহজে ধোয়া যায় ও দ্রুত শুকায় · ২০০+ বার ব্যবহারযোগ্য',
     'প্রতি মাসে ডায়াপারে হাজার হাজার টাকার সাশ্রয়',
     '০ থেকে ৩ বছর পর্যন্ত অ্যাডজাস্টেবল স্ন্যাপ বাটন',

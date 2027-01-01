@@ -3,6 +3,7 @@
  * Diaper Landing: Split Hero Section Component
  * Mobile-First Above-The-Fold Product Photography with Real-time Print Switcher
  */
+$__ayanHost = in_array(strtolower((string)($_SERVER['HTTP_HOST'] ?? '')), ['ayanbrand.com', 'www.ayanbrand.com'], true);
 $heroVariants = [
     ['img' => 'media_20251119_013140_bfeade39.jpg', 'name' => 'কম্বো প্যাক'],
     ['img' => 'media_20251119_013047_06d609f0.jpg', 'name' => 'প্রিন্ট ১'],
@@ -97,7 +98,7 @@ $mainHeroImg = (!empty($assetBase) ? $assetBase : '') . '/storage/uploads/media/
           </div>
           <div class="flex items-center gap-2 bg-white/80 backdrop-blur p-2.5 rounded-xl border border-gray-100 shadow-2xs">
             <i class="fa-solid fa-circle-check text-green-600 text-base"></i>
-            <span>ট্রিপল ওয়াটারপ্রুফ · ০% লিক গ্যারান্টি</span>
+            <span><?= $__ayanHost ? 'ট্রিপল ওয়াটারপ্রুফ · লিকেজ কমাতে সাহায্য করে' : 'ট্রিপল ওয়াটারপ্রুফ · ০% লিক গ্যারান্টি' ?></span>
           </div>
           <div class="flex items-center gap-2 bg-white/80 backdrop-blur p-2.5 rounded-xl border border-gray-100 shadow-2xs">
             <i class="fa-solid fa-circle-check text-green-600 text-base"></i>

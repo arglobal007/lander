@@ -57,7 +57,7 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
       <p class="text-sm sm:text-base text-gray-600">বাচ্চার ওজন বাড়লেও নতুন ডায়াপার কিনতে হবে না — একই ডায়াপার ০ থেকে ৩ বছর পর্যন্ত চলবে!</p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 <?= $__ayanHost ? 'lg:grid-cols-5' : '' ?> gap-6">
       <!-- Step S -->
       <div class="bg-white p-6 rounded-2xl border-2 border-emerald-300 shadow-sm text-center space-y-3 relative">
         <span class="inline-block bg-emerald-600 text-white text-xs font-extrabold px-3 py-1 rounded-full">S সাইজ (০–৬ মাস)</span>
@@ -84,6 +84,25 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
           বাটন সম্পূর্ণ ছেড়ে দিলে ডায়াপারটি বড় হয়ে যাবে। ১১ থেকে ১৫+ কেজি ওজনের শিশুদের জন্য সহজে ফিট হয়।
         </p>
       </div>
+      <?php if ($__ayanHost): ?>
+      <!-- Step XL (Ayan guide matches ayan-normal-diaper.php) -->
+      <div class="bg-white p-6 rounded-2xl border-2 border-amber-300 shadow-sm text-center space-y-3 relative">
+        <span class="inline-block bg-amber-600 text-white text-xs font-extrabold px-3 py-1 rounded-full">XL সাইজ (২–৩+ বছর)</span>
+        <h4 class="text-lg font-bold text-gray-900">আরও বড় সাইজ</h4>
+        <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+          বাটন সম্পূর্ণ ছেড়ে সবচেয়ে বড় করে নিন। ১২ থেকে ১৬ কেজি ওজনের বাচ্চার জন্য উপযোগী।
+        </p>
+      </div>
+
+      <!-- Step XXL -->
+      <div class="bg-white p-6 rounded-2xl border-2 border-rose-300 shadow-sm text-center space-y-3 relative">
+        <span class="inline-block bg-rose-600 text-white text-xs font-extrabold px-3 py-1 rounded-full">XXL সাইজ (৩+ বছর)</span>
+        <h4 class="text-lg font-bold text-gray-900">সবচেয়ে বড় সাইজ</h4>
+        <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+          ১৬+ কেজি ওজনের বাচ্চার জন্য। অর্ডারের পর সাপোর্ট টিম কল করে বয়স ও ওজন নিশ্চিত করে সঠিক সাইজ পাঠিয়ে দেবে।
+        </p>
+      </div>
+      <?php endif; ?>
     </div>
   </div>
 </section>

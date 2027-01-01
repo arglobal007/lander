@@ -334,6 +334,19 @@ if ($isMistyOffers) {
             unset($card);
         }
     } catch (Throwable $_) {}
+    if ($activeTenantId === 6) {
+        // Ayan Shop: the linked DB image for the sorisa balish landing
+        // is a baby swim-ring photo. Always show the real mustard
+        // pillow photo (same image shop product 131 uses).
+        foreach ($landingPages as &$ayanCard) {
+            $ayanCardFn = strtolower(basename((string)($ayanCard['filename'] ?? '')));
+            if (str_contains($ayanCardFn, 'pellow') || str_contains($ayanCardFn, 'pillow')
+                || ($ayanCard['display_title'] ?? '') === 'সরিষা বালিশ') {
+                $ayanCard['display_image'] = 'https://ayanbrand.com/storage/uploads/media/media_20260314_051641_cc173a77.jpeg';
+            }
+        }
+        unset($ayanCard);
+    }
 }
 ?>
 <!DOCTYPE html>

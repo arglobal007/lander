@@ -9,6 +9,14 @@
     'use strict';
 
     var STORAGE_KEY = '_kb_panel_lang';
+    var IS_AYAN_HOST = ['ayanbrand.com', 'www.ayanbrand.com'].indexOf(window.location.hostname.toLowerCase()) !== -1;
+    var AYAN_CATEGORY_BN = {
+        'Diapers': 'ডায়াপার', 'Diaper': 'ডায়াপার', 'ডায়াপার': 'ডায়াপার', 'ডায়াপার': 'ডায়াপার', 'ডায়পার': 'ডায়াপার', 'ডায়পার': 'ডায়াপার',
+        'Handmade Katha': 'নকশী কাঁথা', 'Handmade Nakshi Katha': 'নকশী কাঁথা', 'Baby Nakshi Katha': 'নকশী কাঁথা', 'নকশী কাঁথা': 'নকশী কাঁথা',
+        'Baby Items': 'বাচ্চাদের পণ্য', 'বাচ্চাদের পণ্য': 'বাচ্চাদের পণ্য',
+        'All Products': 'সব পণ্য', 'All': 'সব পণ্য', 'সকল পণ্য': 'সব পণ্য', 'সব প্রোডাক্ট': 'সব পণ্য', 'সব': 'সব পণ্য',
+        'সরিষা বালিশ': 'সরিষা বালিশ', 'Baby Pillows': 'সরিষা বালিশ'
+    };
     var COOKIE_KEY = '_kb_lang';
 
     // Compact Dual-Language Dictionary: [0: English (Strict Default), 1: বাংলা]
@@ -178,6 +186,15 @@
         ].forEach(([sel, getK, dict, prop]) => {
             document.querySelectorAll(sel).forEach(el => {
                 var k = getK(el);
+                // Ayan Shop (tenant 6): categories stay Bangla on nav,
+                // filter, breadcrumb and cards even in English mode.
+                if (IS_AYAN_HOST && dict === categoryTranslations) {
+                    if (AYAN_CATEGORY_BN[k]) el[prop] = AYAN_CATEGORY_BN[k];
+                    return;
+                }
+                if (IS_AYAN_HOST && dict === badgeTranslations) return;
+                if (IS_AYAN_HOST && (k === 'all_products' || k === 'all')) { el[prop] = 'সব পণ্য'; return; }
+                if (IS_AYAN_HOST && k === 'view_all_products') { el[prop] = 'সব পণ্য দেখুন'; return; }
                 if (dict[k]?.[idx]) el[prop] = dict[k][idx];
             });
         });
