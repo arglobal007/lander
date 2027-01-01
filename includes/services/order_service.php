@@ -196,6 +196,10 @@ if (!function_exists('kintecay_create_order')) {
         if ($thana !== '') $locParts[] = "থানা: " . $thana;
         $fullAddress = (!empty($locParts) ? implode(', ', $locParts) . "\n" : '') . $address . ($note !== '' ? "\nনোট: " . $note : '');
 
+        // Set once the orders row exists: from that point the customer must
+        // always see success, never an error that invites a duplicate order.
+        $createdOrderId = 0;
+        $createdOrderNumber = '';
         try {
             $pdo = function_exists('baby_katha_db') ? baby_katha_db() : null;
             if ($pdo instanceof PDO) {
@@ -245,7 +249,9 @@ if (!function_exists('kintecay_create_order')) {
                 ]);
 
                 $orderId = (int)$pdo->lastInsertId();
+                $createdOrderId = $orderId;
                 $orderNumber = 'AR-' . $orderId;
+                $createdOrderNumber = $orderNumber;
                 $pdo->prepare('UPDATE orders SET order_number = ? WHERE id = ?')->execute([$orderNumber, $orderId]);
 
                 if ($email !== '') {
@@ -277,17 +283,15 @@ if (!function_exists('kintecay_create_order')) {
                     } catch (Throwable $oaEx) {}
                 }
 
-                $pdo->commit();
+                // No beginTransaction() is opened in this flow, so an
+                // unconditional commit() throws "There is no active
+                // transaction" AFTER the order row is saved — the customer
+                // then saw an error and could resubmit a duplicate.
+                if ($pdo->inTransaction()) {
+                    $pdo->commit();
+                }
 
-                try {
-                    require_once __DIR__ . '/abandoned_cart_service.php';
-                    AbandonedCartService::markAsRecovered($pdo, $phone, $orderId, (int)$currTenant);
-                } catch (Throwable) {}
-
-                // Post-Order Intelligence & Fraud Radars
-                require_once __DIR__ . '/order_post_processor.php';
-                OrderPostProcessor::handle($pdo, $orderId, $phone, $name, $address, (float)$total, $appliedCouponCode, $customer, $currTenant);
-
+                // Thank-you/Purchase data first: nothing below may block it.
                 $_SESSION['thank_you_data'] = [
                     'order_id' => $orderId, 'order_number' => $orderNumber, 'full_name' => $name, 'phone' => $phone, 'email' => $email,
                     'address' => $address, 'shipping_label' => 'ক্যাশ অন ডেলিভারি (হোম ডেলিভারি)',
@@ -296,13 +300,43 @@ if (!function_exists('kintecay_create_order')) {
                     'source_filename' => $source, 'access_token' => $accessToken,
                 ];
 
+                try {
+                    require_once __DIR__ . '/abandoned_cart_service.php';
+                    AbandonedCartService::markAsRecovered($pdo, $phone, $orderId, (int)$currTenant);
+                } catch (Throwable) {}
+
+                // Post-Order Intelligence & Fraud Radars (non-critical:
+                // a failure here must never turn a saved order into an
+                // error shown to the customer).
+                try {
+                    require_once __DIR__ . '/order_post_processor.php';
+                    OrderPostProcessor::handle($pdo, $orderId, $phone, $name, $address, (float)$total, $appliedCouponCode, $customer, $currTenant);
+                } catch (Throwable $postEx) {
+                    error_log('[kintecay_create_order] Post-processor failed for order ' . $orderId . ': ' . $postEx->getMessage());
+                }
+
                 return ['success' => true, 'order_id' => $orderId, 'order_number' => $orderNumber, 'access_token' => $accessToken];
             }
         } catch (Throwable $e) {
+            error_log('[kintecay_create_order] Error: ' . $e->getMessage());
+            if ($createdOrderId > 0) {
+                // The order row already exists; reporting failure would
+                // invite a duplicate. Log loudly and show success.
+                error_log('[kintecay_create_order] Post-insert failure after order ' . $createdOrderId . ' was created; returning success to avoid duplicate.');
+                if (empty($_SESSION['thank_you_data'])) {
+                    $_SESSION['thank_you_data'] = [
+                        'order_id' => $createdOrderId, 'order_number' => $createdOrderNumber, 'full_name' => $name, 'phone' => $phone, 'email' => $email,
+                        'address' => $address, 'shipping_label' => 'ক্যাশ অন ডেলিভারি (হোম ডেলিভারি)',
+                        'products' => $formattedItems ?? [], 'subtotal' => $subtotal, 'shipping_charge' => $shippingCharge,
+                        'discount_amount' => $discountAmount, 'coupon_code' => $appliedCouponCode, 'total' => $total,
+                        'source_filename' => $source, 'access_token' => $accessToken,
+                    ];
+                }
+                return ['success' => true, 'order_id' => $createdOrderId, 'order_number' => $createdOrderNumber, 'access_token' => $accessToken];
+            }
             if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
                 $pdo->rollBack();
             }
-            error_log('[kintecay_create_order] Error: ' . $e->getMessage());
         }
 
         return ['success' => false, 'error' => 'অর্ডার প্রক্রিয়াকরণে ত্রুটি হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।'];
