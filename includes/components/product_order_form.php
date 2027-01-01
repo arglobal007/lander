@@ -91,7 +91,7 @@ if (!empty($isOutOfStock)) {
         </div>
 
         <!-- 1b. Email (optional, for order updates) -->
-        <div><label for="order_customer_email" class="block text-xs font-bold text-neutral-700 uppercase mb-1">ইমেইল <span class="text-neutral-400 font-normal normal-case">(ঐচ্ছিক)</span></label><input type="email" id="order_customer_email" name="customer_email" autocomplete="email" inputmode="email" placeholder="example@gmail.com" class="w-full h-11 px-3.5 rounded-xl border border-neutral-300 bg-white text-sm focus:border-rose-500 focus:ring-2 focus:ring-rose-200 outline-none transition font-medium" /></div>
+        <div><label for="order_customer_email" class="block text-xs font-bold text-neutral-700 uppercase mb-1"><?php if ($__orderFormTenantId === 6): ?><span>ইমেইল (ঐচ্ছিক)</span><?php else: ?>ইমেইল <span class="text-neutral-400 font-normal normal-case">(ঐচ্ছিক)</span><?php endif; ?></label><input type="email" id="order_customer_email" name="customer_email" autocomplete="email" inputmode="email" placeholder="example@gmail.com" class="w-full h-11 px-3.5 rounded-xl border border-neutral-300 bg-white text-sm focus:border-rose-500 focus:ring-2 focus:ring-rose-200 outline-none transition font-medium" /></div>
 
         <!-- 2. District & Thana Cascading -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -111,7 +111,7 @@ if (!empty($isOutOfStock)) {
                 <span class="flex items-center gap-1.5"><i class="fa-solid fa-ticket text-rose-500"></i> <span data-i18n="have_coupon"><?= lander_t('have_coupon', 'Have a discount coupon?', 'ডিসকাউন্ট কুপন কোড আছে?') ?></span></span>
             </div>
             <div class="flex gap-2">
-                <input type="text" id="coupon_input" aria-label="ডিসকাউন্ট কুপন কোড" placeholder="<?= htmlspecialchars(lander_t('coupon_ph', 'Coupon code (e.g. EID100)', 'কুপন কোড (যেমন: EID100)')) ?>" data-i18n-placeholder="coupon_ph" class="flex-1 h-10 px-3 rounded-xl border border-neutral-300 uppercase text-xs font-bold font-mono focus:border-rose-500 outline-none" />
+                <input type="text" id="coupon_input" aria-label="ডিসকাউন্ট কুপন কোড" placeholder="<?= $__orderFormTenantId === 6 ? 'কুপন কোড থাকলে এখানে লিখুন' : htmlspecialchars(lander_t('coupon_ph', 'Coupon code (e.g. EID100)', 'কুপন কোড (যেমন: EID100)')) ?>"<?= $__orderFormTenantId === 6 ? '' : ' data-i18n-placeholder="coupon_ph"' ?> class="flex-1 h-10 px-3 rounded-xl border border-neutral-300 uppercase text-xs font-bold font-mono focus:border-rose-500 outline-none" />
                 <button type="button" id="apply_coupon_btn" class="h-10 px-4 bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold rounded-xl transition flex items-center gap-1 cursor-pointer">
                     <span data-i18n="apply_coupon"><?= lander_t('apply_coupon', 'Apply', 'প্রয়োগ করুন') ?></span>
                 </button>

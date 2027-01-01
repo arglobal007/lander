@@ -5,6 +5,7 @@
  * FAANG Modular Architecture (< 220 lines, Rule 3 Compliant)
  */
 declare(strict_types=1);
+$__ayanHost = in_array(strtolower((string)($_SERVER['HTTP_HOST'] ?? '')), ['ayanbrand.com', 'www.ayanbrand.com'], true);
 
 $supportPhone = $supportPhone ?? '01836-291136';
 $supportPhoneRaw = preg_replace('/[^0-9]/', '', $supportPhone);
@@ -84,7 +85,7 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
         <img src="<?php echo $assetBase; ?>/assets/images/button_diaper/bundle_3doubleguard_9pads.jpg" alt="প্রিমিয়াম ডাবল লিকেজ গার্ড বাটন ডায়াপার" class="w-full rounded-2xl object-cover shadow-sm"/>
         <div class="mt-3 p-3 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-xl border border-purple-200 text-center">
           <p class="text-xs sm:text-sm text-purple-950 font-black flex items-center justify-center gap-2">
-            <i class="fa-solid fa-circle-check text-purple-600 text-base"></i> দুই পাশের ইলাস্টিক বেরিয়ার সাইড লিকেজ শতভাগ আটকে দেয়!
+            <i class="fa-solid fa-circle-check text-purple-600 text-base"></i> <?= $__ayanHost ? 'দুই পাশের ইলাস্টিক ব্যারিয়ার সাইড লিকেজ কমাতে সাহায্য করে' : 'দুই পাশের ইলাস্টিক বেরিয়ার সাইড লিকেজ শতভাগ আটকে দেয়!' ?>
           </p>
         </div>
       </div>

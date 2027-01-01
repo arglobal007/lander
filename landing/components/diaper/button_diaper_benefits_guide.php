@@ -4,6 +4,7 @@
  * FAANG Modular Architecture (< 240 lines, Rule 3 Compliant)
  */
 declare(strict_types=1);
+$__ayanHost = in_array(strtolower((string)($_SERVER['HTTP_HOST'] ?? '')), ['ayanbrand.com', 'www.ayanbrand.com'], true);
 
 $supportPhone = $supportPhone ?? '01836-291136';
 $supportPhoneRaw = preg_replace('/[^0-9]/', '', $supportPhone);
@@ -122,7 +123,7 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
       <div class="p-5 bg-emerald-50/60 rounded-2xl border border-emerald-200 flex gap-4 items-start">
         <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 text-2xl shadow-sm">🍄</div>
         <div class="space-y-1">
-          <h3 class="text-base font-bold text-gray-900">১০০% কেমিক্যাল মুক্ত</h3>
+          <h3 class="text-base font-bold text-gray-900"><?= $__ayanHost ? 'কেমিক্যালমুক্ত উপকরণে তৈরি' : '১০০% কেমিক্যাল মুক্ত' ?></h3>
           <p class="text-xs text-gray-600">কোনো ক্ষতিকারক জেল বা সিন্থেটিক উপাদান নেই, বাচ্চার নরম ত্বকে র‍্যাশ হবে না।</p>
         </div>
       </div>
@@ -154,7 +155,7 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
       <div class="p-5 bg-rose-50/60 rounded-2xl border border-rose-200 flex gap-4 items-start">
         <div class="w-12 h-12 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 text-2xl shadow-sm">🛡️</div>
         <div class="space-y-1">
-          <h3 class="text-base font-bold text-gray-900">লিক-প্রুফ ইলাস্টিক ফিটিং</h3>
+          <h3 class="text-base font-bold text-gray-900"><?= $__ayanHost ? 'লিকেজ-রোধী ইলাস্টিক ফিটিং' : 'লিক-প্রুফ ইলাস্টিক ফিটিং' ?></h3>
           <p class="text-xs text-gray-600">নরম ইলাস্টিক গ্রিপ থাকায় সাইড দিয়ে লিক হওয়া প্রতিরোধ করে এবং বেবির উরুতে দাগ পড়ে না।</p>
         </div>
       </div>

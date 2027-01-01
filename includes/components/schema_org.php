@@ -18,9 +18,10 @@ if (!isset($store) || !is_array($store)) {
 $schemaTenantId = (int)($store['id'] ?? 0);
 $schemaHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
 $schemaIsJsKids = $schemaTenantId === 3 || $schemaHost === 'jskidsmart.com' || $schemaHost === 'www.jskidsmart.com';
-$storeDomain = !empty($store['domain']) ? (string)$store['domain'] : ($schemaIsJsKids ? 'jskidsmart.com' : 'khajurabazar.store');
-$storeName = !empty($store['name']) ? (string)$store['name'] : ($schemaIsJsKids ? 'JS Kids Mart' : 'KhajuraBazar');
-$storePhone = !empty($store['phone']) ? (string)$store['phone'] : ($schemaIsJsKids ? '01344054883' : '01836291136');
+$schemaIsAyan = $schemaTenantId === 6 || $schemaHost === 'ayanbrand.com' || $schemaHost === 'www.ayanbrand.com';
+$storeDomain = !empty($store['domain']) ? (string)$store['domain'] : ($schemaIsAyan ? 'ayanbrand.com' : ($schemaIsJsKids ? 'jskidsmart.com' : 'khajurabazar.store'));
+$storeName = !empty($store['name']) ? (string)$store['name'] : ($schemaIsAyan ? 'Ayan Shop' : ($schemaIsJsKids ? 'JS Kids Mart' : 'KhajuraBazar'));
+$storePhone = !empty($store['phone']) ? (string)$store['phone'] : ($schemaIsAyan ? '01763181123' : ($schemaIsJsKids ? '01344054883' : '01836291136'));
 $schemaUrl = 'https://' . htmlspecialchars($storeDomain, ENT_QUOTES, 'UTF-8');
 
 $schemaData = [
@@ -61,7 +62,7 @@ if (isset($product) && is_array($product) && !empty($product['id'])) {
     $productRating = !empty($product['rating']) ? (float)$product['rating'] : 4.9;
     $productReviewCount = !empty($product['reviews_count']) ? (int)$product['reviews_count'] : 48;
 
-    $schemaIsMisty = function_exists('baby_katha_current_tenant_id') && in_array((int)baby_katha_current_tenant_id(), [2, 3, 5], true);
+    $schemaIsMisty = function_exists('baby_katha_current_tenant_id') && in_array((int)baby_katha_current_tenant_id(), [2, 3, 5, 6], true);
     $productSchema = [
         '@type' => 'Product',
         '@id' => $schemaUrl . '/product.php?id=' . $product['id'] . '#product',

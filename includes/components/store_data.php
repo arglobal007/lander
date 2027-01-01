@@ -15,7 +15,7 @@ if (!function_exists('kintecay_format_product')) {
     {
         $price = (float)$p['price'];
         $prodTenantId = (int)($p['tenant_id'] ?? 0);
-        $isMisty = in_array($prodTenantId, [2, 3, 5], true);
+        $isMisty = in_array($prodTenantId, [2, 3, 5, 6], true);
         $regPrice = !empty($p['buying_price']) && (float)$p['buying_price'] > 0 ? round($price * 1.35) : round($price * 1.25);
         // Tenants 2 (Misty Rani), 3 (JS Kids Mart) & 5 (Maya Moni): no invented regular
         // price/discount/rating. Only an explicit DB regular_price above
@@ -104,8 +104,20 @@ if (!function_exists('kintecay_format_product')) {
             if ($ayanSpecs !== '' && !str_contains($description, $ayanSpecs)) {
                 $description = trim($description . ' ' . $ayanSpecs);
             }
+            // One spelling on every Ayan surface: ডায়াপার.
+            $displayTitle = str_replace(['ডায়াপার', 'ডায়পার', 'ডায়পার'], 'ডায়াপার', $displayTitle);
         }
         $catVal = !empty($p['category']) ? (string)$p['category'] : 'বাচ্চাদের পণ্য';
+        if ($prodTenantId === 6) {
+            // Ayan Shop: one category vocabulary everywhere (nav, filter,
+            // breadcrumb) derived from the product title; ids match
+            // kintecay_categories() for tenant 6.
+            $t6Title = mb_strtolower((string)($p['name'] ?? ''), 'UTF-8');
+            if (str_contains($t6Title, 'কাঁথা') || str_contains($t6Title, 'katha')) $catVal = 'নকশী কাঁথা';
+            elseif (str_contains($t6Title, 'বালিশ') || str_contains($t6Title, 'pillow') || str_contains($t6Title, 'pellow')) $catVal = 'সরিষা বালিশ';
+            elseif (str_contains($t6Title, 'ডায়াপার') || str_contains($t6Title, 'ডায়াপার') || str_contains($t6Title, 'ডায়পার') || str_contains($t6Title, 'diaper') || str_contains($t6Title, 'প্যাড')) $catVal = 'ডায়াপার';
+            else $catVal = 'বাচ্চাদের পণ্য';
+        }
         if ($prodTenantId === 3) {
             // JS Kids Mart: DB category only says ডায়াপার; derive the real
             // category from the product title so কাঁথা/বালিশ/blanket show up

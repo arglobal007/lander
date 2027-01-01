@@ -5,6 +5,7 @@
  * FAANG Modular Architecture (< 160 lines, Rule 3 Compliant)
  */
 declare(strict_types=1);
+$__ayanHost = in_array(strtolower((string)($_SERVER['HTTP_HOST'] ?? '')), ['ayanbrand.com', 'www.ayanbrand.com'], true);
 
 $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
 ?>
@@ -47,7 +48,7 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
           </div>
           <div class="bg-purple-800/80 p-2.5 rounded-xl border border-purple-600 flex items-center gap-2">
             <span class="text-yellow-300 text-base">🛡️</span>
-            <span>১০০% সাইড লিক-প্রুফ</span>
+            <span><?= $__ayanHost ? 'সাইড লিকেজ কমাতে সাহায্য করে' : '১০০% সাইড লিক-প্রুফ' ?></span>
           </div>
         </div>
       </div>

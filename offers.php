@@ -31,7 +31,7 @@ $storeName = $store['name'] ?? 'Online Shop';
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 
 $landingPages = [];
-$isMistyOffers = in_array($activeTenantId, [2, 3, 5], true);
+$isMistyOffers = in_array($activeTenantId, [2, 3, 5, 6], true);
 try {
     $pdo = baby_katha_db();
     if ($isMistyOffers) {
@@ -179,6 +179,25 @@ if ($isMistyOffers) {
             || preg_match('/([\d,]{3,})\s*(?:৳|টাকা|tk\.?)/iu', $rawTitle, $m)) {
             $price = (float)str_replace(',', '', $m[1]); $priceRank = 2;
         }
+        if ($activeTenantId === 6) {
+            // Ayan Shop: canonical starting prices (user-confirmed) win
+            // over any linked DB price, so the card never disagrees with
+            // the landing page. Unknown landings keep the generic rules.
+            $ayanOfferPrice = [
+                'ayan-normal-diaper.php' => 499.0,
+                'ayan-double-leakage-diaper.php' => 750.0,
+                'head-pellow-ayanshop.php' => 690.0,
+            ][strtolower(basename($filename))] ?? 0.0;
+            if ($ayanOfferPrice > 0) { $price = $ayanOfferPrice; $priceRank = 0; }
+            $clean = str_replace(['ডায়াপার', 'ডায়পার', 'ডায়পার'], 'ডায়াপার', $clean);
+            // Collapse Ayan's duplicate diaper landing variants into the
+            // main offers (display only; every landing URL stays live).
+            $ayanFn = strtolower(basename($filename));
+            if (str_contains($ayanFn, 'double-leakage')) $clean = 'ডাবল লিকেজ গার্ড বাটন ডায়াপার (প্যাডসহ, ফ্রি ডেলিভারি)';
+            elseif (str_contains($ayanFn, 'button-diaper')) $clean = 'বাটন ডায়াপার (ধোয়া যায়, আবার ব্যবহারযোগ্য)';
+            elseif (str_contains($ayanFn, 'diaper')) $clean = 'প্যান্ট ডায়াপার (ধোয়া যায়, আবার ব্যবহারযোগ্য)';
+            elseif (str_contains($ayanFn, 'pellow') || str_contains($ayanFn, 'pillow')) $clean = 'সরিষা বালিশ';
+        }
         $lp['display_title'] = $clean;
         $lp['display_price'] = $price;
         $lp['display_desc'] = $offerDesc($clean);
@@ -259,10 +278,10 @@ if ($isMistyOffers) {
                  FROM `landing_pages` lp
                  JOIN `landing_page_configs` lpc
                    ON (lpc.page_filename = lp.filename OR lpc.page_filename = CONCAT('landing/', lp.filename))
-                 JOIN `checkout_profiles` cp ON cp.id = lpc.checkout_profile_id AND cp.tenant_id = 2
+                 JOIN `checkout_profiles` cp ON cp.id = lpc.checkout_profile_id AND cp.tenant_id = " . ($activeTenantId === 6 ? 6 : 2) . "
                  JOIN `checkout_profile_products` cpp ON cpp.checkout_profile_id = cp.id
-                 JOIN `products` pr ON pr.id = cpp.product_id AND pr.tenant_id = 2 AND pr.deleted_at IS NULL
-                 WHERE lp.tenant_id = 2 AND lp.filename IN (" . implode(',', array_fill(0, count($neededFilenames), '?')) . ")
+                 JOIN `products` pr ON pr.id = cpp.product_id AND pr.tenant_id = " . ($activeTenantId === 6 ? 6 : 2) . " AND pr.deleted_at IS NULL
+                 WHERE lp.tenant_id = " . ($activeTenantId === 6 ? 6 : 2) . " AND lp.filename IN (" . implode(',', array_fill(0, count($neededFilenames), '?')) . ")
                    AND pr.image_url IS NOT NULL AND TRIM(pr.image_url) <> ''
                  ORDER BY pr.price ASC, pr.id ASC"
             );

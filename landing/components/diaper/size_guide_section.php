@@ -3,6 +3,7 @@
  * Diaper Landing: Visual Baby Size Guide Component
  * Helps parents accurately choose size according to baby weight and age
  */
+$__ayanHost = in_array(strtolower((string)($_SERVER['HTTP_HOST'] ?? '')), ['ayanbrand.com', 'www.ayanbrand.com'], true);
 $sizes = [
     [
         'size' => 'S সাইজ',
@@ -37,6 +38,17 @@ $sizes = [
         'bg' => 'bg-amber-50 border-amber-200'
     ]
 ];
+if ($__ayanHost) {
+    // Ayan Shop's order form offers XXL (16+ kg); the guide must match.
+    $sizes[] = [
+        'size' => 'XXL সাইজ',
+        'weight' => '১৬+ কেজি',
+        'age' => '৩+ বছর',
+        'badge' => 'বড় সোনামণি',
+        'color' => 'from-rose-500 to-pink-600',
+        'bg' => 'bg-rose-50 border-rose-200'
+    ];
+}
 ?>
 <section class="pt-8 pb-6 sm:pt-10 sm:pb-8 bg-white border-b border-gray-100">
   <div class="max-w-5xl mx-auto px-4 sm:px-6">
@@ -53,7 +65,7 @@ $sizes = [
     </div>
 
     <!-- 4 Size Cards Grid -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+    <div class="grid grid-cols-2 <?= $__ayanHost ? 'md:grid-cols-5' : 'md:grid-cols-4' ?> gap-3 sm:gap-4">
       <?php foreach ($sizes as $s): ?>
       <div class="rounded-2xl p-4 sm:p-5 border text-center shadow-xs hover:shadow-md transition <?php echo $s['bg']; ?> flex flex-col justify-between">
         <div>

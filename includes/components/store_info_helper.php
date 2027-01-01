@@ -21,14 +21,15 @@ if (!function_exists('kintecay_store_info')) {
             // stay live (user decision) — primary + WhatsApp 01344054883,
             // alternate 01341004204. Display override only, DB untouched.
             $isJsKids = $tId === 3;
+            $isAyan = $tId === 6;
             return [
                 'id'              => $tId,
-                'name'            => $isJsKids ? 'JS Kids Mart' : ($isMayaMoni ? 'Maya Moni Shop' : (!empty($gen['site_name']) ? (string)$gen['site_name'] : (string)$tenant['name'])),
-                'tagline'         => $isJsKids ? 'বাচ্চাদের যত্নের পণ্য — ডায়াপার, নকশী কাঁথা ও সরিষা বালিশ' : ($isMayaMoni ? 'মায়ামনি শপ — বাচ্চাদের যত্নের পণ্য' : (!empty($tenant['company_name']) ? (string)$tenant['company_name'] : 'অফিসিয়াল অনলাইন স্টোর')),
-                'phone'           => $isJsKids ? '01344054883' : (!empty($gen['support_phone']) ? (string)$gen['support_phone'] : (!empty($tenant['phone']) && (string)$tenant['phone'] !== '01700000000' ? (string)$tenant['phone'] : ($isMayaMoni ? '01777239330' : ''))),
+                'name'            => $isAyan ? 'Ayan Shop' : ($isJsKids ? 'JS Kids Mart' : ($isMayaMoni ? 'Maya Moni Shop' : (!empty($gen['site_name']) ? (string)$gen['site_name'] : (string)$tenant['name']))),
+                'tagline'         => $isAyan ? 'বাচ্চাদের যত্নের পণ্য — ডায়াপার, নকশী কাঁথা ও সরিষা বালিশ' : ($isJsKids ? 'বাচ্চাদের যত্নের পণ্য — ডায়াপার, নকশী কাঁথা ও সরিষা বালিশ' : ($isMayaMoni ? 'মায়ামনি শপ — বাচ্চাদের যত্নের পণ্য' : (!empty($tenant['company_name']) ? (string)$tenant['company_name'] : 'অফিসিয়াল অনলাইন স্টোর'))),
+                'phone'           => $isAyan ? '01763181123' : ($isJsKids ? '01344054883' : (!empty($gen['support_phone']) ? (string)$gen['support_phone'] : (!empty($tenant['phone']) && (string)$tenant['phone'] !== '01700000000' ? (string)$tenant['phone'] : ($isMayaMoni ? '01777239330' : '')))),
                 'phone_alt'       => $isJsKids ? '01341004204' : '',
                 'support_whatsapp' => $isJsKids ? '01344054883' : (!empty($gen['support_whatsapp']) ? (string)$gen['support_whatsapp'] : ''),
-                'facebook'        => !empty($gen['facebook_url']) ? (string)$gen['facebook_url'] : '',
+                'facebook'        => $isAyan ? 'https://www.facebook.com/ayanshops' : (!empty($gen['facebook_url']) ? (string)$gen['facebook_url'] : ''),
                 'currency'        => '৳',
                 'currency_symbol' => '৳',
                 'currency_code'   => 'BDT',
@@ -68,6 +69,18 @@ if (!function_exists('kintecay_categories')) {
     function kintecay_categories(): array
     {
         $tenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
+
+        if ($tenantId === 6) {
+            // Ayan Shop: same category ids kintecay_format_product()
+            // derives from titles, so nav/filter/breadcrumb agree.
+            return [
+                ['id' => 'all', 'name' => 'সকল পণ্য', 'icon' => 'package-search'],
+                ['id' => 'ডায়াপার', 'name' => 'ডায়াপার', 'icon' => 'shopping-basket'],
+                ['id' => 'নকশী কাঁথা', 'name' => 'নকশী কাঁথা', 'icon' => 'shirt'],
+                ['id' => 'সরিষা বালিশ', 'name' => 'সরিষা বালিশ', 'icon' => 'baby'],
+                ['id' => 'বাচ্চাদের পণ্য', 'name' => 'বাচ্চাদের পণ্য', 'icon' => 'baby'],
+            ];
+        }
 
         if ($tenantId === 3) {
             // JS Kids Mart: DB category column only carries ডায়াপার, so the

@@ -39,7 +39,7 @@ $galleryImages = ['media_20260314_051641_cc173a77.jpeg', 'media_20260314_051648_
 $reviewImages = ['media_20251201_165257_a99ddc52.jpg', 'media_20251201_165310_8b013c6d.jpg', 'media_20251201_165311_a42cf2a1.jpg', 'media_20251201_165312_1c32b8fd.jpg', 'media_20251201_165315_db8fdf07.jpg'];
 $benefits = [
     'প্রাকৃতিক সরিষার দানা · মাথার শেপ ঠিক রাখতে সাহায্য করে', 'ফ্ল্যাট হেড হওয়া রোধে কার্যকর (Head Shape Correction)',
-    '১০০% নরম ও স্কিন–ফ্রেন্ডলি কটন ফেব্রিক · র‍্যাশ ফ্রি', 'ঘাম শোষণ করে শিশুকে রাখে ঠান্ডা ও আরামদায়ক',
+    'নরম ও স্কিন–ফ্রেন্ডলি কটন ফেব্রিক · র‍্যাশের ঝুঁকি কম', 'ঘাম শোষণ করে শিশুকে রাখে ঠান্ডা ও আরামদায়ক',
     'ম্যানুয়ালি তৈরি হওয়ায় কোয়ালিটি ও কমফোর্ট নিশ্চিত', 'অগ্রিম টাকা নয় · ক্যাশ অন ডেলিভারি '
 ];
 ?>
@@ -98,7 +98,7 @@ $benefits = [
           <ul class="space-y-3 text-lg text-gray-600">
               <li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> বাচ্চার মাথার সুন্দর গোল শেপ করে</li>
               <li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> ঘাম শুষে নেয় ও শান্ত ঘুম নিশ্চিত করে</li>
-              <li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> ১০০% কেমিক্যাল মুক্ত ও নিরাপদ</li>
+              <li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> কেমিক্যালমুক্ত উপকরণে তৈরি</li>
           </ul>
           <!-- Price Block -->
           <div class="bg-white border-2 border-green-50 rounded-xl p-5 shadow-sm inline-block w-full lg:w-auto"><div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4"><div class="text-center sm:text-left"><span class="text-gray-400 line-through text-lg block">১৩৫০ টাকা</span><span class="text-3xl font-extrabold text-gray-900">৬৯০টাকা</span></div><div class="h-10 w-px bg-gray-200 hidden sm:block"></div><div class="text-center sm:text-left"><p class="text-green-700 font-bold text-sm">✅ ক্যাশ অন ডেলিভারি সুবিধা । পন্য হাতে পেয়ে টাকা পরিশোধ করবেন </p></div></div></div>

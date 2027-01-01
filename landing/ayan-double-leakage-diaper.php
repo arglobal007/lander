@@ -125,7 +125,7 @@ $supportPhoneRaw = preg_replace('/[^0-9]/', '', $supportPhone);
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>👑 ডাবল লিকেজ গার্ড ওয়াশেবল ক্লথ ডায়পার (ফ্রি ডেলিভারি) - আয়ান ব্র্যান্ড</title>
+  <title>👑 ডাবল লিকেজ গার্ড ওয়াশেবল ক্লথ ডায়াপার (ফ্রি ডেলিভারি) - Ayan Shop</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" />
   <meta name="page-build-time" content="<?php echo (string)(filemtime(__FILE__) ?: time()); ?>" data-page-slug="ayan-double-leakage-diaper" />
   <!-- TikTok Pixel for Ayan Shop -->

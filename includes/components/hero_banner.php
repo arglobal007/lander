@@ -19,7 +19,7 @@ $headline = !empty($heroStoreInfo['banner_headline'])
     ? (string)$heroStoreInfo['banner_headline'] 
     : lander_t('headline', 'A New Dimension of Tradition.', 'ঐতিহ্যের নতুন রূপ।');
 $heroTenantId = (int)($heroStoreInfo['id'] ?? 0);
-$heroIsMisty = in_array($heroTenantId, [2, 3, 5], true);
+$heroIsMisty = in_array($heroTenantId, [2, 3, 5, 6], true);
 if ($heroIsMisty) {
     $headline = 'ধোয়া যায় এমন কাপড়ের ডায়পার ও নকশী কাঁথা';
     $heroTagline = 'বাচ্চার জন্য আরামদায়ক ওয়াশেবল ডায়পার, নকশী কাঁথা ও বেবি আইটেম। সারা দেশে ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা দিন।';
@@ -48,6 +48,28 @@ if ($heroTenantId === 3 && function_exists('kintecay_products')) {
         }
         if ($heroFallbackImg !== '') $heroImg = $heroFallbackImg;
     } catch (Throwable $e) {}
+}
+if ($heroTenantId === 6) {
+    // Ayan Shop: Bangla headline + its own baby-product photo (first
+    // real কাঁথা/ডায়াপার product image), not the generic sofa stock hero.
+    $headline = 'বাচ্চাদের ডায়াপার, নকশী কাঁথা ও সরিষা বালিশ';
+    $heroTagline = 'Ayan Shop — ধোয়া যায় এমন কাপড়ের ডায়াপার, নরম নকশী কাঁথা ও সরিষা বালিশ। সারা দেশে ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা দিন।';
+    if (function_exists('kintecay_products')) {
+        try {
+            $heroFallbackImg = '';
+            foreach (kintecay_products() as $heroProd) {
+                $heroProdImg = trim((string)($heroProd['image'] ?? ''));
+                if ($heroProdImg === '' || str_starts_with($heroProdImg, 'data:')) continue;
+                if ($heroFallbackImg === '') $heroFallbackImg = $heroProdImg;
+                $heroProdTitle = (string)($heroProd['title'] ?? '');
+                if (str_contains($heroProdTitle, 'কাঁথা') || str_contains($heroProdTitle, 'ডায়াপার') || str_contains($heroProdTitle, 'ডায়াপার')) {
+                    $heroFallbackImg = $heroProdImg;
+                    break;
+                }
+            }
+            if ($heroFallbackImg !== '') $heroImg = $heroFallbackImg;
+        } catch (Throwable $e) {}
+    }
 }
 if ($heroTenantId === 5) {
     // Maya Moni's own diaper-pack photo (same image as its landing page),

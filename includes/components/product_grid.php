@@ -14,7 +14,7 @@ $gridTheme = $gridStoreInfo['theme_color'] ?? '#E11D48';
 $gridTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 require_once __DIR__ . '/../helpers/misty_image_helper.php';
 $featuredProducts = count($allProducts) > 6 ? array_slice($allProducts, 0, 12) : $allProducts;
-if (in_array($gridTenantId, [2, 3, 5], true)) {
+if (in_array($gridTenantId, [2, 3, 5, 6], true)) {
     // Avoid repeating the 4 flash-sale items above on the homepage.
     $featuredProducts = array_slice($allProducts, 4, 12);
     if (empty($featuredProducts)) $featuredProducts = array_slice($allProducts, 0, 12);
@@ -22,11 +22,11 @@ if (in_array($gridTenantId, [2, 3, 5], true)) {
 ?>
 <section id="all-products" class="mx-auto max-w-7xl px-4 pt-8 pb-4 lg:px-6 lg:pt-9">
   <div class="mb-4 flex items-end justify-between">
-    <h2 class="text-[20px] font-bold text-neutral-900 lg:text-[24px]" <?= in_array($gridTenantId, [2, 3, 5], true) ? '' : 'data-i18n="featured_title"' ?>>
-      <?= in_array($gridTenantId, [2, 3, 5], true) ? 'বাচ্চাদের সেরা পণ্য' : lander_t('featured_title', 'Featured.', 'ফিচার্ড') ?>
+    <h2 class="text-[20px] font-bold text-neutral-900 lg:text-[24px]" <?= in_array($gridTenantId, [2, 3, 5, 6], true) ? '' : 'data-i18n="featured_title"' ?>>
+      <?= in_array($gridTenantId, [2, 3, 5, 6], true) ? 'বাচ্চাদের সেরা পণ্য' : lander_t('featured_title', 'Featured.', 'ফিচার্ড') ?>
     </h2>
-    <span class="text-xs text-neutral-500 font-medium" <?= in_array($gridTenantId, [2, 3, 5], true) ? '' : 'data-i18n="premium_collection"' ?>>
-      <?= in_array($gridTenantId, [2, 3, 5], true) ? 'ক্যাশ অন ডেলিভারি সারা দেশে' : lander_t('premium_collection', 'Premium Collection', 'প্রিমিয়াম কালেকশন') ?>
+    <span class="text-xs text-neutral-500 font-medium" <?= in_array($gridTenantId, [2, 3, 5, 6], true) ? '' : 'data-i18n="premium_collection"' ?>>
+      <?= in_array($gridTenantId, [2, 3, 5, 6], true) ? 'ক্যাশ অন ডেলিভারি সারা দেশে' : lander_t('premium_collection', 'Premium Collection', 'প্রিমিয়াম কালেকশন') ?>
     </span>
   </div>
 
