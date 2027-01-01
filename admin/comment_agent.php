@@ -35,7 +35,7 @@ $pages = CommentAgentService::getPages($pdo, $tenantId);
       <input id="pgToken" type="password" class="border rounded-lg px-3 py-2 text-sm" placeholder="Page Access Token">
       <button onclick="addPage()" class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-bold">Page যোগ করুন</button>
     </div>
-    <p class="text-[11px] text-slate-400 mt-1">Token শুধু database-এ থাকে, এখানে দেখানো হয় না। Webhook URL: /api/fb_webhook.php — Meta app-এ feed subscribe করতে হবে (comment agent-এর জন্য messages লাগে না)।</p>
+    <p class="text-[11px] text-slate-400 mt-1">Token শুধু database-এ থাকে, এখানে দেখানো হয় না। Polling চালু: প্রতি ৫ মিনিটে cron নিজে comment টেনে AI reply দেবে (webhook/App Review লাগে না)। Inbox employee-রাই দেখেন।</p>
   </div>
 
   <div class="bg-white rounded-2xl border overflow-x-auto">

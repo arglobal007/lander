@@ -26,6 +26,16 @@ class CommentAgentService
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             PRIMARY KEY (tenant_id, page_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $db->exec("CREATE TABLE IF NOT EXISTS fb_comment_poll_processed (
+            comment_id VARCHAR(64) PRIMARY KEY, tenant_id INT NOT NULL, page_id INT NOT NULL,
+            status VARCHAR(48) NOT NULL DEFAULT 'processing', attempts INT NOT NULL DEFAULT 0,
+            processed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            INDEX idx_poll_tenant (tenant_id, processed_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $db->exec("CREATE TABLE IF NOT EXISTS fb_comment_poll_state (
+            tenant_id INT NOT NULL, page_id INT NOT NULL, last_polled_at DATETIME NULL,
+            last_error VARCHAR(255) NULL, PRIMARY KEY (tenant_id, page_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         $db->exec("CREATE TABLE IF NOT EXISTS fb_agent_log (
             id INT AUTO_INCREMENT PRIMARY KEY, tenant_id INT NOT NULL, page_id INT NOT NULL,
             comment_id VARCHAR(64) NULL, action VARCHAR(48) NOT NULL, detail TEXT NULL,
@@ -157,7 +167,11 @@ class CommentAgentService
             $reply = self::generateReply($db, $page, $fromName, $msg, $cls);
             if ($token === '') { self::log($db, $tenantId, $pageId, $commentId, 'reply_not_sent_no_token', $reply['text']); return 'logged_no_token'; }
 
-            FacebookGraphService::replyComment($token, $commentId, $reply['text']);
+            $sent = FacebookGraphService::replyComment($token, $commentId, $reply['text']);
+            if (empty($sent['ok'])) {
+                self::log($db, $tenantId, $pageId, $commentId, 'reply_failed', (string)($sent['error'] ?? 'unknown'));
+                return 'reply_failed';
+            }
             self::log($db, $tenantId, $pageId, $commentId, 'reply_sent_' . $reply['engine'], $reply['text']);
 
             // Hide phone-containing comment for customer privacy (lead already captured)
@@ -205,5 +219,101 @@ class CommentAgentService
         $db->prepare("INSERT IGNORE INTO fb_comment_agent_settings (tenant_id,page_id,enabled) VALUES (?,?,1)")
             ->execute([$tenantId, $id]);
         return $id;
+    }
+
+    /**
+     * Polling fallback (no webhook / App Review needed): cron pulls recent
+     * comments via Graph API with stored Page tokens and processes new ones.
+     * Boost Pages every run; other enabled Pages rotate (all covered over
+     * successive runs). Dedupe by comment_id; skip own/hidden/reply-thread/
+     * already-Page-replied comments. Inbox untouched. Tenant-scoped.
+     */
+    public static function runPolling(PDO $db, int $tenantId = 2, int $maxPages = 20, int $maxReplies = 25, int $windowDays = 7): array
+    {
+        $out = ['status' => 'success', 'pages_polled' => 0, 'comments_seen' => 0, 'processed' => 0,
+                'replied' => 0, 'hidden' => 0, 'leads' => 0, 'skipped' => 0, 'errors' => 0];
+        try {
+            self::ensureSchema($db);
+            $lock = $db->query("SELECT GET_LOCK('comment_poll_tenant_" . $tenantId . "', 0)")->fetchColumn();
+            if ((int)$lock !== 1) { $out['status'] = 'skipped_locked'; return $out; }
+            try {
+                require_once __DIR__ . '/facebook_graph_service.php';
+                $priority = ['472587585939401','754764477714553','630434980153905','702221846314229',
+                             '1404566346075147','104273919281358','587110947814273'];
+                $base = "SELECT p.*, ps.last_polled_at FROM fb_pages p
+                    LEFT JOIN fb_comment_agent_settings st ON st.page_id=p.id AND st.tenant_id=p.tenant_id
+                    LEFT JOIN fb_comment_poll_state ps ON ps.page_id=p.id AND ps.tenant_id=p.tenant_id
+                    WHERE p.tenant_id=? AND p.is_active=1 AND p.access_token IS NOT NULL AND p.access_token<>''
+                      AND COALESCE(st.enabled,1)=1";
+                $in = implode(',', array_fill(0, count($priority), '?'));
+                $q = $db->prepare($base . " AND p.fb_page_id IN ($in)");
+                $q->execute(array_merge([$tenantId], $priority));
+                $pages = $q->fetchAll(PDO::FETCH_ASSOC);
+                $rest = max(0, $maxPages - count($pages));
+                if ($rest > 0) {
+                    $q = $db->prepare($base . " AND p.fb_page_id NOT IN ($in)
+                        ORDER BY ps.last_polled_at IS NOT NULL, ps.last_polled_at ASC LIMIT " . $rest);
+                    $q->execute(array_merge([$tenantId], $priority));
+                    $pages = array_merge($pages, $q->fetchAll(PDO::FETCH_ASSOC));
+                }
+                $since = time() - $windowDays * 86400;
+                $deadline = time() + 110;
+                foreach ($pages as $page) {
+                    if (time() > $deadline || $out['processed'] >= $maxReplies) break;
+                    $pageId = (int)$page['id']; $fbId = (string)$page['fb_page_id'];
+                    $res = FacebookGraphService::fetchRecentPostComments((string)$page['access_token'], $fbId);
+                    $err = empty($res['ok']) ? mb_substr((string)($res['error'] ?? 'graph_error'), 0, 255) : null;
+                    $db->prepare("INSERT INTO fb_comment_poll_state (tenant_id,page_id,last_polled_at,last_error)
+                        VALUES (?,?,NOW(),?) ON DUPLICATE KEY UPDATE last_polled_at=NOW(), last_error=VALUES(last_error)")
+                        ->execute([$tenantId, $pageId, $err]);
+                    $out['pages_polled']++;
+                    if ($err !== null) { $out['errors']++; self::log($db, $tenantId, $pageId, null, 'poll_graph_error', $err); continue; }
+                    $comments = [];
+                    foreach ($res['data']['data'] ?? [] as $post)
+                        foreach ($post['comments']['data'] ?? [] as $c) $comments[] = $c;
+                    usort($comments, fn($a, $b) => strcmp((string)($b['created_time'] ?? ''), (string)($a['created_time'] ?? '')));
+                    foreach ($comments as $c) {
+                        if (time() > $deadline || $out['processed'] >= $maxReplies) break;
+                        $out['comments_seen']++;
+                        $cid = (string)($c['id'] ?? ''); $msg = trim((string)($c['message'] ?? ''));
+                        $fromId = (string)($c['from']['id'] ?? '');
+                        $created = strtotime((string)($c['created_time'] ?? '')) ?: 0;
+                        $alreadyReplied = false;
+                        foreach ($c['comments']['data'] ?? [] as $child)
+                            if ((string)($child['from']['id'] ?? '') === $fbId) { $alreadyReplied = true; break; }
+                        if ($cid === '' || $msg === '' || $fromId === $fbId || !empty($c['parent'])
+                            || !empty($c['is_hidden']) || $created < $since || $alreadyReplied) { $out['skipped']++; continue; }
+                        $q = $db->prepare("SELECT status, attempts, processed_at FROM fb_comment_poll_processed WHERE comment_id=?");
+                        $q->execute([$cid]); $prev = $q->fetch(PDO::FETCH_ASSOC);
+                        if ($prev) {
+                            $retryable = $prev['status'] === 'reply_failed' && (int)$prev['attempts'] < 3
+                                && strtotime((string)$prev['processed_at']) < time() - 1800;
+                            if (!$retryable) { $out['skipped']++; continue; }
+                            $db->prepare("UPDATE fb_comment_poll_processed SET status='processing', attempts=attempts+1 WHERE comment_id=?")
+                                ->execute([$cid]);
+                        } else {
+                            $db->prepare("INSERT IGNORE INTO fb_comment_poll_processed (comment_id,tenant_id,page_id,status,attempts) VALUES (?,?,?,'processing',1)")
+                                ->execute([$cid, $tenantId, $pageId]);
+                            if ($db->lastInsertId() === '0' && $q->rowCount() === 0) { /* claimed concurrently */ }
+                        }
+                        $status = self::processComment($db, $page, ['comment_id' => $cid, 'message' => $msg,
+                            'from' => ['id' => $fromId, 'name' => (string)($c['from']['name'] ?? 'Visitor')]]);
+                        $db->prepare("UPDATE fb_comment_poll_processed SET status=? WHERE comment_id=?")->execute([$status, $cid]);
+                        $out['processed']++;
+                        if ($status === 'replied') $out['replied']++;
+                        elseif (str_starts_with($status, 'hidden_')) $out['hidden']++;
+                        elseif ($status === 'reply_failed' || $status === 'error') $out['errors']++;
+                    }
+                }
+                $q = $db->prepare("SELECT COUNT(*) FROM fb_comment_leads WHERE tenant_id=? AND created_at >= DATE_SUB(NOW(), INTERVAL 10 MINUTE)");
+                $q->execute([$tenantId]); $out['leads'] = (int)$q->fetchColumn();
+            } finally {
+                $db->query("SELECT RELEASE_LOCK('comment_poll_tenant_" . $tenantId . "')");
+            }
+        } catch (Throwable $e) {
+            $out['status'] = 'error'; $out['message'] = $e->getMessage();
+            error_log('[CommentAgentPoll] ' . $e->getMessage());
+        }
+        return $out;
     }
 }

@@ -388,5 +388,9 @@
   "includes/services/inbox_dossier_service.php",
   "includes/services/delivery_rescue_service.php",
   "admin/delivery_rescue.php",
-  "admin/api_delivery_rescue.php"
+  "admin/api_delivery_rescue.php",
+  "includes/services/comment_agent_service.php",
+  "includes/services/facebook_graph_service.php",
+  "admin/comment_agent.php",
+  "admin/api_comment_agent.php"
 ]

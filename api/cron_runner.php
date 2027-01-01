@@ -114,6 +114,14 @@ try {
     $results['delivery_rescue'] = ['status' => 'error', 'message' => $e->getMessage()];
 }
 
+// 4.1B. AI Comment Agent polling (tenant 2, every cron run ~5 min; no webhook needed)
+try {
+    require_once __DIR__ . '/../includes/services/comment_agent_service.php';
+    $results['comment_agent_poll'] = CommentAgentService::runPolling($pdo, 2);
+} catch (Throwable $e) {
+    $results['comment_agent_poll'] = ['status' => 'error', 'message' => $e->getMessage()];
+}
+
 // 4. Task 3: Abandoned Cart Stale Sweep
 try {
     AbandonedCartService::ensureSchema($pdo);

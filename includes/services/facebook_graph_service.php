@@ -141,6 +141,15 @@ class FacebookGraphService {
         ]);
     }
 
+    /** Recent published posts with newest top-level comments (+ child authors to detect existing Page reply). */
+    public static function fetchRecentPostComments(string $pageAccessToken, string $pageFbId, int $postLimit = 8, int $commentLimit = 25): array {
+        return self::request($pageFbId . '/published_posts', 'GET', [
+            'access_token' => $pageAccessToken,
+            'fields' => 'id,created_time,comments.order(reverse_chronological).limit(' . $commentLimit . '){id,message,from,created_time,is_hidden,parent,comments.limit(3){from}}',
+            'limit' => $postLimit
+        ], null, 20);
+    }
+
     public static function replyComment(string $pageAccessToken, string $commentId, string $replyText): array {
         return self::request($commentId . '/comments', 'POST', [
             'access_token' => $pageAccessToken
