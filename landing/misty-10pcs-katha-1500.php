@@ -6,9 +6,9 @@ $pdo = baby_katha_db();
 $current_page_filename = basename(__FILE__);
 $assetBase = rtrim(BASE_URL, '/');
 
-$t2Settings = baby_katha_general_settings(2);
-$supportPhone = !empty($t2Settings['support_phone']) ? $t2Settings['support_phone'] : '01836291136';
-$supportWhatsApp = !empty($t2Settings['support_whatsapp']) ? $t2Settings['support_whatsapp'] : $supportPhone;
+// Misty Rani Shop (tenant 2) contact — hardcoded so no other tenant's settings can leak in.
+$supportPhone = '01836291136';
+$supportWhatsApp = '01836291136';
 $supportPhoneRaw = preg_replace('/[^0-9]/', '', $supportPhone);
 $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
 ?>
@@ -125,8 +125,29 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
   <!-- CHECKOUT TARGET ANCHOR -->
   <div id="checkout" class="w-full bg-[#F9FAFB] pb-20">
       <?php
-      require_once __DIR__ . '/../includes/landing_checkout_helper.php';
-      baby_katha_render_landing_checkout(__FILE__);
+      // Fail-closed checkout: only a tenant 2 checkout profile may render here.
+      $mistyConfigStmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ? LIMIT 1");
+      $mistyConfigStmt->execute([$current_page_filename]);
+      $mistyProfileId = (int)($mistyConfigStmt->fetchColumn() ?: 0);
+      $checkoutProfile = null;
+      if ($mistyProfileId > 0) {
+          $mistyProfileStmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ? AND tenant_id = 2 LIMIT 1");
+          $mistyProfileStmt->execute([$mistyProfileId]);
+          $checkoutProfile = $mistyProfileStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+          if ($checkoutProfile) {
+              $mistyProdStmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.image_url, p.size_options FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.tenant_id = 2 AND p.deleted_at IS NULL");
+              $mistyProdStmt->execute([$checkoutProfile['id']]);
+              $checkoutProfile['products'] = $mistyProdStmt->fetchAll(PDO::FETCH_ASSOC);
+              $checkoutProfile['source_filename'] = $current_page_filename;
+              $checkoutProfile['page_filename'] = $current_page_filename;
+              $GLOBALS['baby_katha_current_page_filename'] = $current_page_filename;
+          }
+      }
+      if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
+          require __DIR__ . '/../includes/sections/checkout_section.php';
+      } else {
+          echo '<div class="text-center p-8 bg-red-50 text-red-600 rounded-2xl font-black">Checkout profile missing. Please call 01836291136 to order.</div>';
+      }
       ?>
   </div>
 
