@@ -112,9 +112,12 @@ if (!function_exists('kintecay_format_product')) {
             // Ayan Shop: one category vocabulary everywhere (nav, filter,
             // breadcrumb) derived from the product title; ids match
             // kintecay_categories() for tenant 6.
-            $t6Title = mb_strtolower((string)($p['name'] ?? ''), 'UTF-8');
-            if (str_contains($t6Title, 'কাঁথা') || str_contains($t6Title, 'katha')) $catVal = 'নকশী কাঁথা';
-            elseif (str_contains($t6Title, 'বালিশ') || str_contains($t6Title, 'pillow') || str_contains($t6Title, 'pellow')) $catVal = 'সরিষা বালিশ';
+            // Match on the display title too: the DB name may say
+            // "সরিষা দানার পিলো" (no বালিশ/pillow), which used to fall
+            // through to বাচ্চাদের পণ্য and empty the সরিষা বালিশ filter.
+            $t6Title = mb_strtolower($displayTitle . ' ' . (string)($p['name'] ?? ''), 'UTF-8');
+            if ((int)($p['id'] ?? 0) === 131 || str_contains($t6Title, 'সরিষা') || str_contains($t6Title, 'বালিশ') || str_contains($t6Title, 'পিলো') || str_contains($t6Title, 'pillow') || str_contains($t6Title, 'pellow') || str_contains($t6Title, 'mustard') || str_contains($t6Title, 'balis') || str_contains($t6Title, 'head guard')) $catVal = 'সরিষা বালিশ';
+            elseif (str_contains($t6Title, 'কাঁথা') || str_contains($t6Title, 'katha')) $catVal = 'নকশী কাঁথা';
             elseif (str_contains($t6Title, 'ডায়াপার') || str_contains($t6Title, 'ডায়াপার') || str_contains($t6Title, 'ডায়পার') || str_contains($t6Title, 'diaper') || str_contains($t6Title, 'প্যাড')) $catVal = 'ডায়াপার';
             else $catVal = 'বাচ্চাদের পণ্য';
         }
