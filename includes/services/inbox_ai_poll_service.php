@@ -42,14 +42,17 @@ class InboxAiPollService
                 require_once __DIR__ . '/inbox_service.php';
                 require_once __DIR__ . '/fb_webhook_message_handler.php';
 
-                // Opt-in only: mode='on' in fb_ai_settings (per-Page toggle).
-                $q = $db->prepare("SELECT p.* FROM fb_pages p
-                    JOIN fb_ai_settings s ON s.page_id = p.id AND s.tenant_id = p.tenant_id
+                // Schedule window: ALL regular Pages ON. Outside: manual mode='on' only.
+                require_once __DIR__ . '/ai_schedule_service.php';
+                $q = $db->prepare("SELECT p.*, s.mode AS ai_mode FROM fb_pages p
+                    LEFT JOIN fb_ai_settings s ON s.page_id = p.id AND s.tenant_id = p.tenant_id
                     WHERE p.tenant_id = 2 AND p.is_active = 1
-                      AND p.access_token IS NOT NULL AND p.access_token <> ''
-                      AND s.mode = 'on' ORDER BY p.name");
+                      AND p.access_token IS NOT NULL AND p.access_token <> '' ORDER BY p.name");
                 $q->execute();
-                $pages = $q->fetchAll(PDO::FETCH_ASSOC);
+                $pages = array_values(array_filter($q->fetchAll(PDO::FETCH_ASSOC), function($pg) use ($db) {
+                    if (AiScheduleService::isAlwaysOff($db, 2, (int)$pg['id'])) return false;
+                    return AiScheduleService::isActive($db, 2, (int)$pg['id']) || ($pg['ai_mode'] ?? '') === 'on';
+                }));
                 $since = time() - $windowHours * 3600;
                 $deadline = time() + 100;
 

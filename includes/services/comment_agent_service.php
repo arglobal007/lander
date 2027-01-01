@@ -145,7 +145,8 @@ class CommentAgentService
             $fromName = (string)($val['from']['name'] ?? 'Visitor'); $fromId = (string)($val['from']['id'] ?? '');
             if ($commentId === '' || $msg === '') return 'skipped';
             // Per-Page OFF: no AI reply, no hide, no lead capture (employee handles it).
-            if (!self::isEnabled($db, $tenantId, $pageId)) {
+            require_once __DIR__ . '/ai_schedule_service.php';
+            if (!self::isEnabled($db, $tenantId, $pageId) || !AiScheduleService::isActive($db, $tenantId, $pageId)) {
                 self::log($db, $tenantId, $pageId, $commentId, 'agent_off_skipped');
                 return 'agent_off';
             }

@@ -3,10 +3,13 @@ declare(strict_types=1);
 /** AI Comment Agent Desk: leads (phone+intent), page registry, simulate. */
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/../includes/services/comment_agent_service.php';
+require_once __DIR__ . '/../includes/services/ai_schedule_service.php';
 $pdo = baby_katha_db();
 $tenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 2;
 $leads = CommentAgentService::getLeads($pdo, $tenantId);
 $pages = CommentAgentService::getPages($pdo, $tenantId);
+$sched = AiScheduleService::get($pdo, $tenantId, 0);
+$schedActive = AiScheduleService::isActive($pdo, $tenantId, 0);
 ?>
 <div class="p-4 md:p-6 pb-24 lg:pb-6 space-y-6">
   <div class="bg-white p-5 rounded-2xl border border-indigo-200">
@@ -19,6 +22,22 @@ $pages = CommentAgentService::getPages($pdo, $tenantId);
     <pre id="simOut" class="text-xs bg-slate-50 rounded-lg p-3 mt-2 whitespace-pre-wrap"></pre>
   </div>
 
+
+  <div class="bg-white p-5 rounded-2xl border border-purple-200">
+    <h2 class="font-black mb-1">🕐 AI Agent Schedule (Inbox + Comment)</h2>
+    <p class="text-xs text-slate-500">Default: রাত 11:20 PM – সকাল 7:20 AM (Asia/Dhaka) সব regular Page-এ AI ON — employee ছুটিতে থাকলে। Schedule-এর বাইরে manual ON Page ছাড়া AI OFF। Admin যেকোনো সময় বদলাতে পারবেন। এখন: <b><?= $schedActive ? '🟢 AI ON (schedule-এর ভিতরে)' : '⚪ AI OFF (schedule-এর বাইরে)' ?></b></p>
+    <div class="flex gap-2 mt-3 flex-wrap items-center">
+      <select id="schMode" class="border rounded-lg px-3 py-2 text-sm">
+        <?php foreach (['schedule'=>'Schedule অনুযায়ী','always_on'=>'সবসময় ON','always_off'=>'সবসময় OFF'] as $v=>$l): ?>
+        <option value="<?= $v ?>" <?= $sched['mode']===$v?'selected':'' ?>><?= $l ?></option><?php endforeach; ?>
+      </select>
+      <label class="text-sm">শুরু <input id="schStart" type="time" value="<?= htmlspecialchars(substr((string)$sched['start_time'],0,5)) ?>" class="border rounded-lg px-2 py-2"></label>
+      <label class="text-sm">শেষ <input id="schEnd" type="time" value="<?= htmlspecialchars(substr((string)$sched['end_time'],0,5)) ?>" class="border rounded-lg px-2 py-2"></label>
+      <input id="schPage" type="number" placeholder="Page ID (খালি=সব Page/global)" class="border rounded-lg px-3 py-2 text-sm w-56">
+      <button onclick="saveSchedule()" class="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-bold">Schedule Save</button>
+    </div>
+    <p class="text-[11px] text-slate-400 mt-1">Per-Page override: Page Registry-র ID বসিয়ে save করুন; ওই Page global-এর বদলে নিজের schedule মানবে।</p>
+  </div>
   <div class="bg-white p-5 rounded-2xl border">
     <h2 class="font-black mb-2">📄 Page Registry (<?= count($pages) ?>)</h2>
     <table class="w-full text-left text-xs"><thead><tr class="text-slate-500"><th class="p-2">Page</th><th>FB Page ID</th><th>Token</th><th>Active</th><th>Webhook</th><th>AI Comment Agent</th></tr></thead>
@@ -58,6 +77,8 @@ async function simulate(){const r=await api({action:'simulate',message:document.
   document.getElementById('simOut').textContent=JSON.stringify(r,null,2);}
 async function addPage(){const r=await api({action:'register_page',name:pgName.value,fb_page_id:pgId.value,access_token:pgToken.value});
   alert(r.ok?'Page যোগ হয়েছে ✅':'Error: '+r.error); if(r.ok)location.reload();}
+async function saveSchedule(){const r=await api({action:'save_schedule',page_id:schPage.value?parseInt(schPage.value):0,mode:schMode.value,start_time:schStart.value,end_time:schEnd.value});
+  alert(r.ok?'Schedule save হয়েছে ✅':'Error: '+(r.error||'failed')); if(r.ok)location.reload();}
 async function leadStatus(id,status){await api({action:'lead_status',id,status});}
 async function togglePage(pageId,el){el.disabled=true;
   const r=await api({action:'toggle_page',page_id:pageId,enabled:el.checked?1:0});
