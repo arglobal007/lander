@@ -12,6 +12,14 @@ $heroImgSrc = $assetBase . '/storage/uploads/media/katha_10pcs_hero_banner.jpg';
 // Mobile: container px-4 => image is 100vw-32px; desktop: half of the
 // max-w-6xl container minus padding/gap ~= 540px.
 $heroImgSizes = '(max-width: 1023px) calc(100vw - 32px), 540px';
+// Shared by the preload and the hero <img> for the same reason.
+// 640w added (speed round 5): mobile display is ~380 CSS px, so at
+// DPR 1.75 the browser needs ~665 device px and previously had to
+// jump from 480w to 768w; 640w is within 4% of that need and ~30%
+// fewer bytes than 768w when picked, and it also serves the 540px
+// desktop slot at DPR 1. If the browser still prefers 768w, nothing
+// changes.
+$heroImgWidths = [480, 640, 768, 1024];
 
 // Misty Rani Shop (tenant 2) contact — hardcoded so no other tenant's settings can leak in.
 $supportPhone = '01836291136';
@@ -26,7 +34,7 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>১০ পিস বেবি নকশী কাঁথা (ক্যাপ টাওয়াল ফ্রী) মাত্র ১৫০০৳ | Misty Rani Shop</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://connect.facebook.net" crossorigin><link rel="preconnect" href="https://www.googletagmanager.com">
-  <link rel="preload" as="image" href="<?= htmlspecialchars(misty_img_url($heroImgSrc, 768)); ?>" imagesrcset="<?= htmlspecialchars(misty_img_srcset($heroImgSrc, [480, 768, 1024])); ?>" imagesizes="<?= htmlspecialchars($heroImgSizes); ?>" fetchpriority="high">
+  <link rel="preload" as="image" href="<?= htmlspecialchars(misty_img_url($heroImgSrc, 768)); ?>" imagesrcset="<?= htmlspecialchars(misty_img_srcset($heroImgSrc, $heroImgWidths)); ?>" imagesizes="<?= htmlspecialchars($heroImgSizes); ?>" fetchpriority="high">
   
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer fetchpriority="low"></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
@@ -132,7 +140,7 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
             </div>
             <div class="w-full lg:w-1/2 order-1 lg:order-2">
                 <div>
-                    <img src="<?= htmlspecialchars(misty_img_url($heroImgSrc, 768)); ?>" srcset="<?= htmlspecialchars(misty_img_srcset($heroImgSrc, [480, 768, 1024])); ?>" sizes="<?= htmlspecialchars($heroImgSizes); ?>" alt="১০ পিস বেবি নকশী কাঁথা" width="1200" height="900" fetchpriority="high" decoding="sync" class="w-full aspect-[4/3] rounded-2xl shadow-xl object-cover border-4 border-white">
+                    <img src="<?= htmlspecialchars(misty_img_url($heroImgSrc, 768)); ?>" srcset="<?= htmlspecialchars(misty_img_srcset($heroImgSrc, $heroImgWidths)); ?>" sizes="<?= htmlspecialchars($heroImgSizes); ?>" alt="১০ পিস বেবি নকশী কাঁথা" width="1200" height="900" fetchpriority="high" decoding="sync" class="w-full aspect-[4/3] rounded-2xl shadow-xl object-cover border-4 border-white">
                 </div>
             </div>
         </div>

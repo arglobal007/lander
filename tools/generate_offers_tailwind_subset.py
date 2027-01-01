@@ -13,7 +13,20 @@ REGENERATE (python3 tools/generate_offers_tailwind_subset.py) whenever a
 class is added/removed in any source file below, or tailwind.prod.css is
 rebuilt. A class missing from the subset simply gets no Tailwind rule on
 the tenant-2 offers page (same as a class missing from tailwind.prod.css
-itself, e.g. shadow-xs / aspect-[4/3] today).
+itself, e.g. shadow-xs today).
+
+EXTRA_RULES below are the exception: utilities the offers markup uses
+that tailwind.prod.css never contained, appended verbatim so the
+tenant-2 page renders as designed. from/via/to-neutral-* are the hero
+gradient stops — without them bg-gradient-to-r references an undefined
+--tw-gradient-stops, the hero background is transparent and its white
+text is unreadable (this predates the subset; the full sheet has the
+same hole, so other tenants are unchanged by design). aspect-[4/3]
+pins the card image box ratio before the photo loads. Values are the
+standard Tailwind neutral palette (800 #262626, 900 #171717, matching
+text-neutral-800/900 in tailwind.prod.css) in the same variable shape
+the sheet's other from/via/to rules use. If tailwind.prod.css is ever
+rebuilt with these utilities, drop them from EXTRA_RULES.
 """
 import gzip
 import pathlib
@@ -33,6 +46,15 @@ SOURCES = [
 ]
 # JS-toggled classes whose elements may not render on offers (cart drawer):
 SAFELIST = {"hidden", "translate-x-full", "block"}
+# Used by offers markup but absent from tailwind.prod.css (see docstring):
+EXTRA_RULES = (
+    ".from-neutral-900{--tw-gradient-from:#171717;--tw-gradient-to:rgb(23 23 23/0);"
+    "--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}"
+    ".via-neutral-800{--tw-gradient-to:rgb(38 38 38/0);"
+    "--tw-gradient-stops:var(--tw-gradient-from),#262626 var(--tw-gradient-via-position),var(--tw-gradient-to)}"
+    ".to-neutral-900{--tw-gradient-to:#171717}"
+    ".aspect-\\[4\\/3\\]{aspect-ratio:4/3}"
+)
 
 
 def used_classes() -> set:
@@ -125,7 +147,7 @@ def main() -> None:
                     out.append(",".join(keep) + "{" + body + "}")
         return out
 
-    subset = "".join(process(parse_rules(css)))
+    subset = "".join(process(parse_rules(css))) + EXTRA_RULES
     # Only the @keyframes actually referenced by kept rules:
     for name, raw in keyframes.items():
         if re.search(r"animation:[^;}]*\b" + re.escape(name) + r"\b", subset):
@@ -138,7 +160,8 @@ def main() -> None:
     )
     out_path = ROOT / "assets/css/tailwind.offers.t2.css"
     out_path.write_text(header + subset)
-    missing = sorted(classes - kept_classes)
+    extra_covered = {"from-neutral-900", "via-neutral-800", "to-neutral-900", "aspect-[4/3]"}
+    missing = sorted(classes - kept_classes - extra_covered)
     print(f"classes used: {len(classes)}, with rules kept: {len(kept_classes)}")
     print(f"subset: {len(header + subset)} bytes, gzip {len(gzip.compress((header + subset).encode()))}")
     print(f"full:   {len(css)} bytes, gzip {len(gzip.compress(css.encode()))}")

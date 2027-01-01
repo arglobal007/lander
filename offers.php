@@ -447,7 +447,7 @@ if ($activeTenantId === 2 || $activeTenantId === 3) {
   <style>
     :root { --brand-color: <?= htmlspecialchars($curThemeColor) ?>; }
   </style>
-  <script src="assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/i18n.js') ?: time()) ?>"<?= ($activeTenantId === 2 || $activeTenantId === 3) ? ' defer' : '' ?>></script>
+  <script src="assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/i18n.js') ?: time()) ?>"<?= $activeTenantId === 2 ? ' defer fetchpriority="low"' : ($activeTenantId === 3 ? ' defer' : '') ?>></script>
 </head>
 <body class="bg-neutral-50 text-neutral-900 antialiased selection:bg-rose-500 selection:text-white">
 
@@ -455,7 +455,17 @@ if ($activeTenantId === 2 || $activeTenantId === 3) {
 
   <main class="mx-auto max-w-7xl px-4 py-8 lg:px-6 pb-24">
     <!-- Header Hero Banner -->
-    <div class="mb-8 rounded-2xl bg-gradient-to-r from-neutral-900 via-neutral-800 to-neutral-900 p-6 sm:p-8 text-white shadow-md relative overflow-hidden">
+    <?php /* Tenant 2 only: from/via/to-neutral-* have no rule in
+       tailwind.prod.css (only bg-gradient-to-r exists, with
+       --tw-gradient-stops undefined), so the hero background was
+       transparent and the white heading/subtitle sat unreadable on
+       bg-neutral-50 — before and after the round-4 subset, which
+       faithfully kept that state. The subset now carries the three
+       missing stop rules (see tools/generate_offers_tailwind_subset.py
+       EXTRA_RULES); this inline background is the same gradient as a
+       fallback so the hero stays readable even if the subset file is
+       missing and the page falls back to the full sheet. Other
+       tenants' markup is byte-identical. */ ?><div class="mb-8 rounded-2xl bg-gradient-to-r from-neutral-900 via-neutral-800 to-neutral-900 p-6 sm:p-8 text-white shadow-md relative overflow-hidden"<?= $activeTenantId === 2 ? ' style="background-image:linear-gradient(to right,#171717,#262626,#171717)"' : '' ?>>
       <div class="relative z-10 max-w-2xl">
         <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-xs" style="background-color: <?= htmlspecialchars($curThemeColor) ?>;">
           🔥 স্পেশাল অফার জোন
@@ -546,6 +556,6 @@ if ($activeTenantId === 2 || $activeTenantId === 3) {
   <?php require_once __DIR__ . '/includes/components/footer.php'; ?>
   <?php require_once __DIR__ . '/includes/components/mobile_nav.php'; ?>
 
-  <script src="assets/js/storefront.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/storefront.js') ?: time()) ?>"<?= ($activeTenantId === 2 || $activeTenantId === 3) ? ' defer' : '' ?>></script>
+  <script src="assets/js/storefront.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/storefront.js') ?: time()) ?>"<?= $activeTenantId === 2 ? ' defer fetchpriority="low"' : ($activeTenantId === 3 ? ' defer' : '') ?>></script>
 </body>
 </html>
