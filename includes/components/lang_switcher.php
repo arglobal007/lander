@@ -11,6 +11,8 @@ $currentLang = $_COOKIE['_kb_lang'] ?? 'en';
 if (!in_array($currentLang, ['en', 'bn'], true)) {
     $currentLang = 'en';
 }
+$langIsMisty = function_exists('kintecay_store_info')
+    && (int)(kintecay_store_info()['id'] ?? 0) === 2;
 ?>
 <div class="inline-flex items-center rounded-xl bg-gray-100 p-0.5 border border-gray-200 shadow-2xs text-xs font-bold shrink-0" data-kb-lang-switcher>
     <button 
@@ -18,7 +20,7 @@ if (!in_array($currentLang, ['en', 'bn'], true)) {
         onclick="kbSelectLang('en')" 
         data-lang-btn="en"
         class="min-h-[34px] min-w-[34px] px-2 py-1 rounded-lg text-[11px] <?= $currentLang === 'en' ? 'font-black bg-white text-orange-600 shadow-xs' : 'font-semibold text-gray-500 hover:text-gray-900' ?> transition active:scale-95 cursor-pointer"
-        title="Switch to English"
+        <?= $langIsMisty ? 'style="min-height:40px;min-width:40px;"' : '' ?> title="Switch to English"
         aria-label="Switch to English"
     >
         EN
@@ -28,7 +30,7 @@ if (!in_array($currentLang, ['en', 'bn'], true)) {
         onclick="kbSelectLang('bn')" 
         data-lang-btn="bn"
         class="min-h-[34px] min-w-[34px] px-2 py-1 rounded-lg text-[11px] <?= $currentLang === 'bn' ? 'font-black bg-white text-orange-600 shadow-xs' : 'font-semibold text-gray-500 hover:text-gray-900' ?> transition active:scale-95 cursor-pointer"
-        title="বাংলা ভাষায় পরিবর্তন করুন"
+        <?= $langIsMisty ? 'style="min-height:40px;min-width:40px;"' : '' ?> title="বাংলা ভাষায় পরিবর্তন করুন"
         aria-label="Switch to Bangla"
     >
         বাং

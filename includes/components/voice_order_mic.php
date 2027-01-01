@@ -8,7 +8,10 @@ declare(strict_types=1);
  * @version 1.7.0
  */
 require_once dirname(__DIR__) . '/i18n_helper.php';
+// Mistyrani (tenant 2) mobile: shrink floating trigger so it covers less card content.
+$voiceIsTenant2 = function_exists('kintecay_store_info') && (int)(kintecay_store_info()['id'] ?? 0) === 2;
 ?>
+<?php if ($voiceIsTenant2): ?><style>@media(max-width:639px){#voiceOrderTrigger{bottom:calc(7.75rem + env(safe-area-inset-bottom,0px))!important;left:.5rem}#voiceOrderTrigger button{padding:.5rem .65rem}}</style><?php endif; ?>
 
 <!-- Floating Voice Order Launcher Widget -->
 <style>#voiceOrderTrigger{bottom:148px}@media(min-width:640px){#voiceOrderTrigger{bottom:92px}}</style>

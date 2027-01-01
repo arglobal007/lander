@@ -36,13 +36,15 @@ $catTheme = $catStore['theme_color'] ?? '#E11D48';
     </a>
   </div>
 
+  <?php // Category cards use inline SVG icons (no raster image to lazy-load);
+        // the fixed h-12/w-12 (sm:h-14/w-14) icon box reserves space, so no CLS. ?>
   <div class="grid grid-cols-3 gap-2.5 sm:gap-3 md:grid-cols-6 lg:grid-cols-6 lg:gap-4">
     <?php foreach ($categories as $cat): ?>
       <a 
         href="shop.php?cat=<?= htmlspecialchars($cat['id']) ?>"
         class="group flex flex-col items-center justify-center gap-2 rounded-2xl border border-neutral-200/80 bg-white p-3 sm:p-4 text-center transition-all duration-200 hover:border-neutral-300 hover:shadow-md hover:-translate-y-0.5 active:scale-95"
       >
-        <div class="grid h-12 w-12 sm:h-14 sm:w-14 place-items-center rounded-2xl bg-neutral-100/80 group-hover:bg-neutral-900 group-hover:text-white transition-all shadow-xs" style="color: <?= htmlspecialchars($catTheme) ?>;">
+        <div class="grid h-12 w-12 sm:h-14 sm:w-14 place-items-center rounded-2xl bg-neutral-100/80 group-hover:bg-neutral-900 group-hover:text-white transition-all shadow-xs" style="color: <?= htmlspecialchars($catTheme) ?>;"<?= $catTenantId === 2 ? ' aria-hidden="true"' : '' ?>>
           <?php if ($cat['icon'] === 'baby'): ?>
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 12h.01"/><path d="M15 12h.01"/><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/>

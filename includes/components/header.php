@@ -7,7 +7,20 @@ $storeInfo = function_exists('kintecay_store_info') ? kintecay_store_info() : ['
 $curStoreName = $storeInfo['name'] ?? 'BebshaBD';
 $curThemeColor = $storeInfo['theme_color'] ?? '#E11D48';
 $isCustomStore = !empty($storeInfo['is_custom']);
+$headerIsMisty = (int)($storeInfo['id'] ?? 0) === 2;
 ?>
+<?php if ($headerIsMisty): ?>
+<style>
+/* Tenant 2 (mistyrani.store) only: bigger mobile tap targets in the header
+   category strip and cart button, without changing other tenants. */
+@media (max-width: 1023px) {
+  header a[data-i18n="offers"], header a[data-i18n-cat], header a[data-i18n="all"] {
+    display: inline-flex; align-items: center; min-height: 36px;
+  }
+  #cart-drawer-trigger-mobile { height: 44px; width: 44px; }
+}
+</style>
+<?php endif; ?>
 <header class="sticky top-0 z-40 border-b border-neutral-200 bg-white">
   <!-- Desktop Header -->
   <div class="hidden lg:block">

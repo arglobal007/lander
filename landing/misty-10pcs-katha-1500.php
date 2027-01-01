@@ -16,8 +16,9 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
 <html lang="bn" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>১০ পিস বেবি নকশী কাঁথা (ক্যাপ টাওয়াল ফ্রী) মাত্র ১৫০০৳ | Misty Rani Shop</title>
+  <link rel="preload" as="image" href="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/katha_10pcs_hero_banner.jpg" fetchpriority="high">
   
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
@@ -101,7 +102,7 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
             </div>
             <div class="w-full lg:w-1/2 order-1 lg:order-2">
                 <div class="animate__animated animate__fadeInRight">
-                    <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/katha_10pcs_hero_banner.jpg" alt="১০ পিস বেবি নকশী কাঁথা" class="w-full rounded-2xl shadow-xl object-cover border-4 border-white">
+                    <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/katha_10pcs_hero_banner.jpg" alt="১০ পিস বেবি নকশী কাঁথা" width="1200" height="900" fetchpriority="high" decoding="async" class="w-full aspect-[4/3] rounded-2xl shadow-xl object-cover border-4 border-white">
                 </div>
             </div>
         </div>

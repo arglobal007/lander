@@ -15,9 +15,7 @@ $features = [
 
 $modelKathas = [
     ['img' => 'katha_10pcs_model_maroon.jpg', 'title' => 'মেরুন ফ্লোরাল নকশী কাথা', 'badge' => 'হাতে সেলাই করা'],
-    ['img' => 'katha_10pcs_model_yellow.jpg', 'title' => 'ব্রাইট ইয়েলো নকশী কাথা', 'badge' => 'সাইজ ৩২/২২ ইঞ্চি'],
-    ['img' => 'katha_10pcs_model_blue.jpg', 'title' => 'রয়েল ব্লু ট্র্যাডিশনাল কাথা', 'badge' => '১০০% খাঁটি সুতি'],
-    ['img' => 'katha_10pcs_model_purple.jpg', 'title' => 'ডিপ পার্পল প্রিমিয়াম কাথা', 'badge' => 'রঙ পাকা ও টেকসই']
+    ['img' => 'katha_10pcs_model_yellow.jpg', 'title' => 'ব্রাইট ইয়েলো নকশী কাথা', 'badge' => 'সাইজ ৩২/২২ ইঞ্চি']
 ];
 ?>
 
@@ -61,7 +59,7 @@ $modelKathas = [
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 reveal">
           <div class="bg-gray-50 rounded-2xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
               <div class="relative overflow-hidden group aspect-[4/3]">
-                  <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/katha_10pcs_box_banner.jpg" alt="১০ পিস কাথা গিফট বক্স প্যাকেজ" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                  <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/katha_10pcs_box_banner.jpg" alt="১০ পিস কাথা গিফট বক্স প্যাকেজ" width="800" height="600" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="eager" decoding="async">
                   <span class="absolute top-3 left-3 bg-[#E11D48] text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">গিফট বক্স কালেকশন</span>
               </div>
               <div class="p-4 text-center">
@@ -71,7 +69,7 @@ $modelKathas = [
           </div>
           <div class="bg-gray-50 rounded-2xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
               <div class="relative overflow-hidden group aspect-[4/3]">
-                  <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/katha_10pcs_vase_banner.jpg" alt="১০ পিস কাথা ভ্যারাইটি" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                  <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/katha_10pcs_vase_banner.jpg" alt="১০ পিস কাথা ভ্যারাইটি" width="800" height="600" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
                   <span class="absolute top-3 left-3 bg-[#E11D48] text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">১০টি ভিন্ন ভিন্ন কালার</span>
               </div>
               <div class="p-4 text-center">
@@ -91,11 +89,11 @@ $modelKathas = [
           <h2 class="text-2xl md:text-3xl font-black text-gray-900 mb-2">মডেলের হাতে মেলে ধরা বড় সাইজ</h2>
           <p class="text-gray-500 font-medium">৩২/২২ ইঞ্চি সাইজের প্রমাণ ও প্রিমিয়াম নকশার লাইভ ছবি দেখে নিন</p>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 reveal">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 reveal max-w-2xl mx-auto">
           <?php foreach ($modelKathas as $mk): ?>
           <div class="bg-white rounded-2xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-lg transition-all group flex flex-col">
               <div class="relative overflow-hidden aspect-[3/4] bg-gray-100">
-                  <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/<?= $mk['img']; ?>" alt="<?= htmlspecialchars($mk['title']); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                  <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/<?= $mk['img']; ?>" alt="<?= htmlspecialchars($mk['title']); ?>" width="600" height="800" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
                   <span class="absolute top-2.5 right-2.5 bg-[#E11D48] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-md"><?= $mk['badge']; ?></span>
               </div>
               <div class="p-3 text-center bg-white flex-1 flex flex-col justify-center border-t border-gray-100">
@@ -109,7 +107,7 @@ $modelKathas = [
       <!-- Lifestyle Quality Banner -->
       <div class="mt-8 bg-gradient-to-r from-rose-50 via-rose-50 to-rose-50 rounded-2xl p-4 md:p-6 border border-emerald-100 flex flex-col md:flex-row items-center gap-6 shadow-sm reveal">
           <div class="w-full md:w-2/5 shrink-0 overflow-hidden rounded-xl shadow-md">
-              <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/katha_10pcs_outdoor_fan.jpg" alt="রঙিন নকশী কাথা কালেকশন" class="w-full aspect-[4/3] object-cover hover:scale-105 transition-transform duration-500" loading="lazy">
+              <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/katha_10pcs_outdoor_fan.jpg" alt="রঙিন নকশী কাথা কালেকশন" width="800" height="600" class="w-full aspect-[4/3] object-cover hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
           </div>
           <div class="w-full md:w-3/5 text-center md:text-left">
               <span class="inline-block bg-[#E11D48] text-white text-[11px] font-bold px-3 py-1 rounded-full mb-2">১০০% কালার গ্যারান্টি</span>

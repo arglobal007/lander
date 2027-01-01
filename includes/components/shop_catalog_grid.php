@@ -7,6 +7,8 @@ declare(strict_types=1);
  * 
  * @version 1.0.0
  */
+$shopTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+$shopImgIdx = 0;
 ?>
 <main class="mx-auto max-w-7xl px-4 lg:px-6 pt-2">
   <?php if (empty($filteredProducts)): ?>
@@ -42,9 +44,11 @@ declare(strict_types=1);
                 width="300"
                 height="300"
                 class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                loading="lazy"
+                loading="<?= ($shopTenantId === 2 && $shopImgIdx < 2) ? 'eager' : 'lazy' ?>"
                 decoding="async"
+                <?php if ($shopTenantId === 2): ?><?= $shopImgIdx === 0 ? 'fetchpriority="high" ' : ($shopImgIdx >= 2 ? 'fetchpriority="low" ' : '') ?>sizes="(max-width: 767px) calc(50vw - 22px), (max-width: 1023px) calc(33vw - 27px), 296px"<?php endif; ?>
               />
+              <?php $shopImgIdx++; ?>
             </a>
 
             <!-- Quick Add -->

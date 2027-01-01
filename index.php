@@ -36,6 +36,7 @@ if ($isMasterPlatformHost && (int)($currentTenant['id'] ?? 1) === 1) {
 
 $store = kintecay_store_info();
 $brandColor = $store['theme_color'] ?? '#E11D48';
+$isMistyHome = (int)($store['id'] ?? $currentTenant['id'] ?? 0) === 2;
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars(lander_current_lang()) ?>" class="scroll-smooth">
@@ -70,7 +71,22 @@ $brandColor = $store['theme_color'] ?? '#E11D48';
   <!-- Storefront Custom Styles & Typography -->
   <link rel="stylesheet" href="assets/css/storefront.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/storefront.css') ?: time()) ?>" />
 
+  <?php if ($isMistyHome): ?>
+  <!-- Tenant 2 only: hero image host + room for sticky header / bottom nav
+       and floating buttons when jumping to in-page anchors. -->
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+  <style>
+    @media (max-width: 1023px) {
+      html { scroll-padding-top: 8.5rem; scroll-padding-bottom: 9rem; }
+    }
+  </style>
+  <?php endif; ?>
+
   <!-- Universal Tri-Language Localization Engine -->
+  <?php /* i18n.js intentionally not deferred: storefront.js and inline
+           component scripts run during parsing and may expect window.kbI18n
+           to already exist; deferring i18n.js alone would reorder it after
+           them. Revisit only after auditing those scripts. */ ?>
   <script src="assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/i18n.js') ?: time()) ?>"></script>
 
   <!-- Tracking Scripts (Pixel / Analytics / GTM) if configured -->

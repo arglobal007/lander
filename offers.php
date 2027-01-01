@@ -163,6 +163,83 @@ if ($isMistyOffers) {
         $cleanPages[] = $best;
     }
     $landingPages = $cleanPages;
+
+    // Tenant 2 only: attach a product photo to each surviving offer card.
+    // Source is the same chain the price uses (landing -> checkout profile
+    // -> linked tenant-2 product image_url), cheapest linked product first.
+    // Runs after dedupe/price selection, so neither is affected; a card
+    // with no reliable image simply stays text-only as before.
+    try {
+        $neededFilenames = [];
+        foreach ($offerGroups as $members) {
+            foreach ($members as $member) {
+                $fn = (string)($member['filename'] ?? '');
+                if ($fn !== '') $neededFilenames[$fn] = true;
+            }
+        }
+        if (isset($pdo) && $landingPages !== [] && $neededFilenames !== []) {
+            $neededFilenames = array_keys($neededFilenames);
+            $imgStmt = $pdo->prepare(
+                "SELECT lp.filename, pr.image_url
+                 FROM `landing_pages` lp
+                 JOIN `landing_page_configs` lpc
+                   ON (lpc.page_filename = lp.filename OR lpc.page_filename = CONCAT('landing/', lp.filename))
+                 JOIN `checkout_profiles` cp ON cp.id = lpc.checkout_profile_id AND cp.tenant_id = 2
+                 JOIN `checkout_profile_products` cpp ON cpp.checkout_profile_id = cp.id
+                 JOIN `products` pr ON pr.id = cpp.product_id AND pr.tenant_id = 2 AND pr.deleted_at IS NULL
+                 WHERE lp.tenant_id = 2 AND lp.filename IN (" . implode(',', array_fill(0, count($neededFilenames), '?')) . ")
+                   AND pr.image_url IS NOT NULL AND TRIM(pr.image_url) <> ''
+                 ORDER BY pr.price ASC, pr.id ASC"
+            );
+            $imgStmt->execute($neededFilenames);
+            $resolveOfferImage = static function (string $raw): string {
+                $url = trim(str_replace('\\', '/', $raw));
+                // Reject placeholders and anything that is not a plain
+                // http(s)/protocol-relative/root-relative/relative path.
+                if ($url === '' || preg_match('/[\s<>"\']/', $url)
+                    || str_contains($url, 'photo-1594824813588-e25f826372d8')
+                    || str_contains($url, 'placehold.co')) {
+                    return '';
+                }
+                if (preg_match('#^https?://#i', $url)) return $url;
+                if (str_starts_with($url, '//')) return 'https:' . $url;
+                if (str_starts_with($url, '/')) return $url;
+                if (preg_match('#^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._~%+-]+)+$#', $url)) return '/' . $url;
+                // Bare filename: only use it if the file really exists in
+                // one of the known upload dirs (never a broken image).
+                if (preg_match('#^[A-Za-z0-9._-]+\.(?:jpe?g|png|webp|gif|avif)$#i', $url)) {
+                    foreach (['storage/uploads/media/', 'storage/uploads/products/'] as $dir) {
+                        if (is_file(__DIR__ . '/' . $dir . $url)) return '/' . $dir . $url;
+                    }
+                }
+                return '';
+            };
+            $imageByFilename = [];
+            foreach ($imgStmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
+                $fn = (string)($row['filename'] ?? '');
+                if ($fn === '' || isset($imageByFilename[$fn])) continue;
+                $resolved = $resolveOfferImage((string)($row['image_url'] ?? ''));
+                if ($resolved !== '') $imageByFilename[$fn] = $resolved;
+            }
+            // Fallback per dedupe group: if the surviving (cheapest) card's
+            // landing has no linked image, reuse a sibling landing's image
+            // for the same offer instead of leaving the card blank.
+            $imageByGroup = [];
+            foreach ($offerGroups as $key => $members) {
+                foreach ($members as $member) {
+                    $fn = (string)($member['filename'] ?? '');
+                    if (isset($imageByFilename[$fn])) { $imageByGroup[$key] = $imageByFilename[$fn]; break; }
+                }
+            }
+            foreach ($landingPages as &$card) {
+                $fn = (string)($card['filename'] ?? '');
+                $key = mb_strtolower((string)($card['display_title'] ?? ''), 'UTF-8');
+                $img = $imageByFilename[$fn] ?? $imageByGroup[$key] ?? '';
+                if ($img !== '') $card['display_image'] = $img;
+            }
+            unset($card);
+        }
+    } catch (Throwable $_) {}
 }
 ?>
 <!DOCTYPE html>
@@ -223,6 +300,22 @@ if ($isMistyOffers) {
           ?>
           <div class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-neutral-300 hover:shadow-md">
             <div>
+              <?php if (!empty($lp['display_image'])): ?>
+              <a href="<?= htmlspecialchars($pageUrl) ?>" class="mb-3 block overflow-hidden rounded-xl bg-neutral-100 aspect-[4/3]">
+                <img
+                  src="<?= htmlspecialchars((string)$lp['display_image']) ?>"
+                  alt="<?= htmlspecialchars($cleanTitle) ?>"
+                  width="400"
+                  height="300"
+                  class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  loading="lazy"
+                  decoding="async"
+                  fetchpriority="low"
+                  sizes="(max-width: 639px) calc(100vw - 72px), (max-width: 767px) calc(50vw - 56px), (max-width: 1023px) calc(33vw - 56px), 260px"
+                  onerror="this.parentElement.remove()"
+                />
+              </a>
+              <?php endif; ?>
               <div class="flex items-center justify-between mb-3">
                 <span class="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md">
                   <span class="h-1.5 w-1.5 rounded-full bg-rose-500 animate-pulse"></span> লাইভ ডিল

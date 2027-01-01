@@ -9,8 +9,18 @@ require_once dirname(__DIR__) . '/i18n_helper.php';
 
 $navStore = function_exists('kintecay_store_info') ? kintecay_store_info() : [];
 $navPhone = !empty($navStore['phone']) ? $navStore['phone'] : '01700000000';
+$navIsMisty = (int)($navStore['id'] ?? 0) === 2;
 ?>
-<nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-neutral-200/90 bg-white/95 backdrop-blur-md px-3 py-1.5 shadow-lg">
+<?php if ($navIsMisty): ?>
+<style>
+/* Tenant 2 (mistyrani.store) only: 44px bottom-nav tap targets + safe area. */
+@media (max-width: 1023px) {
+  #mistyMobileNav { padding-bottom: calc(0.375rem + env(safe-area-inset-bottom, 0px)); }
+  #mistyMobileNav a, #mistyMobileNav button { min-height: 44px; min-width: 44px; justify-content: center; }
+}
+</style>
+<?php endif; ?>
+<nav<?= $navIsMisty ? ' id="mistyMobileNav"' : '' ?> class="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-neutral-200/90 bg-white/95 backdrop-blur-md px-3 py-1.5 shadow-lg">
   <div class="flex items-center justify-around">
     
     <!-- Home -->

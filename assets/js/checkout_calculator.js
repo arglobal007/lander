@@ -34,6 +34,49 @@
 
         const escapeHtml = (value = '') => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
+        // Tenant 2 (Misty Rani) only: raw image-URL color labels render as a
+        // swatch + human label instead of the URL. Option values never change.
+        const isMistyTenant2 = Number(config.tenantId) === 2
+            || ['mistyrani.store', 'www.mistyrani.store'].includes(String(window.location.hostname || '').toLowerCase());
+
+        function mistyColorDisplay(option, index) {
+            const label = String(option?.label ?? '').trim();
+            if (!isMistyTenant2 || !label) return { label, swatchUrl: '' };
+            if (option?.display_label) return { label: String(option.display_label), swatchUrl: String(option.swatch_url || '') };
+            const urlMatch = label.match(/(?:https?:)?\/\/[^\s'"<>]+/i)
+                || (label.includes('/') && /^[^\s'"<>]+\.(?:jpe?g|png|webp|gif|avif)(?:\?[^\s'"<>]*)?$/i.test(label) ? [label] : null);
+            if (!urlMatch) return { label, swatchUrl: '' };
+            const url = urlMatch[0];
+            const rest = label.replace(url, '').replace(/^[\s\-|·:]+|[\s\-|·:]+$/g, '');
+            if (rest) return { label: rest, swatchUrl: url };
+            const file = (url.split(/[?#]/)[0].split('/').pop() || '').toLowerCase();
+            const colors = [
+                ['royal-blue', 'রয়েল ব্লু'], ['royal_blue', 'রয়েল ব্লু'], ['navy', 'নেভি ব্লু'],
+                ['sky-blue', 'স্কাই ব্লু'], ['sky_blue', 'স্কাই ব্লু'], ['deep-purple', 'ডিপ পার্পল'],
+                ['deep_purple', 'ডিপ পার্পল'], ['maroon', 'মেরুন'], ['purple', 'পার্পল'],
+                ['violet', 'ভায়োলেট'], ['lavender', 'ল্যাভেন্ডার'], ['magenta', 'ম্যাজেন্টা'],
+                ['pink', 'গোলাপি'], ['rose', 'রোজ'], ['red', 'লাল'], ['orange', 'কমলা'],
+                ['mustard', 'সরিষা'], ['yellow', 'হলুদ'], ['mint', 'মিন্ট'], ['olive', 'অলিভ'],
+                ['teal', 'টিল'], ['turquoise', 'ফিরোজা'], ['green', 'সবুজ'], ['blue', 'ব্লু'],
+                ['brown', 'বাদামি'], ['beige', 'বেইজ'], ['cream', 'ক্রিম'], ['peach', 'পিচ'],
+                ['gold', 'গোল্ডেন'], ['silver', 'সিলভার'], ['black', 'কালো'], ['white', 'সাদা'],
+                ['grey', 'ধূসর'], ['gray', 'ধূসর']
+            ];
+            for (const [needle, name] of colors) {
+                if (file.includes(needle)) return { label: name, swatchUrl: url };
+            }
+            const bnIndex = String(index + 1).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+            return { label: 'কালার ' + bnIndex, swatchUrl: url };
+        }
+
+        function sizeOptionDisplayHtml(option, index, swatchSize) {
+            const display = mistyColorDisplay(option, index);
+            const swatch = display.swatchUrl
+                ? `<img src="${escapeHtml(display.swatchUrl)}" alt="${escapeHtml(display.label)}" width="${swatchSize}" height="${swatchSize}" loading="lazy" decoding="async" class="rounded-full object-cover border border-gray-300 shrink-0" style="width:${swatchSize}px;height:${swatchSize}px">`
+                : '';
+            return swatch + `<span>${escapeHtml(display.label)}</span>`;
+        }
+
         function syncPackageVisualState() {
             document.querySelectorAll('.package-card-label').forEach(label => {
                 const radio = label.querySelector('.package-radio-input');
@@ -58,7 +101,7 @@
                 sizeCard.style.display = '';
                 const titleTextEl = document.getElementById('size-card-title-text');
                 if (titleTextEl) {
-                    const isSize = safeOptions.some(o => /(কেজি|kg|সাইজ|size|\bS\b|\bM\b|\bL\b|\bXL\b)/iu.test(String(o?.label || '')));
+                    const isSize = safeOptions.some((o, i) => /(কেজি|kg|সাইজ|size|\bS\b|\bM\b|\bL\b|\bXL\b)/iu.test(mistyColorDisplay(o, i).label));
                     titleTextEl.textContent = isSize ? 'সাইজ বাছাই করুন' : 'কালার বাছাই করুন';
                 }
                 if (sizeOptionsList) {
@@ -71,7 +114,7 @@
                         return `
                             <label class="flex items-center gap-2 text-base font-medium text-[var(--secondary-color)] cursor-pointer" for="${optionId}">
                                 <input type="radio" id="${optionId}" name="size" value="${escapeHtml(value)}" class="h-4 w-4 text-[var(--primary-color)] border-gray-300 focus:ring-[var(--primary-color)]" ${isChecked ? 'checked' : ''}>
-                                <span>${escapeHtml(label)}</span>
+                                ${sizeOptionDisplayHtml(option, index, 28)}
                             </label>`;
                     }).join('');
                 }
@@ -88,7 +131,7 @@
                         return `
                             <label class="summary-size-pill flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-gray-200 bg-white text-xs font-bold text-gray-700 cursor-pointer transition-all duration-150 hover:border-orange-400 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-500 has-[:checked]:text-white has-[:checked]:shadow-xs">
                                 <input type="radio" name="size_summary" value="${escapeHtml(value)}" class="h-3.5 w-3.5 accent-orange-500 cursor-pointer" ${isChecked ? 'checked' : ''}>
-                                <span>${escapeHtml(label)}</span>
+                                ${sizeOptionDisplayHtml(option, index, 20)}
                             </label>`;
                     }).join('');
                 }

@@ -34,6 +34,13 @@ if ($footerFacebook === '') {
     }
 }
 ?>
+<?php if ($footerTenantId === 2): ?>
+<style>
+/* Tenant 2 (mistyrani.store) only: 44px minimum tap targets in the footer. */
+footer ul a { min-height: 44px; display: flex; align-items: center; }
+footer a[href^="tel:"], footer a[href^="https://wa.me"] { min-height: 44px; }
+</style>
+<?php endif; ?>
 <footer class="border-t border-neutral-200 bg-white pb-24 lg:pb-16">
   <div class="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6 lg:py-8">
     

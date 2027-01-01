@@ -11,6 +11,17 @@ declare(strict_types=1);
 $rawProducts = $checkoutProfile['products'] ?? [];
 $productCount = count($rawProducts);
 
+// Tenant 2 (Misty Rani) only: raw image-URL color labels render as swatch +
+// human label instead of the URL. Other tenants render exactly as before.
+if (!isset($isMistyTenant2Checkout)) {
+    $selectorHost = strtolower(explode(':', (string)($_SERVER['HTTP_HOST'] ?? ''))[0]);
+    $selectorSource = strtolower(basename((string)($checkoutProfile['source_filename'] ?? $checkoutProfile['page_filename'] ?? '')));
+    $isMistyTenant2Checkout = ((int)($checkoutProfile['tenant_id'] ?? 0) === 2)
+        || in_array($selectorHost, ['mistyrani.store', 'www.mistyrani.store'], true)
+        || str_starts_with($selectorSource, 'misty-')
+        || str_contains($selectorSource, 'mistyrani');
+}
+
 $regularProducts = [];
 $premiumProducts = [];
 $hasTiers = false;
@@ -178,7 +189,7 @@ if ($hasTiers && !empty($premiumProducts) && !empty($regularProducts)) {
 
 <!-- Size Selection Card (Conditional) -->
 <?php if ($sizeSectionShouldRender): 
-    $firstOptLabel = !empty($initialProductSizeOptions[0]['label']) ? $initialProductSizeOptions[0]['label'] : '';
+    $firstOptLabel = !empty($initialProductSizeOptions[0]['display_label']) ? $initialProductSizeOptions[0]['display_label'] : (!empty($initialProductSizeOptions[0]['label']) ? $initialProductSizeOptions[0]['label'] : '');
     $isSizeVariant = (bool)preg_match('/(কেজি|kg|সাইজ|size|\bS\b|\bM\b|\bL\b|\bXL\b)/iu', $firstOptLabel);
     $sizeBadgeText = $isSizeVariant ? 'সাইজ বাছাই করুন' : 'কালার বাছাই করুন';
 ?>
@@ -188,16 +199,33 @@ if ($hasTiers && !empty($premiumProducts) && !empty($regularProducts)) {
     </div>
     <div id="size-options-list" class="flex flex-wrap gap-x-6 gap-y-3">
         <?php if (!empty($initialProductSizeOptions)): ?>
-            <?php foreach ($initialProductSizeOptions as $idx => $sOpt): 
+            <?php foreach ($initialProductSizeOptions as $idx => $sOpt):
                 $sLabel = trim((string)($sOpt['label'] ?? ''));
                 $sValue = trim((string)($sOpt['value'] ?? '')) ?: $sLabel;
                 if ($sLabel === '') continue;
+                $sDisplayLabel = $sLabel;
+                $sSwatchUrl = '';
+                if (!empty($isMistyTenant2Checkout)) {
+                    if (!empty($sOpt['display_label'])) {
+                        $sDisplayLabel = (string)$sOpt['display_label'];
+                        $sSwatchUrl = (string)($sOpt['swatch_url'] ?? '');
+                    } elseif (function_exists('baby_katha_misty_color_display')) {
+                        $colorDisplay = baby_katha_misty_color_display($sLabel, (int)$idx);
+                        if ($colorDisplay !== null) {
+                            $sDisplayLabel = $colorDisplay['display_label'];
+                            $sSwatchUrl = $colorDisplay['swatch_url'];
+                        }
+                    }
+                }
                 $optionId = "size-option-dynamic-{$idx}";
                 $isChecked = ($selectedSizeValue !== '') ? ($selectedSizeValue === $sValue) : (empty($requireExplicitSelection) && $idx === 0);
             ?>
             <label class="flex items-center gap-2 text-base font-medium text-[var(--secondary-color)] cursor-pointer" for="<?php echo $optionId; ?>">
                 <input type="radio" id="<?php echo $optionId; ?>" name="size" value="<?php echo htmlspecialchars($sValue); ?>" class="h-4 w-4 text-[var(--primary-color)] border-gray-300 focus:ring-[var(--primary-color)]" <?php echo $isChecked ? 'checked' : ''; ?>>
-                <span><?php echo htmlspecialchars($sLabel); ?></span>
+                <?php if ($sSwatchUrl !== ''): ?>
+                <img src="<?php echo htmlspecialchars($sSwatchUrl); ?>" alt="<?php echo htmlspecialchars($sDisplayLabel); ?>" width="28" height="28" loading="lazy" decoding="async" class="w-7 h-7 rounded-full object-cover border border-gray-300 shrink-0">
+                <?php endif; ?>
+                <span><?php echo htmlspecialchars($sDisplayLabel); ?></span>
             </label>
             <?php endforeach; ?>
         <?php endif; ?>

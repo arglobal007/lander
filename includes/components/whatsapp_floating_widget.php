@@ -18,11 +18,26 @@ if (str_starts_with($cleanWaDigits, '0')) {
     $cleanWaDigits = '880' . $cleanWaDigits;
 }
 
+$waIsMisty = (int)($waStore['id'] ?? 0) === 2;
 $waGreeting = rawurlencode('আসসালামু আলাইকুম, ' . ($waStore['name'] ?? 'BebshaBD') . ' থেকে পণ্য ও অর্ডার সম্পর্কে জানতে চাচ্ছি।');
 $waUrl = 'https://wa.me/' . $cleanWaDigits . '?text=' . $waGreeting;
 ?>
 
 <!-- Floating WhatsApp Customer Care Action -->
+<?php if ($waIsMisty): ?>
+<style>
+/* Tenant 2 (mistyrani.store) only: smaller mobile WhatsApp button sitting
+   just above the mobile bottom nav, so it covers less of the cards. */
+@media (max-width: 639px) {
+  #floatingWhatsAppWidget { bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)) !important; right: 0.75rem !important; }
+  #floatingWhatsAppWidget > a { width: 44px; height: 44px; padding: 0 !important; justify-content: center; gap: 0 !important; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  /* Bottom nav is still visible below lg, so keep the pill above it. */
+  #floatingWhatsAppWidget { bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)) !important; }
+}
+</style>
+<?php endif; ?>
 <div id="floatingWhatsAppWidget" class="fixed bottom-20 sm:bottom-6 right-3 sm:right-6 z-40 group">
     <!-- Desktop Expanded Pill / Mobile Round Badge -->
     <a 
@@ -33,7 +48,7 @@ $waUrl = 'https://wa.me/' . $cleanWaDigits . '?text=' . $waGreeting;
         class="flex items-center gap-2.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white p-3 sm:px-4 sm:py-3 rounded-full shadow-2xl transition-all duration-300 border border-emerald-400/30"
     >
         <!-- Pulse Status Beacon -->
-        <span class="relative flex h-3 w-3">
+        <span class="<?= $waIsMisty ? 'hidden sm:flex' : 'flex' ?> relative h-3 w-3">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
         </span>

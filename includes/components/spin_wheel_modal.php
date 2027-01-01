@@ -8,7 +8,10 @@ declare(strict_types=1);
  * @version 1.5.0
  */
 require_once dirname(__DIR__) . '/i18n_helper.php';
+// Mistyrani (tenant 2) mobile: shrink floating trigger so it covers less card content.
+$spinIsTenant2 = function_exists('kintecay_store_info') && (int)(kintecay_store_info()['id'] ?? 0) === 2;
 ?>
+<?php if ($spinIsTenant2): ?><style>@media(max-width:639px){#spinWheelTrigger{bottom:calc(4.5rem + env(safe-area-inset-bottom,0px));left:.5rem}#spinWheelTrigger button{padding:.55rem .7rem}#spinWheelTrigger .fa-dharmachakra{font-size:1rem}}</style><?php endif; ?>
 
 <!-- Floating Spin Wheel Trigger Launcher -->
 <div id="spinWheelTrigger" class="fixed bottom-20 sm:bottom-6 left-3 sm:left-6 z-40">

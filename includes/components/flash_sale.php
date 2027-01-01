@@ -20,6 +20,7 @@ if (empty($flashProducts)) {
 $flashStoreInfo = function_exists('kintecay_store_info') ? kintecay_store_info() : [];
 $flashStoreName = $flashStoreInfo['name'] ?? 'Online Shop';
 $flashTheme = $flashStoreInfo['theme_color'] ?? '#E11D48';
+$flashImgIdx = 0;
 ?>
 <section id="flash-sale" class="mx-auto max-w-7xl px-4 pt-8 lg:px-6 lg:pt-9">
   <div class="rounded-2xl border border-neutral-200/80 bg-neutral-50/50 p-4 lg:p-5 shadow-xs">
@@ -75,8 +76,10 @@ $flashTheme = $flashStoreInfo['theme_color'] ?? '#E11D48';
                 class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 loading="lazy"
                 decoding="async"
+                <?php if ($flashTenantId === 2): ?><?= $flashImgIdx >= 2 ? 'fetchpriority="low" ' : '' ?>sizes="(max-width: 767px) calc(50vw - 58px), (max-width: 1023px) calc(33vw - 53px), 262px"<?php endif; ?>
                 itemprop="image"
               />
+              <?php $flashImgIdx++; ?>
             </a>
 
             <!-- Quick Add to Cart -->

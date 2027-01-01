@@ -32,11 +32,32 @@ if ($heroTenantId === 5) {
     // replacing the generic sofa stock hero.
     $heroImg = '/storage/uploads/media/media_20251119_013140_bfeade39.jpg';
 }
+$heroSrcset = '';
+if ($heroTenantId === 2 && str_contains($heroImg, 'images.unsplash.com')) {
+    // Tenant 2 only: the hero renders at most ~1280px wide (684x385 on
+    // mobile), so w=2000/q=85 is wasted bytes. Serve responsive widths.
+    $heroVariant = static function (string $url, int $w): string {
+        $url = preg_replace('/([?&])w=\d+/', '$1w=' . $w, $url) ?? $url;
+        if (!str_contains($url, 'w=' . $w)) {
+            $url .= (str_contains($url, '?') ? '&' : '?') . 'w=' . $w;
+        }
+        $url = preg_replace('/([?&])q=\d+/', '$1q=75', $url) ?? $url;
+        if (!preg_match('/[?&]q=75(&|$)/', $url)) {
+            $url .= (str_contains($url, '?') ? '&' : '?') . 'q=75';
+        }
+        return $url;
+    };
+    $heroSrcset = $heroVariant($heroImg, 640) . ' 640w, '
+        . $heroVariant($heroImg, 900) . ' 900w, '
+        . $heroVariant($heroImg, 1280) . ' 1280w';
+    $heroImg = $heroVariant($heroImg, 900);
+}
 ?>
 <section class="mx-auto max-w-7xl px-4 pt-4 lg:px-6 lg:pt-6">
   <a href="shop.php" class="relative block overflow-hidden rounded-2xl group shadow-sm">
     <img 
-      src="<?= htmlspecialchars($heroImg) ?>" 
+      src="<?= htmlspecialchars($heroImg) ?>"
+      <?php if ($heroSrcset !== ''): ?>srcset="<?= htmlspecialchars($heroSrcset) ?>" sizes="(max-width: 1023px) 100vw, 1280px"<?php endif; ?>
       alt="<?= htmlspecialchars($heroStoreName) ?>" 
       width="1280"
       height="300"
@@ -45,8 +66,10 @@ if ($heroTenantId === 5) {
       fetchpriority="high"
       decoding="async"
     />
-    <div class="absolute inset-0" style="background: linear-gradient(90deg, <?= htmlspecialchars($heroThemeColor) ?>EA 0%, <?= htmlspecialchars($heroThemeColor) ?>88 55%, transparent 100%);"></div>
-    <div class="absolute inset-0 flex flex-col justify-center gap-2 sm:gap-3 p-6 text-white lg:p-12">
+    <div class="absolute inset-0" style="background: <?= $heroTenantId === 2
+        ? 'linear-gradient(90deg, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.32) 55%, rgba(0,0,0,0.12) 100%), linear-gradient(90deg, ' . htmlspecialchars($heroThemeColor) . 'CC 0%, ' . htmlspecialchars($heroThemeColor) . '66 55%, transparent 100%)'
+        : 'linear-gradient(90deg, ' . htmlspecialchars($heroThemeColor) . 'EA 0%, ' . htmlspecialchars($heroThemeColor) . '88 55%, transparent 100%)' ?>;"></div>
+    <div class="absolute inset-0 flex flex-col justify-center gap-2 sm:gap-3 p-6 text-white lg:p-12"<?= $heroTenantId === 2 ? ' style="text-shadow: 0 1px 4px rgba(0,0,0,0.55);"' : '' ?>>
       <span <?= $heroIsMisty ? '' : 'data-i18n="new_collection"' ?> class="inline-flex w-fit rounded-md bg-white/20 backdrop-blur-sm px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide">
         <?= $heroIsMisty ? 'বাচ্চাদের যত্নের পণ্য' : lander_t('new_collection', 'New Collection', 'নতুন কালেকশন') ?>
       </span>

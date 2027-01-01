@@ -37,6 +37,45 @@ if (!function_exists('baby_katha_checkout_resolve_image_url')) {
     }
 }
 
+if (!function_exists('baby_katha_misty_color_display')) {
+    /**
+     * Tenant 2 (Misty Rani) only: when a size_options label is a raw image URL,
+     * derive a human display label + swatch URL. Returns null for normal labels.
+     * The stored label/value are never changed — display only.
+     */
+    function baby_katha_misty_color_display(string $label, int $index): ?array
+    {
+        $label = trim($label);
+        $url = null;
+        if (preg_match('#(?:https?:)?//[^\s\'"<>]+#i', $label, $m)) {
+            $url = $m[0];
+        } elseif (preg_match('#^[^\s\'"<>]+\.(?:jpe?g|png|webp|gif|avif)(?:\?[^\s\'"<>]*)?$#i', $label) && str_contains($label, '/')) {
+            $url = $label;
+        }
+        if ($url === null) return null;
+        $rest = trim(str_replace($url, '', $label), " \t\n\r\0\x0B-|·:");
+        if ($rest !== '') return ['display_label' => $rest, 'swatch_url' => $url];
+        $file = strtolower(basename((string)parse_url($url, PHP_URL_PATH)));
+        $colors = [
+            'royal-blue' => 'রয়েল ব্লু', 'royal_blue' => 'রয়েল ব্লু', 'navy' => 'নেভি ব্লু',
+            'sky-blue' => 'স্কাই ব্লু', 'sky_blue' => 'স্কাই ব্লু', 'deep-purple' => 'ডিপ পার্পল',
+            'deep_purple' => 'ডিপ পার্পল', 'maroon' => 'মেরুন', 'purple' => 'পার্পল',
+            'violet' => 'ভায়োলেট', 'lavender' => 'ল্যাভেন্ডার', 'magenta' => 'ম্যাজেন্টা',
+            'pink' => 'গোলাপি', 'rose' => 'রোজ', 'red' => 'লাল', 'orange' => 'কমলা',
+            'mustard' => 'সরিষা', 'yellow' => 'হলুদ', 'mint' => 'মিন্ট', 'olive' => 'অলিভ',
+            'teal' => 'টিল', 'turquoise' => 'ফিরোজা', 'green' => 'সবুজ', 'blue' => 'ব্লু',
+            'brown' => 'বাদামি', 'beige' => 'বেইজ', 'cream' => 'ক্রিম', 'peach' => 'পিচ',
+            'gold' => 'গোল্ডেন', 'silver' => 'সিলভার', 'black' => 'কালো', 'white' => 'সাদা',
+            'grey' => 'ধূসর', 'gray' => 'ধূসর',
+        ];
+        foreach ($colors as $needle => $name) {
+            if (str_contains($file, $needle)) return ['display_label' => $name, 'swatch_url' => $url];
+        }
+        $bnIndex = strtr((string)($index + 1), ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
+        return ['display_label' => 'কালার ' . $bnIndex, 'swatch_url' => $url];
+    }
+}
+
 require_once __DIR__ . '/checkout_theme_css_helper.php';
 $resolvedThemeData = baby_katha_checkout_resolve_theme_css($theme_colors ?? null);
 $theme_colors = $resolvedThemeData['theme_colors'];
@@ -191,8 +230,28 @@ $initialProductPrice = (float)($initialProduct['price'] ?? 0.0);
 $initialSubtotal = $initialProductPrice * $initialQuantity;
 $initialDeliveryCharge = $isFreeDelivery ? 0 : ($deliveryOptions[$defaultShippingOption]['charge'] ?? 0);
 $initialTotal = $initialSubtotal + $initialDeliveryCharge;
-$productSizeOptionsJson = json_encode((object)$productSizeOptionsMap, JSON_UNESCAPED_UNICODE);
-$initialProductSizeOptions = $productSizeOptionsMap[$initialSelectedProductId] ?? [];
+// Tenant 2 (Misty Rani) display-only fix: raw image-URL color labels get a
+// swatch + human label in the rendered/JSON copy. $productSizeOptionsMap
+// itself (used by order processing above) and every option value stay intact.
+$mistyHost = strtolower(explode(':', (string)($_SERVER['HTTP_HOST'] ?? ''))[0]);
+$isMistyTenant2Checkout = ((int)($checkoutProfile['tenant_id'] ?? 0) === 2)
+    || in_array($mistyHost, ['mistyrani.store', 'www.mistyrani.store'], true)
+    || str_starts_with(strtolower($detectedSourceFilename), 'misty-')
+    || str_contains(strtolower($detectedSourceFilename), 'mistyrani');
+$displaySizeOptionsMap = $productSizeOptionsMap;
+if ($isMistyTenant2Checkout) {
+    foreach ($displaySizeOptionsMap as $displayProductId => $displayOptions) {
+        foreach ($displayOptions as $displayIdx => $displayOption) {
+            $colorDisplay = baby_katha_misty_color_display((string)($displayOption['label'] ?? ''), (int)$displayIdx);
+            if ($colorDisplay !== null) {
+                $displaySizeOptionsMap[$displayProductId][$displayIdx]['display_label'] = $colorDisplay['display_label'];
+                $displaySizeOptionsMap[$displayProductId][$displayIdx]['swatch_url'] = $colorDisplay['swatch_url'];
+            }
+        }
+    }
+}
+$productSizeOptionsJson = json_encode((object)$displaySizeOptionsMap, JSON_UNESCAPED_UNICODE);
+$initialProductSizeOptions = $displaySizeOptionsMap[$initialSelectedProductId] ?? [];
 $sizeSectionShouldRender = !empty($productSizeOptionsMap);
 $sizeCardInitialAttribute = empty($initialProductSizeOptions) ? ' style="display: none;"' : '';
 $selectedSizeValue = $oldInput['size'] ?? '';

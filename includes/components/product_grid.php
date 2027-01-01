@@ -63,6 +63,7 @@ if (in_array($gridTenantId, [2, 5], true)) {
                 class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 loading="lazy"
                 decoding="async"
+                <?php if ($gridTenantId === 2): ?>fetchpriority="low" sizes="(max-width: 639px) calc(50vw - 42px), (max-width: 767px) calc(33vw - 32px), (max-width: 1023px) calc(25vw - 32px), (max-width: 1279px) calc(20vw - 32px), 170px"<?php endif; ?>
                 itemprop="image"
               />
             </a>
