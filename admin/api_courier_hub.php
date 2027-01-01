@@ -49,6 +49,16 @@ if (session_status() === PHP_SESSION_ACTIVE) {
     session_write_close();
 }
 
+// Tenant 6 (Ayan Shop): ensure a hidden "Piles Care" catalog product exists for parcel labels.
+$ensureAyanPilesProduct = static function () use ($pdo): int {
+    $stmt = $pdo->prepare("SELECT id FROM products WHERE tenant_id = 6 AND LOWER(name) = 'piles care' LIMIT 1");
+    $stmt->execute();
+    $id = (int)$stmt->fetchColumn();
+    if ($id > 0) return $id;
+    $pdo->prepare("INSERT INTO products (tenant_id, name, sku, category_id, description, price, stock_quantity, status, image_url, size_options, created_at, updated_at) VALUES (6, 'Piles Care', 'AYAN-PILES-CARE', NULL, 'Piles Care parcel product (manual entry label)', 650, 9999, 'Draft', NULL, NULL, NOW(), NOW())")->execute();
+    return (int)$pdo->lastInsertId();
+};
+
 try {
     switch ($action) {
         case 'list':
@@ -259,9 +269,26 @@ try {
             if ($newOrderId > 0 && $items !== '') {
                 try {
                     $tClause = ($activeTenantId > 1) ? "tenant_id = " . (int)$activeTenantId : "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
-                    $pStmt = $pdo->prepare("SELECT id FROM products WHERE LOWER(name) = ? AND {$tClause} LIMIT 1");
-                    $pStmt->execute([mb_strtolower($items, 'UTF-8')]);
-                    $pId = (int)$pStmt->fetchColumn() ?: (int)$pdo->query("SELECT id FROM products WHERE {$tClause} ORDER BY id ASC LIMIT 1")->fetchColumn();
+                    $pId = 0;
+                    $reqProductId = (int)($payload['product_id'] ?? 0);
+                    if ($activeTenantId === 6 && $reqProductId > 0) {
+                        $vStmt = $pdo->prepare("SELECT id FROM products WHERE id = ? AND tenant_id = 6 LIMIT 1");
+                        $vStmt->execute([$reqProductId]);
+                        $pId = (int)$vStmt->fetchColumn();
+                    }
+                    if ($pId <= 0) {
+                        $pStmt = $pdo->prepare("SELECT id FROM products WHERE LOWER(name) = ? AND {$tClause} LIMIT 1");
+                        $pStmt->execute([mb_strtolower($items, 'UTF-8')]);
+                        $pId = (int)$pStmt->fetchColumn();
+                    }
+                    if ($pId <= 0 && $activeTenantId === 6 && preg_match('/piles|pails/i', $items)) {
+                        $pId = $ensureAyanPilesProduct();
+                        $items = 'Piles Care = 1';
+                    }
+                    if ($pId <= 0 && $activeTenantId !== 6) {
+                        $pId = (int)$pdo->query("SELECT id FROM products WHERE {$tClause} ORDER BY id ASC LIMIT 1")->fetchColumn();
+                    }
+                    // Tenant 6 custom items keep product_id NULL instead of a wrong default product.
                     $pdo->prepare("INSERT INTO order_items (order_id, product_id, product_name, quantity, price_per_unit) VALUES (?, ?, ?, 1, ?)")->execute([$newOrderId, $pId > 0 ? $pId : null, $items, $amount]);
                 } catch (Throwable $e) {}
             }
@@ -270,6 +297,28 @@ try {
             $invalidateHubCache();
             $msg = $isPushOk ? "অর্ডার #{$orderNum} তৈরি ও " . ucfirst($prov) . "-এ সফলভাবে বুকিং হয়েছে!" : "অর্ডার #{$orderNum} তৈরি হয়েছে, তবে কুরিয়ার বুকিং ফেইল করেছে: " . ($pushRes['message'] ?? 'অজানা ত্রুটি');
             echo json_encode(['success' => $isPushOk, 'order_id' => $newOrderId, 'order_number' => $orderNum, 'dispatch' => $pushRes, 'message' => $msg]);
+            break;
+
+        case 'fix_ayan_piles_labels':
+            // One-time repair (tenant 6 only): point the 2027-01-01 Piles orders at Piles Care.
+            if ($activeTenantId !== 6) throw new RuntimeException('শুধু Ayan Shop (tenant 6)-এর জন্য।');
+            $pilesId = $ensureAyanPilesProduct();
+            $orderNums = ['MNT-270101-4EFD4','MNT-270101-C3A86','MNT-270101-BF95E','MNT-270101-E629E','MNT-270101-291B0','MNT-270101-373F1'];
+            $fixed = [];
+            foreach ($orderNums as $onum) {
+                $oStmt = $pdo->prepare("SELECT id FROM orders WHERE tenant_id = 6 AND order_number = ? LIMIT 1");
+                $oStmt->execute([$onum]);
+                $oid = (int)$oStmt->fetchColumn();
+                if ($oid <= 0) continue;
+                $u = $pdo->prepare("UPDATE order_items SET product_id = ?, product_name = 'Piles Care = 1' WHERE order_id = ?");
+                $u->execute([$pilesId, $oid]);
+                if ($u->rowCount() === 0) {
+                    $pdo->prepare("INSERT INTO order_items (order_id, product_id, product_name, quantity, price_per_unit) VALUES (?, ?, 'Piles Care = 1', 1, 650)")->execute([$oid, $pilesId]);
+                }
+                $fixed[] = $onum;
+            }
+            $invalidateHubCache();
+            echo json_encode(['success' => true, 'piles_product_id' => $pilesId, 'fixed_orders' => $fixed, 'message' => count($fixed) . 'টি Piles order-এর product label ঠিক হয়েছে।'], JSON_UNESCAPED_UNICODE);
             break;
 
         case 'get_pathao_stores':

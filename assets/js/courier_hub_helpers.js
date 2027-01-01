@@ -149,6 +149,7 @@ var CourierHubHelpers = (() => {
             shipping_address: document.getElementById('man-address')?.value.trim(),
             total_amount: Number(document.getElementById('man-cod')?.value || 0),
             item_description: document.getElementById('man-items')?.value.trim(),
+            product_id: Number(document.getElementById('man-product')?.value || 0),
             note: document.getElementById('man-note')?.value.trim(),
             provider: prov,
             store_id: Number(document.getElementById('man-pathao-store')?.value || 0)

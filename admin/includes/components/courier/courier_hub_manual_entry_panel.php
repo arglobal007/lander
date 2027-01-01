@@ -45,7 +45,23 @@ declare(strict_types=1);
             </div>
             <div>
                 <label for="man-items" class="block font-bold text-slate-700 mb-1">পণ্যের বিবরণ</label>
-                <input type="text" id="man-items" name="item_description" autocomplete="off" aria-label="পণ্যের বিবরণ" placeholder="যেমন: প্রিমিয়াম বেবি কাঁথা x ২" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-medium focus:border-orange-500 focus:outline-hidden">
+                <?php if ((int)($hubTenantId ?? 0) === 6): ?>
+                <?php
+                    $manProducts = [];
+                    try {
+                        $mpStmt = $pdo->prepare("SELECT id, name FROM products WHERE tenant_id = 6 ORDER BY name ASC");
+                        $mpStmt->execute();
+                        $manProducts = $mpStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+                    } catch (Throwable $e) { $manProducts = []; }
+                ?>
+                <select id="man-product" name="product_id" aria-label="পণ্য নির্বাচন" onchange="var s=this.options[this.selectedIndex];var t=document.getElementById('man-items');if(s&&s.value&&t&&!t.value.trim())t.value=s.textContent.trim()+' = 1';" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-medium focus:border-orange-500 focus:outline-hidden mb-2">
+                    <option value="">— Custom / নিচে নাম লিখুন —</option>
+                    <?php foreach ($manProducts as $mp): ?>
+                    <option value="<?= (int)$mp['id'] ?>"><?= htmlspecialchars((string)$mp['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <?php endif; ?>
+                <input type="text" id="man-items" name="item_description" autocomplete="off" aria-label="পণ্যের বিবরণ" placeholder="যেমন: Piles Care = 1" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-medium focus:border-orange-500 focus:outline-hidden">
             </div>
             <div>
                 <label for="man-note" class="block font-bold text-slate-700 mb-1">ডেলিভারি নোট</label>
