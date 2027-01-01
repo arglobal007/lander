@@ -84,7 +84,16 @@ class FacebookAiFallbackEngine
             ];
         }
 
-        if (!empty($phone) && empty($address)) {
+        if (preg_match('/(নিব\s*না|নেব\s*না|লাগবে\s*না|নিতে\s*চাই\s*না|বাতিল|cancel|পরে\s*নিব|পরে\s*নেব)/iu', $msg)) {
+            $reply = "ঠিক আছে, কোনো সমস্যা নেই। জোর করে নিতে হবে না। পরে দরকার হলে মেসেজ দিলেই হবে, ধন্যবাদ।";
+        } elseif (preg_match('/(দাম|প্রাইস|price|কত\s*টাকা|কত\s*করে|pp|p\.p)/iu', $msg) && !empty($catalog)) {
+            $lines = [];
+            foreach (array_slice($catalog, 0, 4) as $prod) {
+                $lines[] = "• {$prod['product_name']} — ৳" . number_format((float)$prod['price']);
+            }
+            $reply = "দামটা জানাচ্ছি:\n" . implode("\n", $lines)
+                   . "\nসারা দেশে ক্যাশ অন ডেলিভারি, পণ্য হাতে পেয়ে টাকা দেবেন। নিতে চাইলে নাম, মোবাইল নম্বর আর ঠিকানা পাঠান।";
+        } elseif (!empty($phone) && empty($address)) {
             $reply = "ধন্যবাদ ফোন নম্বরটির জন্য! আপনার অর্ডারটি নিশ্চিত করতে অনুগ্রহ করে আপনার পূর্ণাঙ্গ ডেলিভারি ঠিকানাটি (বাসা/রোড/থানা/জেলা) লিখে পাঠান।";
         } elseif (empty($phone) && !empty($address)) {
             $reply = "ধন্যবাদ ঠিকানার জন্য! অর্ডারটি চূড়ান্ত করতে আপনার সচল ১১ ডিজিটের মোবাইল নম্বরটি দিন।";

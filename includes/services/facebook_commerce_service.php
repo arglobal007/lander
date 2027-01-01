@@ -140,7 +140,7 @@ class FacebookCommerceService {
         if ($tenantId <= 0) $tenantId = 1;
         $tCond = ($tenantId === 1) ? "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)" : "tenant_id = " . (int)$tenantId;
         try {
-            $stmt = $db->query("SELECT id, name AS product_name, price FROM products WHERE {$tCond} ORDER BY name ASC LIMIT 100");
+            $stmt = $db->query("SELECT id, name AS product_name, price, image_url FROM products WHERE {$tCond} ORDER BY name ASC LIMIT 100");
             return $stmt ? ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
         } catch (Throwable $e) {
             return [];

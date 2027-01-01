@@ -125,6 +125,15 @@ class FacebookGraphService {
         ]);
     }
 
+    public static function sendImage(string $pageAccessToken, string $recipientPsid, string $imageUrl): array {
+        return self::request('me/messages', 'POST', [
+            'access_token' => $pageAccessToken
+        ], [
+            'recipient' => ['id' => $recipientPsid],
+            'message' => ['attachment' => ['type' => 'image', 'payload' => ['url' => $imageUrl, 'is_reusable' => true]]]
+        ]);
+    }
+
     public static function publishPost(string $pageAccessToken, string $pageFbId, string $message, ?string $mediaUrl = null): array {
         if (!empty($mediaUrl)) {
             return self::request($pageFbId . '/photos', 'POST', [

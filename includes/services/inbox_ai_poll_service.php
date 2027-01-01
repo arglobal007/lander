@@ -25,7 +25,7 @@ class InboxAiPollService
     }
 
     /** Poll opt-in Pages of tenant 2. Never throws. */
-    public static function runPolling(PDO $db, int $tenantId = 2, int $maxReplies = 10, int $windowHours = 24): array
+    public static function runPolling(PDO $db, int $tenantId = 2, int $maxReplies = 25, int $windowHours = 24): array
     {
         $out = ['status' => 'success', 'pages_polled' => 0, 'threads_seen' => 0,
                 'replied_or_handled' => 0, 'skipped' => 0, 'errors' => 0];
@@ -47,7 +47,7 @@ class InboxAiPollService
                 $q = $db->prepare("SELECT p.*, s.mode AS ai_mode FROM fb_pages p
                     LEFT JOIN fb_ai_settings s ON s.page_id = p.id AND s.tenant_id = p.tenant_id
                     WHERE p.tenant_id = 2 AND p.is_active = 1
-                      AND p.access_token IS NOT NULL AND p.access_token <> '' ORDER BY p.name");
+                      AND p.access_token IS NOT NULL AND p.access_token <> '' ORDER BY (s.mode='on') DESC, MD5(CONCAT(p.id, FLOOR(UNIX_TIMESTAMP()/300)))");
                 $q->execute();
                 $pages = array_values(array_filter($q->fetchAll(PDO::FETCH_ASSOC), function($pg) use ($db) {
                     if (AiScheduleService::isAlwaysOff($db, 2, (int)$pg['id'])) return false;
@@ -59,7 +59,7 @@ class InboxAiPollService
                 foreach ($pages as $page) {
                     if (time() > $deadline || $out['replied_or_handled'] >= $maxReplies) break;
                     $pageId = (int)$page['id']; $fbId = (string)$page['fb_page_id'];
-                    $res = FacebookGraphService::fetchConversations((string)$page['access_token'], $fbId, 25);
+                    $res = FacebookGraphService::fetchConversations((string)$page['access_token'], $fbId, 50);
                     $out['pages_polled']++;
                     if (empty($res['ok'])) { $out['errors']++; continue; }
 
@@ -76,13 +76,22 @@ class InboxAiPollService
                         if (empty($last['is_customer']) || $mid === '' || trim((string)($last['message'] ?? '')) === ''
                             || $created < $since) { $out['skipped']++; continue; }
                         // Claim mid before handling so webhook+poll cannot both reply.
-                        $claim = $db->prepare("INSERT IGNORE INTO fb_inbox_poll_processed (mid, tenant_id, page_id, status) VALUES (?, 2, ?, 'processing')");
+                        $claim = $db->prepare("INSERT INTO fb_inbox_poll_processed (mid, tenant_id, page_id, status) VALUES (?, 2, ?, 'processing')
+                            ON DUPLICATE KEY UPDATE status = IF(status='error' AND processed_at < NOW() - INTERVAL 30 MINUTE, 'processing', status)");
                         $claim->execute([$mid, $pageId]);
                         if ($claim->rowCount() === 0) { $out['skipped']++; continue; }
+                        // All customer messages since last Page reply, so an earlier
+                        // price/picture question is not lost behind a later short msg.
+                        $pending = [];
+                        foreach (array_reverse($msgs) as $m) {
+                            if (empty($m['is_customer'])) break;
+                            if (trim((string)($m['message'] ?? '')) !== '') array_unshift($pending, trim((string)$m['message']));
+                        }
+                        $bodyText = $pending ? implode("\n", array_slice($pending, -5)) : (string)$last['message'];
                         try {
                             FbWebhookMessageHandler::processMessagingEvents($db, [[
                                 'sender' => ['id' => (string)$th['psid']],
-                                'message' => ['mid' => $mid, 'text' => (string)$last['message']],
+                                'message' => ['mid' => $mid, 'text' => $bodyText],
                             ]], $page, $fbId);
                             $db->prepare("UPDATE fb_inbox_poll_processed SET status='handled' WHERE mid=?")->execute([$mid]);
                             $out['replied_or_handled']++;

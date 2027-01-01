@@ -411,5 +411,8 @@
   "admin/api_inbox.php",
   "includes/services/fb_webhook_message_handler.php",
   "includes/services/inbox_ai_poll_service.php",
-  "includes/services/ai_schedule_service.php"
+  "includes/services/ai_schedule_service.php",
+  "includes/services/facebook_ai_service.php",
+  "includes/services/facebook_ai_fallback_engine.php",
+  "includes/services/facebook_commerce_service.php"
 ]
