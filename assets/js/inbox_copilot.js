@@ -192,3 +192,8 @@ var InboxCopilot = {
 };
 
 window.InboxCopilot = InboxCopilot;
+if (window.__inboxCopilotPendingTab) {
+    const _pendingTab = window.__inboxCopilotPendingTab;
+    window.__inboxCopilotPendingTab = null;
+    InboxCopilot.switchSidebarTab(_pendingTab);
+}

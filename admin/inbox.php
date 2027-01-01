@@ -143,6 +143,17 @@ html[data-inbox-chat="true"] #vipMobileBottomNav { display: none !important; }
             </div>
         </div>
 
+        <script>
+            // Early-click stub: tab buttons render before inbox_copilot.js
+            // (loaded at page bottom). Queue the tab instead of throwing
+            // "InboxCopilot is not defined"; real module applies it on load.
+            window.__inboxCopilotPendingTab = null;
+            if (!window.InboxCopilot) {
+                window.InboxCopilot = {
+                    switchSidebarTab: function(t) { window.__inboxCopilotPendingTab = t; }
+                };
+            }
+        </script>
         <!-- Col 3: Customer 360° Dossier & AI Co-Pilot Drawer -->
         <div id="inboxColDossier" class="inbox-side-col hidden lg:block w-full lg:w-64 shrink-0 border-l border-slate-200 bg-slate-50/70 p-3 pb-20 lg:pb-3 overflow-y-auto min-h-0">
             <!-- Dual Tab Switcher -->
@@ -188,7 +199,7 @@ window.PRELOADED_INBOX_DATA = <?= json_encode([
     'active_conv_id' => $initialActiveConv ? (int)$initialActiveConv['id'] : null,
     'messages' => $preloadedMessages,
     'dossier' => $preloadedDossier,
-], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;
+], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?: '{}' ?>;
 </script>
 
 <script src="../assets/js/modules/inbox_special_card.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/inbox_special_card.js') ?: time() ?>"></script>

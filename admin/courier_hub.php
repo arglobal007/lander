@@ -50,9 +50,21 @@ require_once __DIR__ . '/includes/header.php';
 
 <script>
     window.__courierHubPendingTab = null;
-    window.CourierHub = window.CourierHub || {
-        switchTab: function(t) { window.__courierHubPendingTab = t; }
-    };
+    if (!window.CourierHub) {
+        // Buttons render before courier_hub.js (page bottom). Queue tab
+        // switches and no-op other early clicks instead of throwing
+        // "CourierHub.switchTab is not a function".
+        var __courierHubStub = {
+            switchTab: function(t) { window.__courierHubPendingTab = t; }
+        };
+        window.CourierHub = (typeof Proxy !== 'undefined')
+            ? new Proxy(__courierHubStub, {
+                get: function(target, prop) {
+                    return (prop in target) ? target[prop] : function() {};
+                }
+              })
+            : __courierHubStub;
+    }
 </script>
 <div class="space-y-6">
     <?php require __DIR__ . '/includes/components/courier_hub_view.php'; ?>
@@ -64,7 +76,7 @@ require_once __DIR__ . '/includes/header.php';
         'summary'   => $initialSummary,
         'parcels'   => $initialParcels,
         'tenant_id' => $activeTenantId,
-    ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+    ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) ?: '{}'; ?>;
 </script>
 <?php $appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : (string)time(); ?>
 <script src="../assets/js/modules/courier_instant_manifest_modal.js?v=<?= $appVer ?>"></script>
