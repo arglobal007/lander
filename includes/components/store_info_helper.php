@@ -128,6 +128,14 @@ if (!function_exists('kintecay_categories')) {
                         }
                         $list[] = ['id' => (string)$catName, 'name' => (string)$catName, 'icon' => $icon];
                     }
+                    if ($tenantId === 2) {
+                        // Misty Rani: health category id must match the
+                        // title-derived value in kintecay_format_product(),
+                        // even when no DB row carries it yet.
+                        $hasHealth = false;
+                        foreach ($list as $ci => $c) { if ($c['id'] === 'স্বাস্থ্য ও যত্ন') { $hasHealth = true; $list[$ci]['icon'] = 'heart-pulse'; } }
+                        if (!$hasHealth) $list[] = ['id' => 'স্বাস্থ্য ও যত্ন', 'name' => 'স্বাস্থ্য ও যত্ন', 'icon' => 'heart-pulse'];
+                    }
                     return $list;
                 }
             } catch (Throwable $e) {}

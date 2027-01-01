@@ -108,6 +108,16 @@ if (!function_exists('kintecay_format_product')) {
             $displayTitle = str_replace(['ডায়াপার', 'ডায়পার', 'ডায়পার'], 'ডায়াপার', $displayTitle);
         }
         $catVal = !empty($p['category']) ? (string)$p['category'] : 'বাচ্চাদের পণ্য';
+        if ($prodTenantId === 2) {
+            // Misty Rani: health products (protein/piles/hair oil/allergy)
+            // get their own category so they stop mixing with baby items
+            // in shop filter/homepage. Title-derived like tenants 3/5/6;
+            // DB category and every other product stay unchanged.
+            $t2Title = mb_strtolower((string)($p['name'] ?? ''), 'UTF-8');
+            foreach (['gain master', 'protein', 'piles', 'hair oil', 'hairink', 'allergy', 'প্রোটিন', 'পাইলস', 'হেয়ার অয়েল', 'হেয়ার অয়েল', 'অ্যালার্জি'] as $healthKey) {
+                if (str_contains($t2Title, $healthKey)) { $catVal = 'স্বাস্থ্য ও যত্ন'; break; }
+            }
+        }
         if ($prodTenantId === 6) {
             // Ayan Shop: one category vocabulary everywhere (nav, filter,
             // breadcrumb) derived from the product title; ids match
