@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Tenant 3 (JS Kids Mart / jskidsmart.com) landing isolation guard.
  *
- * Single source of truth for the 26 tenant-3 landing filenames (explicit
+ * Single source of truth for the 29 tenant-3 landing filenames (explicit
  * allowlist, no prefix matching) plus host checks shared by the router,
  * checkout, tracking, assignment and order-processing code.
  *
@@ -29,7 +29,10 @@ if (!function_exists('tenant3_landing_filenames')) {
             'SUKDEB-690-PELLO-copy.php',
             'SUKDEB-690-PELLO.php',
             'ariyan-Doble-Side-Pellow-update-copy.php',
+            'ariyan-NAKSHI-KATHA-1500-COMBO.php',
             'ariyan-balis-690-update-colour-copy.php',
+            'ariyan-sukdeb-10pcs-katha-1500.php',
+            'ariyan-sukdeb-1600-combo-offer.php',
             'balis-690-update-colour-2.php',
             'balis-690-update-colour.php',
             'jskidsmart-double-leakage-diaper.php',
